@@ -2,26 +2,39 @@
 import { GET_STARTED } from '../data/site';
 import Icon from './ui/Icon.astro';
 
+// Mirrors the live Barber-OS admin calendar (Day view).
 const nav = [
-  ['home', 'Home'], ['calendar', 'Calendar'], ['bag', 'Checkout'], ['clients', 'Clients'],
-  ['tag', 'Sales'], ['box', 'Products'], ['more', 'More'],
+  ['home', 'Home'], ['calendar', 'Calendar'], ['clients', 'Clients'], ['blast', 'Marketing'],
+  ['calendarCheck', 'Appts'], ['tag', 'Sales'], ['box', 'Products'], ['scissors', 'Services'],
+  ['employee', 'Employees'], ['reports', 'Reports'], ['door', 'Walk-in'], ['settings', 'Settings'],
 ];
-const barbers = [
-  { name: 'Zahra', hue: 18 }, { name: 'Charles', hue: 210 }, { name: 'Tyrone', hue: 150 },
-  { name: 'Michael', hue: 280 }, { name: 'Nia', hue: 340 },
+const GREEN = '#16c25f', BLUE = '#3b82f6', ORANGE = '#f59e0b';
+const staff = [
+  { name: 'Dominic Cruz', c: GREEN }, { name: 'Amira Collins', c: BLUE }, { name: 'John Doe', c: ORANGE },
+  { name: 'Zoey Laurent', c: ORANGE }, { name: 'Adrian Petrov', c: BLUE }, { name: 'Bob Brown', c: ORANGE },
 ];
-const hours = ['8 AM', '', '9 AM', '', '10 AM', '', '11 AM', '', '12 PM'];
-// col: barber, start: half-hour row from 8:00, len: rows
+const initials = (n: string) => n.split(' ').map((w) => w[0]).join('');
+// Window is 12 PM to 7 PM. Times are hours from 12 PM.
+const hours = ['12:00', '1:00', '2:00', '3:00', '4:00', '5:00', '6:00'];
+const NOW = 2 + 35 / 60;
 const appts = [
-  { col: 0, start: 2, len: 1.5, svc: 'Trim', who: 'Alejandro Ramirez', time: '9:00 – 9:45' },
-  { col: 1, start: 1, len: 2, svc: 'Skin fade', who: 'Jamal Ali', time: '8:30 – 9:30' },
-  { col: 2, start: 0, len: 1, svc: 'Shave', who: 'Luca Rossi', time: '8:00 – 8:30' },
-  { col: 3, start: 3, len: 2, svc: 'Long cut', who: 'Andrei Ivanov', time: '9:30 – 10:30' },
-  { col: 4, start: 2, len: 4, svc: 'Cut + colour', who: 'Emma Svensson', time: '9:00 – 11:00' },
-  { col: 1, start: 4, len: 2, svc: 'Cut + beard', who: 'Omar Haddad', time: '10:00 – 11:00' },
-  { col: 0, start: 5, len: 2, svc: 'Kids cut', who: 'Leo Martin', time: '10:30 – 11:30' },
-  { col: 3, start: 6, len: 1.5, svc: 'Beard trim', who: 'Sam Carter', time: '11:00 – 11:45' },
+  { col: 0, s: 0, l: 0.75, who: 'Marcus Bell', svc: 'Skin Fade' },
+  { col: 0, s: 1.5, l: 1, who: 'Andre Lewis', svc: 'Haircut & Beard Trim' },
+  { col: 0, s: 3, l: 0.75, who: 'Jamal Ali', svc: 'Classic Haircut' },
+  { col: 1, s: 0.5, l: 0.75, who: 'Luca Rossi', svc: 'Hot Towel Shave' },
+  { col: 1, s: 2.75, l: 0.75, who: 'Omar Haddad', svc: 'Classic Haircut' },
+  { col: 2, s: 0, l: 1, who: 'Emma Svensson', svc: 'Combo' },
+  { col: 2, s: 3.5, l: 0.75, who: 'Leo Martin', svc: 'Kids Haircut' },
+  { col: 3, s: 0.75, l: 0.75, who: 'Sam Carter', svc: 'Beard Trim' },
+  { col: 3, s: 3.25, l: 1, who: 'Andrei Ivanov', svc: 'Skin Fade' },
+  { col: 4, s: 1, l: 1, who: 'Noah Kim', svc: 'Combo' },
+  { col: 4, s: 4.5, l: 0.75, who: 'Tyler Reed', svc: 'Classic Haircut' },
+  { col: 5, s: 0.25, l: 0.75, who: 'Alejandro Ramirez', svc: 'Classic Haircut' },
+  { col: 5, s: 2.75, l: 0.75, who: 'Chris Young', svc: 'Skin Fade' },
 ];
+const breaks = [{ col: 3, s: 2, l: 0.5 }];
+// Future time outside each barber's shift is greyed, like the app
+const off = [{ col: 1, s: 5.5, l: 1.5 }, { col: 2, s: 5, l: 2 }, { col: 5, s: 4.5, l: 2.5 }];
 ---
 
 <section class="hero" id="top">
@@ -39,10 +52,14 @@ const appts = [
   </div>
 
   <div class="wrap hero__shot">
-    <div class="app cal" role="img" aria-label="The Barber-OS calendar: a day view with five barbers and their appointments.">
-      <div class="app__bar">
+    <div class="app cal" role="img" aria-label="The Barber-OS calendar: a day view with six barbers, their appointments and the current time.">
+      <div class="cal__bar">
         <img src="/img/bos-mark-light.png" alt="" class="cal__logo" />
-        <span class="app__icons"><Icon name="chat" /><Icon name="bell" /><Icon name="help" /></span>
+        <span class="cal__icons">
+          <Icon name="chat" size={20} /><Icon name="blast" size={20} />
+          <span class="cal__bell"><Icon name="bell" size={20} /><b>99+</b></span>
+          <Icon name="help" size={20} />
+        </span>
       </div>
       <div class="cal__body">
         <aside class="cal__side">
@@ -53,27 +70,36 @@ const appts = [
         <div class="cal__main">
           <div class="cal__tools">
             <span class="cal__today">Today</span>
-            <Icon name="chevronLeft" size={16} /><Icon name="chevronRight" size={16} />
-            <span class="cal__date">Tue, 16 May <Icon name="chevronDown" size={14} /></span>
-            <span class="cal__views"><b>Day</b><span>3 Days</span><span>Week</span></span>
+            <span class="cal__date"><Icon name="chevronLeft" size={16} />Thu, Nov 19<Icon name="chevronRight" size={16} /></span>
+            <span class="cal__select">{staff.length} employees selected <Icon name="chevronDown" size={16} /></span>
+            <span class="cal__live"><i></i>Live</span>
+            <span class="cal__views"><b>Day</b><span>3 Days</span><span>Week</span><span>Month</span></span>
+            <span class="cal__filter"><Icon name="filter" size={18} /></span>
           </div>
           <div class="cal__heads">
-            {barbers.map((b, i) => (
-              <div class="cal__head" data-col={i}><span class="av" style={`--h:${b.hue}`}>{b.name[0]}</span>{b.name}</div>
+            {staff.map((p, i) => (
+              <div class="cal__head" data-col={i}><span class="av" style={`--av:${p.c}`}>{initials(p.name)}</span><span class="cal__name">{p.name}</span></div>
             ))}
           </div>
           <div class="cal__grid">
-            <div class="cal__times">{hours.map((h) => <span>{h}</span>)}</div>
-            <div class="cal__cols">
-              {barbers.map((_, i) => <div class="cal__col" data-col={i}></div>)}
-              <div class="cal__now"><i></i></div>
+            <div class="cal__times">
+              {hours.map((h) => <span>{h}<br />PM</span>)}
+              <em class="cal__nowtag" style={`--t:${NOW}`}>2:35</em>
+            </div>
+            <div class="cal__cols" style={`--now:${NOW}`}>
+              {staff.map((_, i) => <div class="cal__col" data-col={i}></div>)}
+              {off.map((o) => <div class="cal__off" data-col={o.col} style={`--c:${o.col};--s:${o.s};--l:${o.l}`}></div>)}
+              <div class="cal__now"></div>
+              {breaks.map((b) => (
+                <div class="appt appt--break" data-col={b.col} style={`--c:${b.col};--s:${b.s};--l:${b.l};--n:0`}><b>Break</b></div>
+              ))}
               {appts.map((a, i) => (
-                <div class="appt" data-col={a.col} style={`--c:${a.col};--s:${a.start};--l:${a.len};--n:${i}`}>
-                  <small>{a.svc}</small><b>{a.who}</b><span>{a.time}</span>
+                <div class="appt" data-col={a.col} style={`--c:${a.col};--s:${a.s};--l:${a.l};--n:${i}`}>
+                  <b>{a.who}</b><small>{a.svc}</small>
                 </div>
               ))}
-              <div class="appt appt--new" data-col="2" style="--c:2;--s:3;--l:2" data-hero-new>
-                <small>Skin fade</small><b>Marcus Bell</b><span>9:30 – 10:30</span><em>NEW</em>
+              <div class="appt appt--new" data-col="1" style="--c:1;--s:4;--l:0.75" data-hero-new>
+                <b>Marcus Bell</b><small>Skin Fade</small><em>NEW</em>
               </div>
             </div>
           </div>
@@ -117,66 +143,106 @@ const appts = [
   .hero__ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
   .hero__shot { margin-top: clamp(48px, 7vw, 88px); }
 
-  .cal { --cols: 5; --row: 46px; box-shadow: var(--shadow-float), 0 0 0 1px rgb(0 0 0 / 0.05); }
-  .cal__logo { height: 18px; width: auto; }
-  .cal__body { display: grid; grid-template-columns: 76px minmax(0, 1fr); }
-  .cal__side { border-right: 1px solid #eceeef; padding: 10px 8px; display: grid; gap: 4px; align-content: start; }
-  .cal__nav { display: grid; justify-items: center; gap: 3px; padding: 8px 2px; border-radius: 8px; font-size: 10.5px; color: #4b5257; }
-  .cal__nav.on { background: var(--app-mint); color: var(--app); font-weight: 600; }
-  .cal__tools { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #eceeef; color: #2a3034; }
-  .cal__today { color: #0b7fae; font-weight: 600; margin-right: 4px; }
-  .cal__date { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; margin-left: 4px; }
-  .cal__views { margin-left: auto; display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: #f2f4f5; }
-  .cal__views > * { padding: 4px 10px; border-radius: 6px; font-size: 12px; color: #4b5257; }
-  .cal__views b { background: var(--app); color: #fff; font-weight: 500; }
+  .cal { --cols: 6; --row: 64px; --gut: 58px; --line: #e4e6e8; --past: #efefef; box-shadow: var(--shadow-float), 0 0 0 1px rgb(0 0 0 / 0.05); }
+  .cal__bar { height: 46px; background: var(--app); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+  .cal__logo { height: 20px; width: auto; }
+  .cal__icons { display: flex; align-items: center; gap: 18px; }
+  .cal__bell { position: relative; display: inline-flex; }
+  .cal__bell b {
+    position: absolute; top: -6px; right: -10px; padding: 1px 4px; border-radius: 999px;
+    background: #e5483a; color: #fff; font-size: 8.5px; font-weight: 700; line-height: 1.3;
+  }
 
-  .cal__heads { display: grid; grid-template-columns: repeat(var(--cols), 1fr); margin-left: 56px; border-bottom: 1px solid #eceeef; }
-  .cal__head { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; font-weight: 600; font-size: 12.5px; }
+  .cal__body { display: grid; grid-template-columns: 74px minmax(0, 1fr); }
+  /* The sidebar never sets the height: the calendar does, and the nav clips like a short window would */
+  .cal__side { height: 0; min-height: 100%; overflow: hidden; border-right: 1px solid var(--line); padding: 10px 6px; display: grid; gap: 2px; align-content: start; }
+  .cal__nav { display: grid; justify-items: center; gap: 4px; padding: 9px 2px; border-radius: 8px; font-size: 10.5px; color: #2a3034; }
+  .cal__nav.on { background: #e8f1f5; }
+
+  .cal__tools { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid var(--line); color: #2a3034; white-space: nowrap; }
+  .cal__today { color: #0b7fae; font-weight: 600; }
+  .cal__date { display: inline-flex; align-items: center; gap: 8px; }
+  .cal__select {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 210px;
+    height: 36px; padding: 0 12px; border-radius: 6px; box-shadow: inset 0 0 0 1px #d6d8da; font-size: 12px; font-weight: 600;
+  }
+  .cal__live { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; color: #12a150; font-size: 11.5px; font-weight: 600; }
+  .cal__live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: live 2s ease-in-out infinite; }
+  @keyframes live { 50% { opacity: 0.35; } }
+  .cal__views { display: flex; border-radius: 6px; background: #eef4f7; overflow: hidden; }
+  .cal__views > * { padding: 8px 14px; font-size: 12.5px; color: #0e4a5c; }
+  .cal__views b { background: var(--app); color: #fff; font-weight: 500; border-radius: 6px; }
+  .cal__filter { display: inline-flex; }
+
+  .cal__heads { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); margin-left: var(--gut); border-bottom: 1px solid var(--line); }
+  .cal__head { display: flex; align-items: center; justify-content: center; gap: 7px; height: 46px; padding: 0 8px; border-left: 1px solid var(--line); font-weight: 600; font-size: 12.5px; min-width: 0; }
+  .cal__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .av {
-    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none;
-    background: hsl(var(--h) 60% 90%); color: hsl(var(--h) 50% 30%); font-size: 11px; font-weight: 700;
+    width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none;
+    background: var(--av); color: #fff; font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em;
   }
-  .cal__grid { display: grid; grid-template-columns: 56px minmax(0, 1fr); padding-top: 8px; }
-  .cal__times { display: grid; grid-auto-rows: var(--row); }
-  .cal__times span { font-size: 10.5px; color: #8a9196; text-align: right; padding-right: 8px; transform: translateY(-7px); }
+
+  .cal__grid { display: grid; grid-template-columns: var(--gut) minmax(0, 1fr); }
+  .cal__times { position: relative; display: grid; grid-auto-rows: var(--row); border-right: 1px solid var(--line); }
+  .cal__times span { font-size: 11px; line-height: 1.2; color: #2a3034; text-align: right; padding: 6px 8px 0 0; }
+  .cal__nowtag {
+    position: absolute; left: 3px; right: 3px; top: calc(var(--row) * var(--t)); transform: translateY(-50%); z-index: 3;
+    font-style: normal; text-align: center; font-size: 11px; font-weight: 500; color: #e5483a;
+    background: #fff; border: 1px solid #e5483a; border-radius: 999px; padding: 1px 0;
+  }
   .cal__cols {
-    position: relative; display: grid; grid-template-columns: repeat(var(--cols), 1fr);
-    height: calc(var(--row) * 9);
-    background-image: linear-gradient(#eceeef 1px, transparent 1px);
-    background-size: 100% calc(var(--row) * 2);
+    position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    height: calc(var(--row) * 7);
+    /* Hour lines over a past-time wash that ends at the now line */
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% var(--row),
+      linear-gradient(var(--past) calc(var(--row) * var(--now)), #fff 0);
   }
-  .cal__col { border-left: 1px solid #eceeef; }
-  .cal__now { position: absolute; left: 0; right: 0; top: calc(var(--row) * 4.6); height: 1.5px; background: #e5483a; z-index: 2; }
-  .cal__now i { position: absolute; left: -2px; top: -4px; border-left: 7px solid #e5483a; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+  .cal__col { border-left: 1px solid var(--line); }
+  .cal__col:first-child { border-left: 0; }
+  /* Translucent so the hour lines underneath still read */
+  .cal__off {
+    position: absolute; background: rgb(0 0 0 / 0.063);
+    left: calc(100% / var(--cols) * var(--c) + 1px); width: calc(100% / var(--cols) - 1px);
+    top: calc(var(--row) * var(--s)); height: calc(var(--row) * var(--l));
+  }
+  .cal__now { position: absolute; left: 0; right: 0; top: calc(var(--row) * var(--now)); height: 1px; background: #3b3f42; z-index: 2; }
+
   .appt {
     position: absolute; z-index: 1;
-    left: calc(100% / var(--cols) * var(--c) + 5px);
-    width: calc(100% / var(--cols) - 10px);
-    top: calc(var(--row) * var(--s) + 3px);
-    height: calc(var(--row) * var(--l) - 6px);
-    background: var(--appt); border-radius: 6px; padding: 6px 8px; overflow: hidden;
+    left: calc(100% / var(--cols) * var(--c) + 4px);
+    width: calc(100% / var(--cols) - 8px);
+    top: calc(var(--row) * var(--s) + 2px);
+    height: calc(var(--row) * var(--l) - 4px);
+    background: #fdf1d6; border-left: 3px solid #c97b2b; border-radius: 4px; padding: 5px 8px; overflow: hidden;
     display: grid; align-content: start; gap: 1px;
   }
-  .appt small { font-size: 9.5px; letter-spacing: 0.04em; text-transform: uppercase; color: #3c5a66; }
-  .appt b { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .appt span { font-size: 11px; color: #3c5a66; }
-  .appt em { position: absolute; right: 7px; bottom: 6px; font-style: normal; font-size: 9px; font-weight: 700; }
-  .appt--new { box-shadow: inset 0 0 0 1.5px var(--appt-edge); }
+  .appt b { font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1d1d1d; }
+  .appt small { font-size: 10px; color: #6b5a44; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .appt--break { background: #f6f6f6; border-left: 0; padding: 8px 10px; box-shadow: inset 0 0 0 1px #ececec; }
+  .appt em { position: absolute; right: 6px; top: 5px; font-style: normal; font-size: 8.5px; font-weight: 700; color: #fff; background: #c97b2b; padding: 1px 5px; border-radius: 999px; }
+  .appt--new { box-shadow: 0 0 0 1.5px #c97b2b; }
   .js .appt--new { opacity: 0; transform: translateY(-8px) scale(0.97); filter: blur(4px); transition: opacity 500ms var(--ease-out), transform 600ms var(--ease-out), filter 500ms var(--ease-out); }
   .js .appt--new.is-in { opacity: 1; transform: none; filter: none; }
-  .appt--new.is-in::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgb(30 159 208 / 0.5); animation: ping 1200ms 200ms var(--ease-out); }
-  @keyframes ping { to { box-shadow: 0 0 0 10px rgb(30 159 208 / 0); } }
+  .appt--new.is-in::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgb(201 123 43 / 0.5); animation: ping 1200ms 200ms var(--ease-out); }
+  @keyframes ping { to { box-shadow: 0 0 0 10px rgb(201 123 43 / 0); } }
 
+  @media (max-width: 1080px) {
+    .cal__select { display: none; }
+  }
   @media (max-width: 860px) {
-    .cal { --cols: 3; }
-    .cal__side { display: none; }
+    .cal { --cols: 3; --gut: 50px; }
+    .cal__side, .cal__live, .cal__filter { display: none; }
     .cal__body { grid-template-columns: 1fr; }
     .cal__views span { display: none; }
-    [data-col='3'], [data-col='4'] { display: none !important; }
+    .cal__views { margin-left: auto; }
+    [data-col='3'], [data-col='4'], [data-col='5'] { display: none !important; }
   }
   @media (max-width: 520px) {
-    .cal { --row: 40px; }
-    .cal__tools { gap: 6px; padding: 10px 12px; }
+    .cal { --row: 54px; }
+    .cal__tools { gap: 10px; padding: 10px 12px; }
+    .cal__icons { gap: 14px; }
+    .appt em { display: none; }
   }
 </style>
 
