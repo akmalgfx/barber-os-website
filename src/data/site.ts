@@ -92,4 +92,6 @@ export const APPS = {
 export const FORM_ENDPOINTS = {
   contact: '',
   infoPackage: '',
+  // The Meta ad landing page (/personalized-offer): leads for the sales team.
+  offer: '',
 };

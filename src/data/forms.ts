@@ -55,6 +55,8 @@ export function mountForms() {
         if (!res.ok) throw new Error(String(res.status));
         form.hidden = true;
         if (done) { done.hidden = false; done.focus(); }
+        // Lets a page react to a real submission (for example an ad pixel's Lead event).
+        form.dispatchEvent(new CustomEvent('form:sent', { bubbles: true }));
       } catch {
         if (status) {
           status.textContent = "Something went wrong and your message wasn't sent. Please try again.";
