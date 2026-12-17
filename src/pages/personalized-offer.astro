@@ -50,7 +50,12 @@ const steps = [
   <main id="main">
     <!-- Hero: the pitch on the left, the lead form on the right (first on phones after the headline). -->
     <section class="lp-hero">
-      <div class="page-hero__field" aria-hidden="true"><i></i><i></i></div>
+      <div class="lp-bg" aria-hidden="true">
+        <video class="lp-bg__video" muted loop playsinline preload="metadata" poster="/video/offer-loop-poster.webp" data-bg-video>
+          <source src="/video/offer-loop-854.mp4" type="video/mp4" media="(max-width: 860px)" />
+          <source src="/video/offer-loop-1280.mp4" type="video/mp4" />
+        </video>
+      </div>
       <div class="wrap lp-hero__grid">
         <div class="lp-hero__copy">
           <span class="pill"><Icon name="gift" size={15} /> Exclusive Offer For Barbershops</span>
@@ -231,6 +236,12 @@ const steps = [
     <section class="lp-cta">
       <div class="wrap">
         <div class="lp-cta__box" data-reveal>
+          <div class="lp-bg lp-bg--cta" aria-hidden="true">
+            <video class="lp-bg__video" muted loop playsinline preload="none" poster="/video/offer-loop-poster.webp" data-bg-video>
+              <source src="/video/offer-loop-854.mp4" type="video/mp4" media="(max-width: 860px)" />
+              <source src="/video/offer-loop-1280.mp4" type="video/mp4" />
+            </video>
+          </div>
           <h2 class="h2">Your Shop Runs Better On Barber-OS</h2>
           <p class="lede">Tell us about your shop and get pricing and a setup plan made for it.</p>
           <div class="lp-cta__acts">
@@ -272,7 +283,29 @@ const steps = [
   @media (hover: hover) and (pointer: fine) { .lp-nav__link:hover { color: var(--ink); } }
 
   /* Hero */
-  .lp-hero { position: relative; isolation: isolate; padding: clamp(40px, 6vw, 80px) 0 clamp(64px, 8vw, 104px); }
+  .lp-hero { position: relative; isolation: isolate; overflow: hidden; padding: clamp(48px, 6.5vw, 96px) 0 clamp(120px, 14vw, 200px); color: #fff; }
+  /* The dark loop dissolves into the page ground instead of ending on a hard edge. Eased stops,
+     so the fade has no visible band where it starts or stops. */
+  .lp-hero .lp-bg {
+    --fade: clamp(140px, 16vw, 240px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), rgb(0 0 0 / 0.86) calc(100% - var(--fade) * 0.75), rgb(0 0 0 / 0.6) calc(100% - var(--fade) * 0.5), rgb(0 0 0 / 0.28) calc(100% - var(--fade) * 0.25), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), rgb(0 0 0 / 0.86) calc(100% - var(--fade) * 0.75), rgb(0 0 0 / 0.6) calc(100% - var(--fade) * 0.5), rgb(0 0 0 / 0.28) calc(100% - var(--fade) * 0.25), transparent);
+  }
+
+  /* The brand loop sits behind the hero and the closing band, under a dark wash so type and form stay readable. */
+  .lp-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #070b0e url('/video/offer-loop-poster.webp') center / cover no-repeat; }
+  .lp-bg__video { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); }
+  .lp-bg::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgb(6 10 14 / 0.94) 0%, rgb(6 10 14 / 0.84) 42%, rgb(6 10 14 / 0.6) 100%),
+      linear-gradient(180deg, rgb(6 10 14 / 0) 60%, rgb(6 10 14 / 0.7) 100%);
+  }
+  .lp-hero .h1 { color: #fff; }
+  .lp-hero .lede { color: #c4c8cf; }
+  .lp-hero .checks li { color: #e3e5e9; }
+  .lp-hero .checks svg { color: var(--cyan); }
+  .lp-hero .pill { color: #9fd8ff; background: rgb(18 109 251 / 0.18); box-shadow: inset 0 0 0 1px rgb(120 180 255 / 0.35); }
   .lp-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
   .lp-hero__copy { display: grid; gap: 20px; justify-items: start; }
   .lp-hero__copy .h1 { font-size: clamp(2.5rem, 5.2vw, 4.25rem); }
@@ -284,16 +317,17 @@ const steps = [
   .lp-hero__checks { gap: 12px; }
 
   .lp-proof { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
-  .lp-proof p { font-size: 0.9375rem; color: var(--ink-2); }
-  .lp-proof b { color: var(--ink); font-weight: 650; }
+  .lp-proof p { font-size: 0.9375rem; color: #c4c8cf; }
+  .lp-proof b { color: #fff; font-weight: 650; }
   .lp-proof__faces { display: flex; flex: none; }
   .lp-proof__faces img {
     width: 38px; height: 38px; border-radius: 50%; object-fit: cover; object-position: center 30%;
-    box-shadow: 0 0 0 2.5px var(--bg); background: #ddd;
+    box-shadow: 0 0 0 2.5px #0b1116; background: #333;
   }
   .lp-proof__faces img + img { margin-left: -10px; }
 
-  .lp-form { padding: clamp(24px, 3.2vw, 36px); scroll-margin-top: 92px; animation: page-rise 800ms var(--ease-out) 200ms both; }
+  .lp-form { padding: clamp(24px, 3.2vw, 36px); scroll-margin-top: 92px; animation: page-rise 800ms var(--ease-out) 200ms both; color: var(--ink); }
+  .lp-hero .lp-form { background: rgb(255 255 255 / 0.97); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2), 0 40px 80px -30px rgb(0 0 0 / 0.6); }
   .lp-form__head { display: grid; gap: 6px; margin-bottom: 22px; }
   .lp-form__title { font-size: 1.625rem; font-weight: 650; letter-spacing: -0.025em; line-height: 1.15; }
   .lp-form__btn { width: 100%; height: 56px; font-size: 1.0625rem; margin-top: 4px; }
@@ -375,8 +409,9 @@ const steps = [
 
   /* Closing band */
   .lp-cta { padding: 0 0 clamp(64px, 8vw, 104px); }
-  .lp-cta__box { border-radius: 32px; padding: clamp(48px, 8vw, 96px) var(--gutter); text-align: center; background: var(--ink); color: #fff; display: grid; justify-items: center; gap: 18px; }
-  .lp-cta__box .lede { color: #b8b8be; max-width: 30em; }
+  .lp-cta__box { position: relative; isolation: isolate; overflow: hidden; border-radius: 32px; padding: clamp(48px, 8vw, 96px) var(--gutter); text-align: center; background: var(--ink); color: #fff; display: grid; justify-items: center; gap: 18px; }
+  .lp-cta__box .lede { color: #c4c8cf; max-width: 30em; }
+  .lp-bg--cta::after { background: radial-gradient(ellipse at center, rgb(6 10 14 / 0.78), rgb(6 10 14 / 0.9)); }
   .lp-cta__acts { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
   .lp-cta__ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3); }
   @media (hover: hover) and (pointer: fine) { .lp-cta__ghost:hover { background: transparent; box-shadow: inset 0 0 0 1px #fff; } }
@@ -406,6 +441,7 @@ const steps = [
   }
   @media (max-width: 860px) {
     .lp-hero__grid { grid-template-columns: 1fr; }
+    .lp-hero .lp-bg::after { background: linear-gradient(180deg, rgb(6 10 14 / 0.74) 0%, rgb(6 10 14 / 0.82) 45%, rgb(6 10 14 / 0.9) 100%); }
     .lp-nav__link { display: none; }
     .lp-foot { padding-bottom: 104px; }
   }
@@ -440,6 +476,22 @@ const steps = [
       setTimeout(() => document.querySelector<HTMLInputElement>('#offer input[name="name"]')?.focus({ preventScroll: true }), 700);
     });
   });
+
+  // Background loops play only while on screen, and not at all for reduced motion or data saver
+  // (the poster stays). The closing band's copy loads only when it is about to scroll into view.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const loops = [...document.querySelectorAll<HTMLVideoElement>('[data-bg-video]')];
+  if (!still && 'IntersectionObserver' in window) {
+    const vio = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        const v = e.target as HTMLVideoElement;
+        if (e.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); }
+        else v.pause();
+      });
+    }, { rootMargin: '200px 0px' });
+    loops.forEach((v) => vio.observe(v));
+  }
 
   // Testimonial videos load only when played.
   document.querySelectorAll<HTMLElement>('[data-yt]').forEach((box) => {
