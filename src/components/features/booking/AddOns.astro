@@ -1,0 +1,164 @@
+---
+// Add-ons during booking, recreated from the live booking page's "Add an extra at a discount?"
+// offer (light theme). When a client continues from Services, extras are offered below their
+// usual price; the summary beside the phone shows what the booking is worth. Sample prices.
+import Icon from '../../ui/Icon.astro';
+
+const base = { id: 'fade', name: 'Skin Fade', mins: 45, price: 40 };
+const extras = [
+  { id: 'wash', name: 'Hair Wash', mins: 10, price: 8, was: 10 },
+  { id: 'lineup', name: 'Beard Line-Up', mins: 20, price: 10, was: 15 },
+  { id: 'towel', name: 'Hot Towel Finish', mins: 10, price: 12, was: 15 },
+];
+const data = JSON.stringify({ base, extras });
+const money = (n: number) => `$${n.toFixed(2)}`;
+---
+
+<div class="ao" data-addons data-json={data}>
+  <div class="ao__grid">
+    <div class="ao__phone">
+      <div class="ao__screen">
+        <span class="ao__island" aria-hidden="true"></span>
+        <div class="ao__under" aria-hidden="true">
+          <p class="ao__nav"><span class="ao__back"><Icon name="chevronLeft" size={13} /></span><span class="ao__dots"><i class="is-now">1</i><i>2</i><i>3</i><i>4</i></span></p>
+          <p class="ao__title">Select Service</p>
+          <div class="ao__svc is-in"><b>{base.name}</b><small>{base.mins} min</small><span>{money(base.price)}</span><em>1</em></div>
+          <div class="ao__svc"><b>Classic Haircut</b><small>35 min</small><span>$30.00</span></div>
+        </div>
+        <div class="ao__sheet" role="group" aria-labelledby="ao-offer">
+          <span class="ao__grab" aria-hidden="true"></span>
+          <p class="ao__h" id="ao-offer">Add an extra at a discount?</p>
+          <p class="ao__sub">Tack on a quick service, added at a lower price than booking it on its own.</p>
+          <div class="ao__rows">
+            {extras.map((x) => (
+              <div class="ao__row">
+                <span><b>{x.name}</b><small>{x.mins} min <em>{money(x.price)}</em><s>{money(x.was)}</s></small></span>
+                <button type="button" class="ao__add" data-ao-add={x.id} aria-pressed={String(x.id === 'lineup')} aria-label={`Add ${x.name}`}>
+                  <Icon name="check" size={12} /><span></span>
+                </button>
+              </div>
+            ))}
+          </div>
+          <span class="ao__go" data-ao-go></span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="ao__ticket" aria-live="polite">
+      <p class="ao__tlbl">Summary</p>
+      <ul class="ao__lines" data-ao-lines></ul>
+      <div class="ao__total"><span>Subtotal</span><b class="num" data-ao-total></b></div>
+      <div class="ao__bar" aria-hidden="true"><i data-ao-base></i><i data-ao-extra></i></div>
+      <p class="ao__lift" data-ao-lift></p>
+    </aside>
+  </div>
+</div>
+<p class="demo-note">Tap Add on an extra to see the booking grow. Sample prices.</p>
+
+<style is:global>
+  .ao { --a-ink: #101828; --a-ink2: #4a5565; --a-mute: #6a7282; --a-line: #e2e2e2; --a-pri: #003242; --a-sec: #1ebbed; --a-x: #0f8f7e; container-type: inline-size; }
+  .ao__grid { display: grid; grid-template-columns: 252px minmax(0, 200px); justify-content: center; align-items: center; gap: 16px; }
+  .ao__phone { padding: 9px; border-radius: 46px; background: linear-gradient(150deg, #3a3b3f, #121214); box-shadow: var(--shadow-ui), inset 0 0 0 1.5px #55575c; }
+  .ao__screen { position: relative; height: 520px; border-radius: 38px; overflow: hidden; background: #f9fafb; color: var(--a-ink); font-size: 12.5px; line-height: 1.35; }
+  .ao__island { position: absolute; z-index: 3; top: 9px; left: 50%; translate: -50% 0; width: 82px; height: 23px; border-radius: 14px; background: #0b0b0c; }
+
+  .ao__under { padding: 46px 14px 0; display: grid; gap: 8px; }
+  .ao__under::after { content: ''; position: absolute; inset: 0; background: rgb(16 24 40 / 0.4); }
+  .ao__nav { display: flex; align-items: center; gap: 10px; }
+  .ao__back { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1px var(--a-line); }
+  .ao__dots { display: flex; gap: 6px; }
+  .ao__dots i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 9.5px; font-weight: 700; background: #eef0f2; color: var(--a-ink2); }
+  .ao__dots .is-now { background: var(--a-pri); color: #fff; }
+  .ao__title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .ao__svc { position: relative; display: grid; gap: 1px; padding: 10px 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--a-line); }
+  .ao__svc.is-in { background: #f5faff; box-shadow: inset 0 0 0 1.5px var(--a-sec); }
+  .ao__svc b { font-weight: 700; }
+  .ao__svc small { font-size: 11px; color: var(--a-ink2); }
+  .ao__svc span { font-weight: 700; margin-top: 4px; }
+  .ao__svc em { position: absolute; top: 10px; right: 10px; min-width: 18px; height: 18px; border-radius: 999px; display: grid; place-items: center; background: var(--a-pri); color: #fff; font-style: normal; font-size: 10px; font-weight: 700; }
+
+  .ao__sheet { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 8px 14px 22px; border-radius: 22px 22px 0 0; background: #fff; display: grid; gap: 4px; box-shadow: 0 -10px 30px -12px rgb(0 0 0 / 0.35); }
+  .ao__grab { justify-self: center; width: 36px; height: 4px; border-radius: 4px; background: #d9dce1; margin-bottom: 8px; }
+  .ao__h { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .ao__sub { font-size: 11.5px; color: var(--a-ink2); }
+  .ao__rows { margin-top: 4px; }
+  .ao__row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid #eef0f2; }
+  .ao__row:first-child { border-top: 0; }
+  .ao__row > span { flex: 1; display: grid; min-width: 0; }
+  .ao__row b { font-weight: 700; font-size: 13px; }
+  .ao__row small { display: flex; gap: 4px; align-items: baseline; white-space: nowrap; font-size: 10.5px; color: var(--a-ink2); }
+  .ao__row em { font-style: normal; font-weight: 700; color: #1689b5; }
+  .ao__row s { color: var(--a-mute); }
+  .ao__add { flex: none; height: 30px; min-width: 58px; padding: 0 10px; border: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: #fff; color: var(--a-ink); font: inherit; font-size: 12px; font-weight: 700; box-shadow: inset 0 0 0 1px var(--a-line); transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out); }
+  .ao__add span::before { content: 'Add'; }
+  .ao__add svg { display: none; }
+  .ao__add[aria-pressed='true'] { background: var(--a-x); color: #fff; box-shadow: none; }
+  .ao__add[aria-pressed='true'] svg { display: block; }
+  .ao__add[aria-pressed='true'] span::before { content: 'Added'; }
+  .ao__add:active { transform: scale(0.95); }
+  .ao__go { margin-top: 6px; height: 40px; border-radius: 999px; display: grid; place-items: center; background: var(--a-pri); color: #fff; font-weight: 700; font-size: 13px; }
+  @media (hover: hover) and (pointer: fine) {
+    .ao__add[aria-pressed='false']:hover { background: #f2f4f6; }
+  }
+
+  .ao__ticket { background: #fff; border-radius: 14px; padding: 16px; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); color: var(--a-ink); font-size: 12.5px; display: grid; gap: 10px; }
+  .ao__tlbl { font-size: 15px; font-weight: 700; }
+  .ao__lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-height: 60px; align-content: start; }
+  .ao__lines li { display: flex; justify-content: space-between; gap: 8px; animation: ao-in 260ms var(--ease-out) both; }
+  .ao__lines li.is-add { color: var(--a-x); }
+  .ao__total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 10px; border-top: 1px solid #eef0f2; color: var(--a-ink2); }
+  .ao__total b { font-size: 22px; font-weight: 700; color: var(--a-ink); }
+  .ao__bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: #eef0f2; }
+  .ao__bar i { height: 100%; transition: width 420ms var(--ease-out); }
+  .ao__bar i:first-child { background: var(--a-pri); }
+  .ao__bar i:last-child { background: #19b39c; }
+  .ao__lift { font-size: 12px; color: var(--a-ink2); }
+  .ao__lift b { color: var(--a-x); font-weight: 700; }
+  @keyframes ao-in { from { opacity: 0; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .ao__lines li { animation: none; } }
+
+  @container (max-width: 480px) {
+    .ao__grid { grid-template-columns: 1fr; justify-items: center; }
+    .ao__phone { width: min(280px, 100%); }
+    .ao__ticket { width: min(280px, 100%); }
+  }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type Item = { id: string; name: string; mins: number; price: number; was?: number };
+  document.querySelectorAll<HTMLElement>('[data-addons]').forEach((root) => {
+    const { base, extras } = JSON.parse(root.dataset.json!) as { base: Item; extras: Item[] };
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const money = (n: number) => `$${n.toFixed(2)}`;
+    const total = $('[data-ao-total]');
+    let last = -1;
+
+    const render = () => {
+      const on = [...root.querySelectorAll<HTMLElement>('[data-ao-add][aria-pressed="true"]')].map((b) => extras.find((x) => x.id === b.dataset.aoAdd)!);
+      const extra = on.reduce((s, x) => s + x.price, 0);
+      const saved = on.reduce((s, x) => s + (x.was! - x.price), 0);
+      const sum = base.price + extra;
+      $('[data-ao-go]').textContent = on.length ? 'Continue' : 'No thanks';
+      $('[data-ao-lines]').innerHTML =
+        `<li><span>${base.name}</span><span class="num">${money(base.price)}</span></li>` +
+        on.map((x) => `<li class="is-add"><span>+ ${x.name}</span><span class="num">${money(x.price)}</span></li>`).join('');
+      total.textContent = money(sum);
+      if (sum !== last && last !== -1) tick(total);
+      last = sum;
+      $('[data-ao-base]').style.width = `${(base.price / sum) * 100}%`;
+      $('[data-ao-extra]').style.width = `${(extra / sum) * 100}%`;
+      $('[data-ao-lift]').innerHTML = extra
+        ? `Extras took this booking from $${base.price} to <b>$${sum}</b>, up ${Math.round((extra / base.price) * 100)}%. The client saved $${saved}.`
+        : 'Tap Add on an extra to see the difference.';
+    };
+
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-ao-add]');
+      if (!b) return;
+      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      render();
+    });
+    render();
+  });
+</script>

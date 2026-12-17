@@ -1,0 +1,275 @@
+---
+// Hero demo: the Barber-OS dashboard inbox, recreated from "Two Way Messaging.png". Conversations
+// on the left, the open thread on the right. Reply, archive and watch the unread count change.
+// Sample clients, messages and team members.
+import Icon from '../../ui/Icon.astro';
+
+const convos = [
+  {
+    id: 'chris', name: 'Christopher Estrada', phone: '(555) 010-1212', email: 'chris.est@gmail.com', unread: 0,
+    reply: 'Perfect, thank you!',
+    msgs: [
+      { d: 'Monday' },
+      { from: 'in', t: '11:46 AM', text: 'Hello, I was wondering if you would be able to change my appointment to June 15 instead. Same time.' },
+      { from: 'out', t: '2:21 PM', text: 'Yeah, let me just take a look…', by: 'Louis Heckerman' },
+      { from: 'out', t: '2:21 PM', text: 'Looks like that time is unavailable. What about June 21 instead?', by: 'Louis Heckerman' },
+      { d: 'Tuesday' },
+      { from: 'in', t: '8:12 AM', text: 'Sure, pencil me in for the 21st.' },
+    ],
+    sample: 'Sounds good. Your appointment has been changed to June 21, 11:00 AM with Tyrone. Hope to see you soon!',
+  },
+  {
+    id: 'priya', name: 'Priya Nair', phone: '(555) 010-4471', email: 'priya.n@example.com', unread: 1,
+    reply: 'Great, thanks!',
+    msgs: [
+      { d: 'Today' },
+      { from: 'in', t: '9:05 AM', text: 'Hi! Can I bring my son in for a haircut right after mine on Friday?' },
+    ],
+    sample: 'Of course! I’ve got a spot straight after yours on Friday. See you both then.',
+  },
+  {
+    id: 'devon', name: 'Devon Walsh', phone: '(555) 010-7790', email: 'devon.w@example.com', unread: 0,
+    reply: 'Thanks, see you then.',
+    msgs: [
+      { d: 'Yesterday' },
+      { from: 'out', t: '4:40 PM', text: 'Hi Devon, just confirming your fade tomorrow at 3:30 PM.', by: 'Michael Smith' },
+      { from: 'in', t: '4:52 PM', text: 'Confirmed, thank you!' },
+    ],
+    sample: 'You’re all set. See you tomorrow at 3:30.',
+  },
+];
+const data = JSON.stringify({ convos, me: 'Michael Smith' });
+---
+
+<div class="ib" data-inbox data-json={data}>
+  <section class="ib__app app" aria-label="Messages">
+    <header class="app__bar ib__bar">
+      <img src="/img/bos-mark-light.png" alt="" width="40" height="40" class="ib__mark" />
+      <b>Messages</b>
+      <span class="ib__count" data-count aria-live="polite"></span>
+      <span class="app__icons" aria-hidden="true"><Icon name="bell" size={16} /><Icon name="help" size={16} /></span>
+    </header>
+    <div class="ib__body">
+      <ul class="ib__list" data-list aria-label="Conversations"></ul>
+      <div class="ib__thread" data-thread>
+        <header class="ib__th">
+          <span class="ib__who"><b data-name></b><small><span data-phone></span><i></i><span data-email></span></small></span>
+          <button type="button" class="app-btn app-btn--line ib__arch" data-archive>Archive</button>
+        </header>
+        <ol class="ib__log" data-log aria-live="polite"></ol>
+        <form class="ib__comp" data-form>
+          <label class="ib__field"><span class="sr">Message</span><input type="text" placeholder="Send via text message" autocomplete="off" data-input /></label>
+          <button class="app-btn ib__send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z" /><path d="M22 2 11 13" /></svg></button>
+        </form>
+        <button type="button" class="ib__try" data-sample>Use a sample reply</button>
+      </div>
+      <div class="ib__empty" data-empty hidden>
+        <b>All caught up</b>
+        <span>Every conversation is archived.</span>
+        <button type="button" class="app-btn" data-restore>Restore Conversations</button>
+      </div>
+    </div>
+  </section>
+  <p class="demo-note">Open a conversation, send a reply or archive it. Sample clients and messages.</p>
+</div>
+
+<style is:global>
+  .ib { container-type: inline-size; max-width: 980px; margin: 0 auto; }
+  .ib .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ib__app { border-radius: 16px; }
+  .ib__bar { justify-content: flex-start; gap: 10px; }
+  .ib__bar > b { font-size: 14px; font-weight: 600; }
+  .ib__mark { height: 16px; width: auto; }
+  .ib__bar .app__icons { margin-left: auto; }
+  .ib__count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #1ebbed; color: #00232e; font-size: 11.5px; font-weight: 700; display: grid; place-items: center; line-height: 1; transition: scale 200ms var(--ease-out), opacity 200ms ease; }
+  .ib__count[hidden] { display: none; }
+  .ib__body { position: relative; display: grid; grid-template-columns: 280px minmax(0, 1fr); height: 520px; }
+
+  .ib__list { list-style: none; margin: 0; padding: 8px; border-right: 1px solid #eef0f2; display: grid; align-content: start; gap: 2px; overflow-y: auto; background: #fbfbfc; }
+  .ib__item { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 10px; border: 0; border-radius: 10px; background: none; text-align: left; font: inherit; color: #111; transition: background-color 150ms ease, transform 160ms var(--ease-out), opacity 220ms ease, translate 220ms var(--ease-out); }
+  .ib__item:active { transform: scale(0.98); }
+  .ib__item[aria-current='true'] { background: var(--app-mint); }
+  .ib__item:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .ib__item.is-leaving { opacity: 0; translate: -12px 0; }
+  .ib__av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #dff0fb; color: #1e6f94; font-size: 12px; font-weight: 700; }
+  .ib__item span.ib__txt { display: grid; min-width: 0; line-height: 1.3; }
+  .ib__item b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ib__item small { font-size: 12px; color: #6a7282; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ib__item.is-unread b { font-weight: 700; }
+  .ib__item.is-unread small { color: #111; font-weight: 500; }
+  .ib__meta { display: grid; justify-items: end; gap: 5px; font-size: 11px; color: #8a93a0; }
+  .ib__dot { width: 9px; height: 9px; border-radius: 50%; background: #1957f2; transition: scale 200ms var(--ease-out); }
+  .ib__dot[hidden] { display: block; scale: 0; }
+  @media (hover: hover) and (pointer: fine) { .ib__item:hover:not([aria-current='true']) { background: #f1f3f5; } }
+
+  .ib__thread { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; min-width: 0; min-height: 0; }
+  .ib__th { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #eef0f2; }
+  .ib__who { display: grid; gap: 2px; min-width: 0; }
+  .ib__who b { font-size: 15px; font-weight: 700; }
+  .ib__who small { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #6a7282; flex-wrap: wrap; }
+  .ib__who small i { width: 1px; height: 13px; background: #d6d8da; }
+  .ib__arch { background: #fff; }
+  .ib__log { list-style: none; margin: 0; padding: 16px 20px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .ib__day { align-self: center; margin: 8px 0 6px; font-size: 11px; font-weight: 700; color: #6a7282; }
+  .ib__m { display: grid; gap: 3px; max-width: 72%; animation: ib-in 0.35s var(--ease) both; }
+  .ib__m--in { align-self: flex-start; }
+  .ib__m--out { align-self: flex-end; justify-items: end; }
+  .ib__mh { font-size: 12px; color: #6a7282; margin-top: 6px; }
+  .ib__mh b { color: #111; font-weight: 700; margin-right: 4px; }
+  .ib__bub { padding: 10px 14px; border-radius: 16px; background: #f2f2f2; font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }
+  .ib__m--out .ib__bub { background: #f0fbfe; }
+  .ib__by { font-size: 11px; color: #8a93a0; }
+  .ib__typing { align-self: flex-start; display: flex; gap: 4px; padding: 12px 14px; border-radius: 16px; background: #f2f2f2; animation: ib-in 0.25s var(--ease) both; }
+  .ib__typing i { width: 6px; height: 6px; border-radius: 50%; background: #9aa0a5; animation: ib-dot 1s infinite; }
+  .ib__typing i:nth-child(2) { animation-delay: 0.15s; }
+  .ib__typing i:nth-child(3) { animation-delay: 0.3s; }
+  .ib__comp { display: flex; gap: 8px; padding: 12px 16px 6px; border-top: 1px solid #eef0f2; }
+  .ib__field { flex: 1; min-width: 0; display: block; }
+  .ib__field input { width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px #d6d8da; background: #f9fafb; font: inherit; font-size: 13.5px; color: #111; outline: none; transition: box-shadow 150ms ease, background-color 150ms ease; }
+  .ib__field input:focus { background: #fff; box-shadow: inset 0 0 0 1.5px var(--app); }
+  .ib__field input::placeholder { color: #8a93a0; }
+  .ib__send { width: 44px; height: 40px; padding: 0; }
+  .ib__try { justify-self: start; margin: 0 16px 12px; padding: 4px 2px; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 500; color: var(--blue); }
+  .ib__try:active { transform: scale(0.97); }
+  .ib__empty { position: absolute; inset: 0 0 0 280px; display: grid; place-content: center; justify-items: center; gap: 8px; background: #fff; text-align: center; color: #6a7282; font-size: 13px; }
+  .ib__empty[hidden] { display: none; }
+  .ib__empty b { color: #111; font-size: 15px; }
+  .ib__empty .app-btn { margin-top: 8px; }
+  @keyframes ib-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes ib-dot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  @container (max-width: 700px) {
+    .ib__body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); height: 560px; }
+    .ib__list { display: flex; gap: 6px; border-right: 0; border-bottom: 1px solid #eef0f2; overflow-x: auto; overflow-y: hidden; padding: 8px 10px; scrollbar-width: none; }
+    .ib__list > li { flex: none; }
+    .ib__item { width: auto; flex: none; grid-template-columns: 32px auto; padding: 6px 12px 6px 6px; border-radius: 999px; box-shadow: inset 0 0 0 1px #e2e2e2; background: #fff; }
+    .ib__item[aria-current='true'] { box-shadow: inset 0 0 0 1.5px var(--app); }
+    .ib__av { width: 32px; height: 32px; }
+    .ib__item small, .ib__meta time { display: none; }
+    .ib__item b { overflow: visible; text-overflow: clip; }
+    .ib__who small i { display: none; }
+    .ib__who small { gap: 2px 10px; }
+    .ib__meta { display: contents; }
+    .ib__item { position: relative; }
+    .ib__dot { position: absolute; top: 4px; right: 4px; }
+    .ib__item.is-leaving { translate: 0 -8px; }
+    .ib__empty { inset: 0; }
+    .ib__m { max-width: 88%; }
+    .ib__th { padding: 12px 14px; }
+    .ib__log { padding: 12px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ib__m, .ib__typing { animation: none; } .ib__typing i { animation: none; opacity: 0.6; } .ib__item, .ib__dot, .ib__count { transition: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  import { reduce } from '../clip-comm/chat';
+
+  type Msg = { d?: string; from?: 'in' | 'out'; t?: string; text?: string; by?: string };
+  type Convo = { id: string; name: string; phone: string; email: string; unread: number; reply: string; msgs: Msg[]; sample: string };
+  const initials = (n: string) => n.split(' ').map((p) => p[0]).join('');
+  const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
+  const now = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+  document.querySelectorAll<HTMLElement>('[data-inbox]').forEach((root) => {
+    const { convos, me } = JSON.parse(root.dataset.json!) as { convos: Convo[]; me: string };
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const list = $('[data-list]'), log = $('[data-log]'), input = $<HTMLInputElement>('[data-input]');
+    const count = $('[data-count]');
+    const state = convos.map((c) => ({ ...c, archived: false }));
+    let open = state[0].id;
+    let busy = false;
+    const get = (id: string) => state.find((c) => c.id === id)!;
+    const visible = () => state.filter((c) => !c.archived);
+    const scroll = () => log.scrollTo({ top: log.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+
+    const last = (c: (typeof state)[number]) => [...c.msgs].reverse().find((m) => m.text)!;
+    const renderList = () => {
+      list.innerHTML = visible().map((c) => {
+        const l = last(c);
+        return `<li><button type="button" class="ib__item${c.unread ? ' is-unread' : ''}" data-id="${c.id}" aria-current="${c.id === open}">
+          <span class="ib__av" aria-hidden="true">${initials(c.name)}</span>
+          <span class="ib__txt"><b>${c.name}</b><small>${l.from === 'out' ? 'You: ' : ''}${esc(l.text!)}</small></span>
+          <span class="ib__meta"><time>${l.t}</time><i class="ib__dot" ${c.unread ? '' : 'hidden'}></i></span>
+        </button></li>`;
+      }).join('');
+      const n = state.reduce((a, c) => a + (c.archived ? 0 : c.unread), 0);
+      count.hidden = n === 0;
+      count.textContent = String(n);
+      count.setAttribute('aria-label', `${n} unread`);
+    };
+    const bubble = (m: Msg, c: (typeof state)[number]) => m.d
+      ? `<li class="ib__day">${m.d}</li>`
+      : `<li class="ib__m ib__m--${m.from}"><span class="ib__mh"><b>${m.from === 'in' ? c.name : 'Steel Edge Barbershop'}</b>${m.t}</span><span class="ib__bub">${esc(m.text!)}</span>${m.from === 'out' ? `<span class="ib__by">Sent by ${m.by}</span>` : ''}</li>`;
+    const renderThread = () => {
+      const c = get(open);
+      $('[data-name]').textContent = c.name;
+      $('[data-phone]').textContent = c.phone;
+      $('[data-email]').textContent = c.email;
+      log.innerHTML = c.msgs.map((m) => bubble(m, c)).join('');
+      log.scrollTop = log.scrollHeight;
+    };
+    const select = (id: string) => {
+      open = id;
+      const c = get(id);
+      c.unread = 0;
+      renderList(); renderThread();
+    };
+    const append = (c: (typeof state)[number], m: Msg) => {
+      c.msgs.push(m);
+      if (c.id === open) { log.insertAdjacentHTML('beforeend', bubble(m, c)); scroll(); }
+    };
+
+    list.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
+      if (b && b.dataset.id !== open) select(b.dataset.id!);
+    });
+
+    const send = async (text: string) => {
+      const c = get(open);
+      append(c, { from: 'out', t: now(), text, by: me });
+      renderList();
+      if (busy) return;
+      busy = true;
+      const id = c.id;
+      await new Promise((r) => setTimeout(r, reduce ? 0 : 1100));
+      let dots: HTMLElement | null = null;
+      if (open === id) { log.insertAdjacentHTML('beforeend', '<li class="ib__typing"><i></i><i></i><i></i></li>'); dots = log.lastElementChild as HTMLElement; scroll(); }
+      await new Promise((r) => setTimeout(r, reduce ? 0 : 1300));
+      dots?.remove();
+      append(c, { from: 'in', t: now(), text: c.reply });
+      if (open !== id) c.unread += 1;
+      renderList();
+      if (open !== id) tick(count);
+      busy = false;
+    };
+
+    $('[data-form]').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = input.value.trim();
+      if (!v) { input.focus(); return; }
+      input.value = '';
+      send(v);
+    });
+    $('[data-sample]').addEventListener('click', () => { input.value = get(open).sample; input.focus({ preventScroll: true }); });
+
+    $('[data-archive]').addEventListener('click', () => {
+      const c = get(open);
+      const item = list.querySelector<HTMLElement>(`[data-id="${c.id}"]`);
+      item?.classList.add('is-leaving');
+      setTimeout(() => {
+        c.archived = true;
+        const rest = visible();
+        $('[data-empty]').hidden = rest.length > 0;
+        if (rest.length) select(rest[0].id); else { renderList(); }
+      }, reduce ? 0 : 200);
+    });
+    $('[data-restore]').addEventListener('click', () => {
+      state.forEach((c) => (c.archived = false));
+      $('[data-empty]').hidden = true;
+      select(state[0].id);
+    });
+
+    renderList(); renderThread();
+  });
+</script>

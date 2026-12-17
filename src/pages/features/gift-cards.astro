@@ -1,0 +1,60 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import PosGiftCards from '../../components/features/gift-cards/PosGiftCards.astro';
+import GiftAmounts from '../../components/features/gift-cards/GiftAmounts.astro';
+import ClientGift from '../../components/features/gift-cards/ClientGift.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include Gift Cards?', 'Gift Cards are included in the Solo plan ($29/month) and the Elite plan ($89/month), both with a 7-day free trial. They aren’t part of the free Online Booking plan.'],
+  ['What kind of gift cards can I sell?', 'Digital gift cards. Clients can purchase them and share them instantly.'],
+  ['Can I choose the amounts?', 'Yes. You can offer set amounts such as $50, $100, $150 and $200, and add a custom gift card for any other amount.'],
+  ['Can I sell a gift card at the counter?', 'Yes. Gift cards sit alongside Quick Sale, Appointments, Products and Services in the point of sale. The buyer gets a text message with the gift card amount and its code.'],
+  ['Is there an extra fee to add Gift Cards?', 'No add-on price is listed for Gift Cards. They’re part of the Solo and Elite plans.'],
+];
+---
+
+<FeaturePage
+  slug="gift-cards"
+  title="Gift Cards for Barbershops | Barber-OS"
+  description="Sell digital gift cards that clients can purchase and share instantly, from your point of sale. Included in the Solo and Elite plans."
+  heading="Boost Sales With Digital Gift Cards"
+  lede="Offer clients the convenience of digital gift cards they can purchase and share instantly."
+  note="Gift Cards are included in the Solo and Elite plans."
+  faq={faq}
+  ctaHeading="Turn Gift Cards Into Bookings"
+>
+  <PosGiftCards slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="giftCard" size={15} /> Your Amounts</p>
+      <h2 class="h2">Sell The Amounts You Choose</h2>
+      <p class="lede">Offer set amounts like $50, $100, $150 and $200, and keep a custom gift card ready for everything else.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Set amounts for quick sales</li>
+        <li><Icon name="check" />A custom gift card for any other amount</li>
+        <li><Icon name="check" />Remove an amount whenever you like</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <GiftAmounts />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="share" size={15} /> Digital</p>
+      <h2 class="h2">Purchase And Share Instantly</h2>
+      <p class="lede">Digital gift cards are there the moment they’re bought, so clients can send one to a friend in seconds.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Clients purchase digital gift cards</li>
+        <li><Icon name="check" />Share them instantly, nothing to print or post</li>
+        <li><Icon name="check" />Each gift card has its own code</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <ClientGift />
+    </div>
+  </article>
+</FeaturePage>

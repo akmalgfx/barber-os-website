@@ -1,0 +1,103 @@
+---
+// Locations side by side on one metric at a time. Sample shops and figures.
+import Icon from '../../ui/Icon.astro';
+import { shops, totals } from './data';
+
+const data = shops.map((s) => {
+  const t = totals(s);
+  return { id: s.id, name: s.name, appts: t.appts, sales: t.sales, perBarber: Math.round(t.sales / t.barbers), units: t.units };
+});
+const metrics = [
+  { id: 'appts', label: 'Appointments', icon: 'calendarCheck', unit: 'appts', money: false },
+  { id: 'sales', label: 'Sales', icon: 'dollarSync', unit: '', money: true },
+  { id: 'perBarber', label: 'Staff Performance', icon: 'team', unit: 'per barber', money: true },
+  { id: 'units', label: 'Inventory', icon: 'box', unit: 'units in stock', money: false },
+];
+---
+
+<div class="app cm" data-cm data-json={JSON.stringify({ data, metrics })}>
+  <div class="cm__tabs" role="radiogroup" aria-label="Metric">
+    {metrics.map((m, i) => (
+      <button type="button" role="radio" aria-checked={String(i === 0)} data-m={m.id}><Icon name={m.icon} size={14} />{m.label}</button>
+    ))}
+  </div>
+  <ul class="cm__rows" data-cm-rows>
+    {data.map((d) => (
+      <li class="cm__row" data-id={d.id}>
+        <span class="cm__name">{d.name}<span class="cm__top" hidden>Leading</span></span>
+        <span class="cm__val num" data-v></span>
+        <span class="cm__bar" aria-hidden="true"><i></i></span>
+      </li>
+    ))}
+  </ul>
+  <p class="cm__sum" aria-live="polite"><Icon name="location" size={14} /><span data-cm-sum></span></p>
+</div>
+<p class="demo-note">Pick a metric to put your shops side by side. Sample data.</p>
+
+<style is:global>
+  .cm { container-type: inline-size; padding: 14px; display: grid; gap: 14px; }
+  .cm__tabs { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: #eef1f3; overflow-x: auto; scrollbar-width: none; }
+  .cm__tabs::-webkit-scrollbar { display: none; }
+  .cm__tabs button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 12.5px; color: #4b5257; white-space: nowrap; transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out); }
+  .cm__tabs button:active { transform: scale(0.97); }
+  .cm__tabs button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .cm__tabs [aria-checked='true'] { background: var(--app); color: #fff; font-weight: 600; }
+  @media (hover: hover) and (pointer: fine) { .cm__tabs [aria-checked='false']:hover { background: #fff; color: #111; } }
+  .cm__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .cm__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; align-items: baseline; padding: 12px 14px; border-radius: 10px; background: #f6f8f9; transition: background-color 220ms ease, box-shadow 220ms ease; }
+  .cm__row.is-lead { background: #e8f4f9; box-shadow: inset 0 0 0 1.5px var(--app); }
+  .cm__name { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; min-width: 0; }
+  .cm__top { flex: none; font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--app); color: #fff; animation: cm-pop 240ms var(--ease-out); }
+  .cm__top[hidden] { display: none; }
+  .cm__val { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; display: inline-block; }
+  .cm__val small { font-size: 11.5px; font-weight: 500; letter-spacing: 0; color: #6b7378; margin-left: 5px; }
+  .cm__bar { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: #dfe5e8; overflow: hidden; }
+  .cm__bar i { display: block; height: 100%; border-radius: inherit; background: #7fb8cc; transform-origin: left; transform: scaleX(var(--w, 0)); transition: transform 460ms var(--ease-out), background-color 220ms ease; }
+  .cm__row.is-lead .cm__bar i { background: var(--app); }
+  .cm__sum { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #f4f6f5; font-size: 12.5px; color: #34414a; }
+  .cm__sum svg { color: #0b7fae; flex: none; }
+  @keyframes cm-pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+  @container (max-width: 560px) { .cm__tabs { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; } .cm__tabs button { padding: 0 8px; } }
+  @container (max-width: 420px) { .cm { padding: 10px; } }
+  @media (prefers-reduced-motion: reduce) { .cm__bar i { transition: none; } .cm__top { animation: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type D = { id: string; name: string; appts: number; sales: number; perBarber: number; units: number };
+  type M = { id: keyof D; label: string; unit: string; money: boolean };
+  document.querySelectorAll<HTMLElement>('[data-cm]').forEach((root) => {
+    const { data, metrics } = JSON.parse(root.dataset.json!) as { data: D[]; metrics: M[] };
+    const fmt = (m: M, n: number) => (m.money ? `$${n.toLocaleString('en-US')}` : n.toLocaleString('en-US'));
+    const sum = root.querySelector<HTMLElement>('[data-cm-sum]')!;
+    const show = (id: string) => {
+      const m = metrics.find((x) => x.id === id)!;
+      const vals = data.map((d) => d[m.id] as number);
+      const max = Math.max(...vals);
+      const lead = data[vals.indexOf(max)];
+      root.querySelectorAll<HTMLElement>('[data-m]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.m === id)));
+      root.querySelectorAll<HTMLElement>('.cm__row').forEach((row) => {
+        const d = data.find((x) => x.id === row.dataset.id)!;
+        const v = d[m.id] as number;
+        const el = row.querySelector<HTMLElement>('[data-v]')!;
+        el.innerHTML = `${fmt(m, v)}${m.unit ? `<small>${m.unit}</small>` : ''}`;
+        tick(el);
+        const isLead = d.id === lead.id;
+        row.classList.toggle('is-lead', isLead);
+        row.querySelector<HTMLElement>('.cm__top')!.hidden = !isLead;
+        row.querySelector<HTMLElement>('.cm__bar i')!.style.setProperty('--w', (v / max).toFixed(3));
+      });
+      const low = Math.min(...vals);
+      const gap = max === 0 ? 0 : Math.round(((max - low) / max) * 100);
+      sum.textContent = `${lead.name} leads on ${m.label.toLowerCase()}. The gap to the lowest shop is ${gap}%.`;
+      tick(sum);
+    };
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-m]');
+      if (b) show(b.dataset.m!);
+    });
+    // First paint: bars start empty, then grow in.
+    show('appts');
+    root.querySelectorAll<HTMLElement>('.cm__bar i').forEach((i) => { const w = i.style.getPropertyValue('--w'); i.style.setProperty('--w', '0'); requestAnimationFrame(() => requestAnimationFrame(() => i.style.setProperty('--w', w))); });
+  });
+</script>

@@ -1,0 +1,236 @@
+---
+// Clip AI Business Coach, recreated from "Clip AI business.png": navy header, grey answer
+// bubbles, light-blue question bubbles. Tap a suggested question and Clip answers with the
+// numbers plus a small chart or list. The revenue answer is the one in the screenshot.
+// All figures are sample data.
+import Icon from '../../ui/Icon.astro';
+
+const asks = [
+  { id: 'rev', q: 'How much revenue did we generate last week?' },
+  { id: 'lapsed', q: 'Who hasn’t rebooked in 60 days?' },
+  { id: 'day', q: 'Which day makes me the most money?' },
+  { id: 'hours', q: 'What are my busiest hours?' },
+  { id: 'cancel', q: 'How many clients cancelled last month?' },
+];
+---
+
+<div class="ck" data-ask>
+  <div class="ck__stage">
+    <div class="ck__asks">
+      <p class="ck__lbl">Ask Clip</p>
+      <ul>
+        {asks.map((a) => (
+          <li><button type="button" class="ck__ask" data-ask-id={a.id}><Icon name="chatSpark" size={16} /><span>{a.q}</span></button></li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="ck__win app">
+      <div class="ck__head">
+        <span class="ck__bot"><Icon name="bot" size={22} /></span>
+        <span><b>Clip AI</b><small>Business Coach</small></span>
+        <Icon name="close" size={20} class="ck__x" />
+      </div>
+      <ol class="ck__log" data-log aria-live="polite" data-lenis-prevent></ol>
+      <div class="ck__bar">
+        <span class="ck__input" data-input>Type your message…</span>
+        <span class="ck__send" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 10.5 13.5M21.5 2.5l-6.8 19-4.2-8-8-4.2z" /></svg></span>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Tap a question to ask Clip. Sample shop and numbers.</p>
+
+<style is:global>
+  .ck { container-type: inline-size; --k-navy: #001f4d; }
+  .ck__stage {
+    display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 520px); justify-content: center; align-items: center; gap: clamp(20px, 4cqi, 48px);
+    padding: clamp(20px, 4cqi, 48px); border-radius: 24px;
+    background: radial-gradient(110% 90% at 50% 0%, rgb(18 109 251 / 0.07), transparent 70%), rgb(240 243 248 / 0.7);
+    box-shadow: inset 0 0 0 1px var(--line-2, #e6e8ec);
+  }
+  .ck__lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
+  .ck__asks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .ck__ask { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 13px 14px; border: 0; border-radius: 14px; background: #fff; color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 500; text-align: left; line-height: 1.35; box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.04); transition: box-shadow 150ms ease, transform 160ms var(--ease-out), opacity 150ms ease; }
+  .ck__ask svg { flex: none; margin-top: 1px; color: var(--blue); }
+  .ck__ask:active { transform: scale(0.97); }
+  .ck__ask:disabled { opacity: 0.5; cursor: default; }
+  .ck__ask:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .ck__ask:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--blue), 0 8px 18px -12px rgb(18 109 251 / 0.5); } }
+
+  .ck__win { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 540px; font-size: 13.5px; }
+  .ck__head { display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: var(--k-navy); color: #fff; }
+  .ck__head b { display: block; font-size: 17px; font-weight: 650; line-height: 1.15; }
+  .ck__head small { font-size: 12.5px; opacity: 0.9; letter-spacing: 0.02em; }
+  .ck__bot { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #fff; color: var(--k-navy); }
+  .ck__head .ck__x { margin-left: auto; opacity: 0.9; }
+  .ck__log { list-style: none; margin: 0; padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .ck__m { max-width: 88%; padding: 11px 14px; border-radius: 16px; line-height: 1.5; animation: ck-in 340ms var(--ease-out) both; }
+  .ck__m--bot { align-self: flex-start; background: #f2f2f3; }
+  .ck__m--me { align-self: flex-end; background: #e3f6fd; }
+  .ck__m a { color: #0a8bf0; }
+  .ck__m--typing { display: flex; gap: 4px; padding: 14px; }
+  .ck__m--typing i { width: 6px; height: 6px; border-radius: 50%; background: #9aa0a5; animation: ck-dot 1s infinite; }
+  .ck__m--typing i:nth-child(2) { animation-delay: 0.15s; }
+  .ck__m--typing i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes ck-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes ck-dot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+  .ck__bar { display: flex; align-items: center; gap: 8px; padding: 12px; border-top: 2px solid #ececee; background: #f9fafb; }
+  .ck__input { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 10px; background: #f1f1f4; color: #8a8a96; white-space: nowrap; overflow: hidden; }
+  .ck__input.is-typing { color: #111; }
+  .ck__send { width: 44px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--app); color: #fff; flex: none; transition: transform 160ms var(--ease-out); }
+  .ck__send.is-press { transform: scale(0.94); }
+
+  /* Answer cards inside a bubble */
+  .ck__card { display: grid; gap: 7px; margin-top: 10px; padding: 11px 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px #e4e6e9; font-size: 12.5px; }
+  .ck__stack { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: #e8eaed; }
+  .ck__stack i { display: block; width: 0; transition: width 700ms var(--ease-out); }
+  .ck__stack i:nth-child(1) { background: var(--app); }
+  .ck__stack i:nth-child(2) { background: #1ebbec; }
+  .ck__key { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: #4a5565; }
+  .ck__key span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--app); }
+  .ck__key span + span::before { background: #1ebbec; }
+  .ck__key b { color: #111; }
+  .ck__lapse { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid #eef0f2; }
+  .ck__lapse:first-child { border-top: 0; padding-top: 0; }
+  .ck__lapse small { color: #6b7280; }
+  .ck__lapse b { font-weight: 600; }
+  .ck__act { align-self: flex-start; margin-top: 10px; height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--app); color: #fff; font: inherit; font-size: 12.5px; font-weight: 600; transition: transform 160ms var(--ease-out), opacity 150ms ease; }
+  .ck__act:active { transform: scale(0.97); }
+  .ck__act:disabled { opacity: 0.45; }
+  .ck__bars { display: grid; gap: 6px; }
+  .ck__bars--col { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: end; height: 96px; gap: 6px; }
+  .ck__bars--col div { display: grid; align-content: end; justify-items: center; gap: 4px; height: 100%; font-size: 10.5px; color: #6b7280; }
+  .ck__bars--col i { display: block; width: 100%; height: 0; border-radius: 4px 4px 0 0; background: #b9d3e0; transition: height 700ms var(--ease-out); }
+  .ck__bars--col .is-top i { background: var(--app); }
+  .ck__bars--col .is-top { color: #111; font-weight: 700; }
+  .ck__bars--row div { display: grid; grid-template-columns: 52px minmax(0, 1fr) 24px; align-items: center; gap: 8px; font-size: 11.5px; color: #6b7280; }
+  .ck__bars--row i { display: block; height: 10px; width: 0; border-radius: 999px; background: #b9d3e0; transition: width 700ms var(--ease-out); }
+  .ck__bars--row .is-top i { background: var(--app); }
+  .ck__bars--row .is-top { color: #111; font-weight: 700; }
+  .ck__plan { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+
+  @container (max-width: 760px) {
+    .ck__stage { grid-template-columns: minmax(0, 520px); }
+    .ck__asks ul { display: flex; flex-wrap: wrap; }
+    .ck__asks li { flex: 1 1 auto; }
+    .ck__ask { padding: 10px 12px; font-size: 13.5px; }
+    .ck__win { height: 500px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ck__m { animation: none; }
+    .ck__stack i, .ck__bars--col i, .ck__bars--row i { transition: none; }
+  }
+</style>
+
+<script>
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const col = (items: [string, number][], top: number, fmt: (n: number) => string) => {
+    const max = Math.max(...items.map((i) => i[1]));
+    return `<div class="ck__card"><div class="ck__bars ck__bars--col" style="--n:${items.length}">${items
+      .map(([l, v], i) => `<div class="${i === top ? 'is-top' : ''}"><span>${fmt(v)}</span><i data-h="${Math.round((v / max) * 70)}"></i><span>${l}</span></div>`)
+      .join('')}</div></div>`;
+  };
+
+  const answers: Record<string, { html: string; after?: { label: string; id: string } }> = {
+    rev: {
+      html:
+        `The total sales revenue was $4,287. Service revenue was $3,142 &amp; Product revenue was $1,145 with a total sales count of 63.<br><br>Reports can be found <a href="${base}/features/reporting-analytics">here</a>.` +
+        `<div class="ck__card"><div class="ck__stack"><i data-w="73.3"></i><i data-w="26.7"></i></div><p class="ck__key"><span>Services <b>$3,142</b></span><span>Products <b>$1,145</b></span></p></div>`,
+    },
+    lapsed: {
+      html:
+        '5 clients haven’t rebooked in 60 days. Here they are, longest gone first.' +
+        `<div class="ck__card">${[
+          ['Marcus T.', 94], ['Devon R.', 81], ['Ali K.', 77], ['Sam P.', 68], ['Chris L.', 63],
+        ].map(([n, d]) => `<div class="ck__lapse"><b>${n}</b><small>${d} days since last visit</small></div>`).join('')}</div>` +
+        '<button type="button" class="ck__act" data-after="plan">Build A Win-Back Plan</button>',
+    },
+    plan: {
+      html: 'Here’s a win-back plan for those 5 clients.<ol class="ck__plan"><li>Start with Marcus and Devon, who’ve been away the longest.</li><li>Reach out to Ali, Sam and Chris this week.</li><li>Check back in two weeks to see who has rebooked.</li></ol>',
+    },
+    day: {
+      html:
+        'Saturday is your best day, with about $2,204 in sales across a typical week. Friday is close behind at $2,166.' +
+        col([['Mon', 1102], ['Tue', 1368], ['Wed', 1520], ['Thu', 1824], ['Fri', 2166], ['Sat', 2204]], 5, (n) => `$${(n / 1000).toFixed(1)}k`),
+    },
+    hours: {
+      html:
+        '4–5 PM is your busiest hour, with 38 appointments in a typical week. 3–4 PM and 5–6 PM follow with 36 each.' +
+        `<div class="ck__card"><div class="ck__bars ck__bars--row">${[
+          ['10–11', 24], ['11–12', 30], ['12–1', 29], ['1–2', 24], ['2–3', 31], ['3–4', 36], ['4–5', 38], ['5–6', 36], ['6–7', 22],
+        ].map(([l, v], i) => `<div class="${i === 6 ? 'is-top' : ''}"><span>${l}</span><i data-w="${Math.round((Number(v) / 38) * 100)}"></i><b>${v}</b></div>`).join('')}</div></div>`,
+    },
+    cancel: {
+      html: `38 clients cancelled last month, a cancellation rate of 3.1% across 1,239 online bookings.<br><br>Reports can be found <a href="${base}/features/reporting-analytics">here</a>.`,
+    },
+  };
+  const questions: Record<string, string> = {
+    rev: 'How much revenue did we generate last week?',
+    lapsed: 'Who hasn’t rebooked in 60 days?',
+    plan: 'Build a win-back plan',
+    day: 'Which day makes me the most money?',
+    hours: 'What are my busiest hours?',
+    cancel: 'How many clients cancelled last month?',
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-ask]').forEach((root) => {
+    const log = root.querySelector<HTMLOListElement>('[data-log]')!;
+    const input = root.querySelector<HTMLElement>('[data-input]')!;
+    const send = root.querySelector<HTMLElement>('.ck__send')!;
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-ask-id]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+    let busy = false;
+
+    const add = (cls: string, html: string) => {
+      const li = document.createElement('li');
+      li.className = `ck__m ck__m--${cls}`;
+      li.innerHTML = html;
+      log.append(li);
+      log.scrollTo({ top: log.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+      return li;
+    };
+    const fill = (li: HTMLElement) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        li.querySelectorAll<HTMLElement>('[data-w]').forEach((e) => (e.style.width = `${e.dataset.w}%`));
+        li.querySelectorAll<HTMLElement>('[data-h]').forEach((e) => (e.style.height = `${e.dataset.h}px`));
+        log.scrollTo({ top: log.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+      }));
+    };
+
+    async function ask(id: string) {
+      if (busy) return;
+      busy = true;
+      btns.forEach((b) => (b.disabled = true));
+      const q = questions[id];
+      // The question is typed into the box, then sent.
+      input.classList.add('is-typing');
+      if (reduce) input.textContent = q;
+      else for (let i = 1; i <= q.length; i += 3) { input.textContent = q.slice(0, i); await wait(14); }
+      input.textContent = q;
+      await wait(180);
+      send.classList.add('is-press');
+      await wait(120);
+      send.classList.remove('is-press');
+      input.classList.remove('is-typing');
+      input.textContent = 'Type your message…';
+      add('me', q);
+      const dots = add('typing', '<i></i><i></i><i></i>');
+      await wait(900);
+      dots.remove();
+      const a = answers[id];
+      const li = add('bot', a.html);
+      fill(li);
+      li.querySelector<HTMLButtonElement>('[data-after]')?.addEventListener('click', (e) => {
+        (e.currentTarget as HTMLButtonElement).disabled = true;
+        ask('plan');
+      });
+      busy = false;
+      btns.forEach((b) => (b.disabled = false));
+    }
+
+    add('bot', 'Hi! I’m Clip, your business coach. How can I help you today?');
+    btns.forEach((b) => b.addEventListener('click', () => ask(b.dataset.askId!)));
+  });
+</script>

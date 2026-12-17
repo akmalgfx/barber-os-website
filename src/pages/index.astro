@@ -13,11 +13,15 @@ import Hardware from '../components/Hardware.astro';
 import Stats from '../components/Stats.astro';
 import Closing from '../components/Closing.astro';
 import Footer from '../components/Footer.astro';
+import { homeFaq } from '../data/faq';
+import { faqSchema } from '../data/seo';
+import { SITE } from '../data/site';
 ---
 
 <Base
   title="Barber-OS: #1 barbershop management software"
   description="Booking, payments, staff, inventory and an AI front desk in one system built for barbershops. Start a 7-day free trial."
+  schema={[faqSchema(homeFaq, `${SITE.url}/`)]}
 >
   <Nav />
   <main id="main">
@@ -67,20 +71,3 @@ import Footer from '../components/Footer.astro';
   }
   @media (prefers-reduced-motion: reduce) { .features__field i { animation: none; } }
 </style>
-
-<script>
-  // Light on the glass follows the pointer. Written on the card itself, so only its glare repaints.
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    document.querySelectorAll<HTMLElement>('.feature').forEach((card) => {
-      let raf = 0;
-      card.addEventListener('pointermove', (e) => {
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => {
-          const r = card.getBoundingClientRect();
-          card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-          card.style.setProperty('--my', `${e.clientY - r.top}px`);
-        });
-      });
-    });
-  }
-</script>

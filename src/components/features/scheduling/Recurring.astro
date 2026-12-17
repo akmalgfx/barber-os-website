@@ -1,0 +1,145 @@
+---
+// Recurring appointments: book a regular once and every visit lands on the calendar. Sample data.
+import Icon from '../../ui/Icon.astro';
+
+const repeats = [
+  { v: 0, label: 'Never' },
+  { v: 1, label: 'Every week' },
+  { v: 2, label: 'Every 2 weeks' },
+  { v: 4, label: 'Every 4 weeks' },
+];
+---
+
+<div class="rc" data-recur>
+  <div class="app rc__form">
+    <p class="rc__h"><Icon name="calendarPlay" size={16} />New appointment</p>
+    <div class="rc__who">
+      <span class="rc__av">AL</span>
+      <span><b>Andre Lewis</b><small>Skin Fade · 45 min · with Zahra</small></span>
+    </div>
+    <p class="rc__when"><Icon name="clock" size={14} />Tue, Dec 22, 2026 · 2:00 PM</p>
+
+    <p class="rc__lbl" id="rc-rep">Repeat</p>
+    <div class="rc__seg" role="radiogroup" aria-labelledby="rc-rep">
+      {repeats.map((r) => <button type="button" role="radio" aria-checked={r.v === 2 ? 'true' : 'false'} data-every={r.v}>{r.label}</button>)}
+    </div>
+
+    <div class="rc__ends" data-rc-ends>
+      <p class="rc__lbl" id="rc-end">Ends after</p>
+      <div class="rc__step" role="group" aria-labelledby="rc-end">
+        <button type="button" aria-label="Fewer visits" data-rc-step="-1"><Icon name="minus" size={14} /></button>
+        <output class="num" data-rc-n aria-live="polite">6</output>
+        <span>visits</span>
+        <button type="button" aria-label="More visits" data-rc-step="1"><Icon name="plus" size={14} /></button>
+      </div>
+    </div>
+
+    <button type="button" class="app-btn rc__save" data-rc-save>Book 6 appointments</button>
+  </div>
+
+  <div class="app rc__list">
+    <p class="rc__h"><Icon name="calendar" size={16} />Upcoming visits</p>
+    <p class="rc__sum" data-rc-sum></p>
+    <ol class="rc__dates" data-rc-dates></ol>
+  </div>
+</div>
+<p class="demo-note">Pick how often Andre comes in and how many visits to book. Sample data.</p>
+
+<style is:global>
+  .rc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .rc__form, .rc__list { padding: 16px; display: grid; gap: 12px; }
+  .rc__h { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13.5px; }
+  .rc__who { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; background: #f4f6f7; }
+  .rc__who span:last-child { display: grid; }
+  .rc__who b { font-weight: 600; font-size: 13px; }
+  .rc__who small { font-size: 11.5px; color: #5f6b72; }
+  .rc__av { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #d9467a; color: #fff; font-size: 11px; font-weight: 700; }
+  .rc__when { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #34414a; }
+  .rc__lbl { font-size: 11.5px; font-weight: 600; color: #4b5257; margin-bottom: -4px; }
+  .rc__seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .rc__seg button {
+    border: 0; height: 34px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #dde2e4; font-size: 12.5px; color: #24323a;
+    transition: box-shadow 150ms ease, background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out);
+  }
+  .rc__seg button:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .rc__seg button:hover { box-shadow: inset 0 0 0 1px #9aa5ab; } }
+  .rc__seg button[aria-checked='true'] { background: var(--app); color: #fff; box-shadow: none; }
+  .rc__ends { display: grid; gap: 12px; transition: opacity 200ms ease; }
+  .rc__ends.is-off { opacity: 0.4; pointer-events: none; }
+  .rc__step { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: #4b5257; }
+  .rc__step button { width: 32px; height: 32px; border: 0; border-radius: 6px; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1px #d6d8da; transition: transform 160ms var(--ease-out), opacity 150ms ease; }
+  .rc__step button:active { transform: scale(0.94); }
+  .rc__step button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .rc__step output { min-width: 22px; text-align: center; font-weight: 650; font-size: 15px; color: #111; }
+  .rc__save { height: 38px; margin-top: 2px; }
+  .rc__save.is-done { background: var(--ok); }
+
+  .rc__sum { font-size: 12.5px; color: #34414a; margin-top: -4px; }
+  .rc__sum b { font-weight: 600; }
+  .rc__dates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .rc__dates li { display: grid; gap: 1px; padding: 8px 10px; border-radius: 6px; background: var(--appt); box-shadow: inset 3px 0 var(--appt-edge); font-size: 12px; }
+  .rc__dates li b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rc__dates li small { font-size: 10.5px; color: #24505e; }
+  .rc__dates li.is-first { background: #fff; box-shadow: inset 0 0 0 1.5px var(--appt-edge); }
+  .rc__dates li.is-booked { background: var(--ok-soft); box-shadow: inset 3px 0 var(--ok); }
+  .rc__dates li.is-booked small { color: var(--ok); }
+
+  @media (max-width: 620px) { .rc { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-recur]')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const first = new Date(2026, 11, 22, 14, 0);
+  const nEl = root.querySelector<HTMLElement>('[data-rc-n]')!;
+  const list = root.querySelector<HTMLElement>('[data-rc-dates]')!;
+  const sum = root.querySelector<HTMLElement>('[data-rc-sum]')!;
+  const save = root.querySelector<HTMLButtonElement>('[data-rc-save]')!;
+  const ends = root.querySelector<HTMLElement>('[data-rc-ends]')!;
+  const MIN = 2, MAX = 12;
+  let every = 2, n = 6, booked = false;
+
+  const day = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const full = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+  const render = () => {
+    const count = every ? n : 1;
+    const dates = Array.from({ length: count }, (_, i) => new Date(first.getTime() + i * every * 7 * 864e5));
+    list.innerHTML = dates
+      .map((d, i) => `<li class="${booked ? 'is-booked' : i === 0 ? 'is-first' : ''}"><b>${day(d)}</b><small>${booked ? 'Booked' : i === 0 ? 'First visit · 2:00 PM' : '2:00 PM · Skin Fade'}</small></li>`)
+      .join('');
+    sum.innerHTML = every
+      ? `<b>${count} visits</b>, ${every === 1 ? 'every week' : `every ${every} weeks`}, through <b>${full(dates[count - 1])}</b>.`
+      : 'A single visit. Turn on Repeat to book a regular in one go.';
+    nEl.textContent = String(n);
+    ends.classList.toggle('is-off', !every);
+    root.querySelector<HTMLButtonElement>('[data-rc-step="-1"]')!.disabled = n <= MIN;
+    root.querySelector<HTMLButtonElement>('[data-rc-step="1"]')!.disabled = n >= MAX;
+    save.textContent = booked ? `Booked: ${count} on the calendar` : count === 1 ? 'Book appointment' : `Book ${count} appointments`;
+    save.classList.toggle('is-done', booked);
+  };
+
+  root.querySelectorAll<HTMLButtonElement>('[data-every]').forEach((b) =>
+    b.addEventListener('click', () => {
+      every = Number(b.dataset.every);
+      booked = false;
+      root.querySelectorAll('[data-every]').forEach((o) => o.setAttribute('aria-checked', String(o === b)));
+      render();
+    })
+  );
+  root.querySelectorAll<HTMLButtonElement>('[data-rc-step]').forEach((b) =>
+    b.addEventListener('click', () => {
+      n = Math.min(MAX, Math.max(MIN, n + Number(b.dataset.rcStep)));
+      booked = false;
+      render();
+    })
+  );
+  save.addEventListener('click', () => {
+    if (booked) return;
+    booked = true;
+    render();
+    if (!reduce) [...list.children].forEach((li, i) => (li as HTMLElement).animate([{ opacity: 0.4, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: i * 35, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' }));
+  });
+
+  render();
+</script>

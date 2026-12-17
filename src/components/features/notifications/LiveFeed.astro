@@ -1,0 +1,147 @@
+---
+// The alerts, as they arrive. Left: three things that happen in the shop. Right: a phone lock screen
+// where the real Barber-OS push banners land, newest on top. Sample client, product and times.
+import Icon from '../../ui/Icon.astro';
+import BannerStyles from './BannerStyles.astro';
+
+const events = [
+  { id: 'booked', icon: 'calendarPlay', title: 'A Client Books Online', sub: 'Jordan K. books a Skin Fade for 2:00 PM', btn: 'Book' },
+  { id: 'cancelled', icon: 'calendar', title: 'A Client Cancels', sub: 'Marcus T. cancels his 10:00 AM Classic Haircut', btn: 'Cancel' },
+  { id: 'low', icon: 'box', title: 'Stock Runs Low', sub: 'Shampoo drops to 3 bottles', btn: 'Sell' },
+];
+---
+
+<BannerStyles />
+<div class="nf" data-feed>
+  <div class="nf__stage">
+    <div class="nf__shop app">
+      <div class="app__bar">
+        <span class="nf__tile"><img src="/img/bos-mark-light.png" alt="" width="40" height="40" /></span>
+        <span class="app__icons"><Icon name="chat" /><Icon name="bell" /><Icon name="help" /></span>
+      </div>
+      <p class="nf__lbl">In The Shop</p>
+      <ul class="nf__ev">
+        {events.map((e) => (
+          <li>
+            <span class="nf__eico"><Icon name={e.icon} size={18} /></span>
+            <span class="nf__etxt"><b>{e.title}</b><small>{e.sub}</small></span>
+            <button type="button" class="nf__go" data-ev={e.id} aria-label={`${e.title}: ${e.btn}`}>
+              <Icon name="check" size={14} /><span>{e.btn}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="nf__phone">
+      <div class="nf__screen">
+        <span class="nf__island" aria-hidden="true"></span>
+        <div class="nf__clock" aria-hidden="true"><small data-date></small><b>9:41</b></div>
+        <ol class="nf__stack" data-stack aria-live="polite" aria-label="Notifications"></ol>
+        <p class="nf__empty" data-empty>No new notifications</p>
+        <button type="button" class="nf__clear" data-clear>Clear All</button>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Make something happen in the shop and watch the alert arrive. Sample shop.</p>
+
+<style is:global>
+  .nf { container-type: inline-size; }
+  .nf__stage {
+    display: grid; grid-template-columns: minmax(0, 400px) 290px; justify-content: center; align-items: center; gap: clamp(24px, 6cqi, 72px);
+    padding: clamp(20px, 4cqi, 48px); border-radius: 24px;
+    background: radial-gradient(110% 90% at 50% 0%, rgb(18 109 251 / 0.07), transparent 70%), rgb(240 243 248 / 0.7);
+    box-shadow: inset 0 0 0 1px var(--line-2, #e6e8ec);
+  }
+  .nf__tile { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+  .nf__tile img { height: 12px; width: auto; }
+  .nf__lbl { padding: 16px 16px 4px; font-size: 13px; font-weight: 700; }
+  .nf__ev { list-style: none; margin: 0; padding: 4px 8px 10px; display: grid; }
+  .nf__ev li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 8px; border-top: 1px solid #f0f1f3; }
+  .nf__ev li:first-child { border-top: 0; }
+  .nf__eico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1fbfe; color: var(--app); }
+  .nf__etxt { display: grid; gap: 1px; min-width: 0; }
+  .nf__etxt b { font-size: 13.5px; font-weight: 650; }
+  .nf__etxt small { color: #6b7280; font-size: 12px; line-height: 1.35; }
+  .nf__go { position: relative; min-width: 70px; height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--app); color: #fff; font: inherit; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: transform 160ms var(--ease-out), background-color 200ms ease; }
+  .nf__go svg { display: none; }
+  .nf__go:active { transform: scale(0.95); }
+  .nf__go.is-sent { background: #19b39c; }
+  .nf__go.is-sent svg { display: block; }
+  .nf__go:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .nf__phone { padding: 9px; border-radius: 46px; background: linear-gradient(150deg, #3a3b3f, #121214); box-shadow: var(--shadow-ui), inset 0 0 0 1.5px #55575c; }
+  .nf__screen { position: relative; height: 540px; border-radius: 38px; overflow: hidden; padding: 0 10px; display: grid; grid-template-rows: auto 1fr; align-content: start; color: #fff;
+    background: radial-gradient(90% 60% at 25% 10%, #1b6f8e, transparent 70%), radial-gradient(80% 60% at 90% 70%, #123a70, transparent 70%), linear-gradient(180deg, #0a2a3a, #07131e); }
+  .nf__island { position: absolute; z-index: 3; top: 9px; left: 50%; translate: -50% 0; width: 82px; height: 23px; border-radius: 14px; background: #000; }
+  .nf__clock { display: grid; justify-items: center; padding: 54px 0 18px; }
+  .nf__clock small { font-size: 13px; font-weight: 500; opacity: 0.85; }
+  .nf__clock b { font-size: 62px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; }
+  .nf__stack { list-style: none; margin: 0; padding: 0 0 56px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; min-height: 0; align-content: start; }
+  .nf__stack .nt-ban { transition: opacity 260ms ease; }
+  .nf__stack li.is-old .nt-ban { opacity: 0.94; }
+  .nf__empty { position: absolute; left: 0; right: 0; top: 52%; text-align: center; font-size: 12.5px; color: rgb(255 255 255 / 0.55); transition: opacity 200ms ease; }
+  .nf__empty.is-hidden { opacity: 0; }
+  .nf__clear { position: absolute; z-index: 2; bottom: 18px; left: 50%; translate: -50% 0; height: 32px; padding: 0 16px; border: 0; border-radius: 999px; background: rgb(255 255 255 / 0.18); color: #fff; font: inherit; font-size: 12.5px; font-weight: 600; backdrop-filter: blur(10px); transition: opacity 200ms ease, transform 160ms var(--ease-out); }
+  .nf__clear:active { transform: scale(0.95); }
+  .nf__clear[hidden] { display: none; }
+  .nf__clear:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .nf__clear:hover { background: rgb(255 255 255 / 0.28); } }
+
+  @container (max-width: 760px) {
+    .nf__stage { grid-template-columns: minmax(0, 400px); justify-items: stretch; }
+    .nf__phone { width: min(290px, 100%); justify-self: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .nf__go, .nf__clear { transition: none; } }
+</style>
+
+<script>
+  import { banner, type Kind } from './banner';
+  document.querySelectorAll<HTMLElement>('[data-feed]').forEach((root) => {
+    const stack = root.querySelector<HTMLOListElement>('[data-stack]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const clear = root.querySelector<HTMLButtonElement>('[data-clear]')!;
+    root.querySelector('[data-date]')!.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const MAX = 4;
+    const arg: Record<string, string | undefined> = { low: 'Shampoo' };
+
+    const sync = () => {
+      const n = stack.children.length;
+      empty.classList.toggle('is-hidden', n > 0);
+      clear.hidden = n === 0;
+    };
+    const drop = (li: HTMLElement, done?: () => void) => {
+      const b = li.firstElementChild as HTMLElement;
+      b.classList.add('is-out');
+      setTimeout(() => { li.remove(); done?.(); sync(); }, reduce ? 160 : 220);
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-ev]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kind = btn.dataset.ev as Kind;
+        // Older banners age a little
+        stack.querySelectorAll<HTMLElement>('li:not(.is-old)').forEach((li) => {
+          li.classList.add('is-old');
+          const t = li.querySelector('small');
+          if (t) t.textContent = '1m ago';
+        });
+        const li = document.createElement('li');
+        li.innerHTML = `<div class="nt-ban is-in">${banner(kind, arg[kind])}</div>`;
+        stack.prepend(li);
+        while (stack.children.length > MAX) stack.lastElementChild!.remove();
+        sync();
+        btn.classList.add('is-sent');
+        const label = btn.querySelector('span')!;
+        const was = label.textContent!;
+        label.textContent = 'Sent';
+        setTimeout(() => { btn.classList.remove('is-sent'); label.textContent = was; }, 1300);
+      });
+    });
+    clear.addEventListener('click', () => {
+      [...stack.children].forEach((li, i) => setTimeout(() => drop(li as HTMLElement), reduce ? 0 : i * 60));
+    });
+    sync();
+  });
+</script>

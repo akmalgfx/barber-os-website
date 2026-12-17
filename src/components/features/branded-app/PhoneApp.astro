@@ -1,0 +1,251 @@
+---
+// Your shop's own app, from the client's phone: tap the shop's icon on the home screen and book in a
+// simple, clean flow that belongs entirely to the shop. "Steel Edge Barbershop" is a generic sample
+// brand; the home screen apps are plain stand-ins, not real icons.
+import Icon from '../../ui/Icon.astro';
+
+const steps = [
+  { t: 'On Their Home Screen', d: 'Your shop’s icon sits among their everyday apps.' },
+  { t: 'Choose A Service', d: 'A booking flow dedicated entirely to your shop.' },
+  { t: 'Pick A Time', d: 'Simple and clean, nothing else competing for attention.' },
+  { t: 'Booked', d: 'Confirmed in a few taps, right from their phone.' },
+];
+const apps = [
+  { n: 'Calendar', i: 'calendar', c: '#fff', f: '#e5484d' },
+  { n: 'Messages', i: 'chat', c: '#fff', f: '#30b457' },
+  { n: 'Maps', i: 'pin', c: '#fff', f: '#2f80ed' },
+  { n: 'Clock', i: 'clock', c: '#fff', f: '#1c1c1e' },
+  { n: 'Mail', i: 'mail', c: '#fff', f: '#2a8cf7' },
+  { n: 'Wallet', i: 'card', c: '#fff', f: '#3a3a3c' },
+  { n: 'Settings', i: 'settings', c: '#fff', f: '#8e8e93' },
+];
+const dock = [
+  { i: 'phone', f: '#30b457' }, { i: 'globe', f: '#2a8cf7' }, { i: 'chat', f: '#30b457' }, { i: 'search', f: '#5e5ce6' },
+];
+const services = [
+  { id: 'fade', n: 'Skin Fade', m: 45, p: 40 },
+  { id: 'cut', n: 'Classic Haircut', m: 35, p: 30 },
+  { id: 'combo', n: 'Haircut & Beard', m: 60, p: 52 },
+];
+const days = ['Fri 12', 'Sat 13', 'Mon 15'];
+const times = ['10:00 AM', '11:30 AM', '1:00 PM', '2:30 PM', '4:00 PM', '5:30 PM'];
+const data = JSON.stringify({ services });
+---
+
+<div class="bp" data-bapp data-json={data}>
+  <div class="bp__stage">
+    <ol class="bp__steps" aria-label="Booking steps">
+      {steps.map((s, i) => (
+        <li>
+          <button type="button" class="bp__step" data-bp-step={i} aria-current={i === 0 ? 'step' : undefined}>
+            <span class="bp__n">{i + 1}</span>
+            <span><b>{s.t}</b><small>{s.d}</small></span>
+          </button>
+        </li>
+      ))}
+    </ol>
+
+    <div class="bp__wrap">
+      <div class="bp__phone">
+        <span class="bp__island" aria-hidden="true"></span>
+        <div class="bp__screen">
+          <!-- Home screen -->
+          <div class="bp__home" data-bp-home>
+            <p class="bp__status" aria-hidden="true"><span>9:41</span><span class="bp__sig"><i></i><i></i><i></i></span></p>
+            <ul class="bp__grid">
+              <li>
+                <button type="button" class="bp__app is-shop" data-bp-open aria-label="Open Steel Edge Barbershop app">
+                  <span class="bp__tile"><span class="bp__mono">STEEL EDGE<small>BARBERSHOP</small></span><em class="bp__badge" data-bp-badge>1</em></span>
+                  <span class="bp__lbl">Steel Edge</span>
+                </button>
+              </li>
+              {apps.map((a) => (
+                <li aria-hidden="true">
+                  <span class="bp__app"><span class="bp__tile" style={`background:${a.f};color:${a.c}`}><Icon name={a.i} size={22} /></span><span class="bp__lbl">{a.n}</span></span>
+                </li>
+              ))}
+            </ul>
+            <span class="bp__hint" data-bp-hint>Tap the app</span>
+            <div class="bp__dock" aria-hidden="true">
+              {dock.map((a) => <span class="bp__tile" style={`background:${a.f};color:#fff`}><Icon name={a.i} size={22} /></span>)}
+            </div>
+          </div>
+
+          <!-- The shop's app -->
+          <div class="bp__shop" data-bp-shop hidden>
+            <header class="bp__top">
+              <button type="button" class="bp__back" data-bp-back aria-label="Back"><Icon name="chevronLeft" size={16} /></button>
+              <span class="bp__word">STEEL EDGE<small>BARBERSHOP</small></span>
+              <span class="bp__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            </header>
+            <div class="bp__pane" data-bp-pane="svc" hidden>
+              <p class="bp__h">Select Service</p>
+              <div class="bp__svcs" role="radiogroup" aria-label="Service">
+                {services.map((s, i) => (
+                  <button type="button" role="radio" aria-checked={String(i === 0)} class="bp__svc" data-bp-svc={s.id}>
+                    <span><b>{s.n}</b><small>{s.m} min</small></span><span class="num">${s.p}</span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" class="bp__cta" data-bp-next>Continue</button>
+            </div>
+            <div class="bp__pane" data-bp-pane="time" hidden>
+              <p class="bp__h">Pick A Time</p>
+              <div class="bp__days" role="radiogroup" aria-label="Day">
+                {days.map((d, i) => <button type="button" role="radio" aria-checked={String(i === 1)} class="bp__day" data-bp-day={d}>{d}</button>)}
+              </div>
+              <div class="bp__times" role="radiogroup" aria-label="Time">
+                {times.map((t, i) => <button type="button" role="radio" aria-checked={String(i === 1)} class="bp__time" data-bp-time={t}>{t}</button>)}
+              </div>
+              <button type="button" class="bp__cta" data-bp-book>Confirm Booking</button>
+            </div>
+            <div class="bp__pane bp__done" data-bp-pane="done" hidden>
+              <span class="bp__ok"><Icon name="check" size={26} /></span>
+              <p class="bp__h">You’re Booked</p>
+              <p class="bp__sum" data-bp-sum></p>
+              <button type="button" class="bp__cta bp__cta--ghost" data-bp-close>Done</button>
+            </div>
+          </div>
+          <button type="button" class="bp__bar" data-bp-close aria-label="Return to home screen"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Tap the shop’s icon, or any step, to try the client’s booking. Sample shop.</p>
+
+<style is:global>
+  .bp { container-type: inline-size; }
+  .bp__stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(20px, 5vw, 72px); align-items: center; justify-content: center; max-width: 880px; margin: 0 auto; padding: clamp(20px, 3vw, 36px); border-radius: 28px; background: radial-gradient(90% 90% at 80% 20%, rgb(30 187 236 / 0.14), transparent 70%), rgb(255 255 255 / 0.6); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8), 0 0 0 1px rgb(10 10 10 / 0.05), 0 30px 60px -40px rgb(18 40 90 / 0.3); }
+  .bp__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
+  .bp__step { width: 100%; text-align: left; display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 0; border-radius: 12px; background: rgb(255 255 255 / 0.6); font: inherit; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); transition: background-color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out); }
+  .bp__step:active { transform: scale(0.98); }
+  .bp__step > span:last-child { display: grid; gap: 2px; min-width: 0; }
+  .bp__step b { font-size: 14.5px; font-weight: 600; }
+  .bp__step small { font-size: 13px; color: var(--ink-3); line-height: 1.4; }
+  .bp__n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 650; background: #eceef0; color: #555; transition: background-color 180ms ease, color 180ms ease; }
+  .bp__step[aria-current='step'] { background: #fff; box-shadow: inset 0 0 0 1.5px var(--blue), 0 8px 20px -14px rgb(18 109 251 / 0.5); }
+  .bp__step[aria-current='step'] .bp__n { background: var(--blue); color: #fff; }
+  @media (hover: hover) and (pointer: fine) { .bp__step:hover:not([aria-current='step']) { box-shadow: inset 0 0 0 1px var(--line-2); } }
+
+  .bp__wrap { display: grid; justify-items: center; }
+  .bp__phone { position: relative; width: 276px; height: 560px; border-radius: 44px; padding: 11px; background: linear-gradient(145deg, #d9dadd, #8f9094); box-shadow: 0 30px 50px -28px rgb(0 0 0 / 0.55), inset 0 0 0 1.5px #b9bac0; }
+  .bp__phone::before { content: ''; position: absolute; inset: 5px; border-radius: 40px; background: #0b0b0c; }
+  .bp__screen { position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: #fff; isolation: isolate; font-size: 12px; color: #111; }
+  .bp__island { position: absolute; z-index: 5; top: 20px; left: 50%; translate: -50% 0; width: 78px; height: 22px; border-radius: 999px; background: #000; }
+
+  .bp__home { position: absolute; inset: 0; padding: 52px 16px 24px; background: linear-gradient(162deg, #bfeaf2 0%, #8fd1e8 30%, #3b6fc9 62%, #0c1f55 100%); transition: opacity 260ms ease, transform 320ms var(--ease-out); }
+  .bp__status { position: absolute; top: 20px; left: 28px; right: 26px; display: flex; justify-content: space-between; color: #fff; font-weight: 600; font-size: 12.5px; }
+  .bp__sig { display: inline-flex; align-items: flex-end; gap: 2px; }
+  .bp__sig i { width: 3px; background: #fff; border-radius: 1px; } .bp__sig i:nth-child(1) { height: 4px; } .bp__sig i:nth-child(2) { height: 7px; } .bp__sig i:nth-child(3) { height: 10px; }
+  .bp__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px; }
+  .bp__app { display: grid; justify-items: center; gap: 4px; border: 0; background: none; padding: 0; font: inherit; color: #fff; text-align: center; }
+  .bp__tile { position: relative; width: 52px; height: 52px; border-radius: 13px; display: grid; place-items: center; box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); }
+  .bp__lbl { font-size: 10.5px; line-height: 1.1; text-shadow: 0 1px 2px rgb(0 0 0 / 0.25); max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .is-shop { cursor: pointer; transition: transform 160ms var(--ease-out); }
+  .is-shop:active { transform: scale(0.92); }
+  .is-shop .bp__tile { background: #0a0a0a; color: #fff; }
+  .bp__mono { font-size: 6.5px; font-weight: 600; letter-spacing: 0.12em; padding-left: 0.12em; display: grid; justify-items: center; gap: 2px; }
+  .bp__mono small { font-size: 3.6px; letter-spacing: 0.24em; }
+  .bp__badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; background: #ff3b30; color: #fff; font-style: normal; font-weight: 600; font-size: 12px; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.35); transition: transform 200ms var(--ease-out), opacity 200ms ease; }
+  .bp[data-s='0'] .is-shop .bp__tile { animation: bp-nudge 1800ms var(--ease-out) 600ms 2; }
+  @keyframes bp-nudge { 0%, 100% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.55); } 50% { box-shadow: 0 0 0 8px rgb(255 255 255 / 0); } }
+  .bp__dock { position: absolute; left: 10px; right: 10px; bottom: 30px; display: flex; justify-content: space-around; padding: 10px; border-radius: 26px; background: rgb(255 255 255 / 0.22); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .bp__hint { position: absolute; left: 50%; bottom: 112px; translate: -50% 0; padding: 5px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.22); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-weight: 500; font-size: 11.5px; }
+  .bp__home.is-away { opacity: 0; transform: scale(1.08); pointer-events: none; }
+
+  .bp__shop { position: absolute; inset: 0; background: #fff; display: grid; grid-template-rows: auto minmax(0, 1fr); padding-top: 46px; animation: bp-open 360ms var(--ease-out) both; transform-origin: 18% 24%; }
+  .bp__shop[hidden] { display: none; }
+  @keyframes bp-open { from { opacity: 0; transform: scale(0.35); border-radius: 28px; } }
+  .bp__top { display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; padding: 6px 12px 10px; border-bottom: 1px solid #eee; }
+  .bp__back { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #f1f1f2; display: grid; place-items: center; color: #111; transition: transform 160ms var(--ease-out); }
+  .bp__back:active { transform: scale(0.92); }
+  .bp__word { justify-self: center; display: grid; justify-items: center; font-weight: 650; font-size: 12px; letter-spacing: 0.24em; padding-left: 0.24em; }
+  .bp__word small { font-size: 6px; letter-spacing: 0.34em; font-weight: 500; color: #666; }
+  .bp__dots { justify-self: end; display: flex; gap: 2px; padding-right: 4px; } .bp__dots i { width: 3px; height: 3px; border-radius: 50%; background: #999; }
+  .bp__pane { padding: 16px 16px 40px; display: grid; gap: 12px; align-content: start; animation: bp-slide 300ms var(--ease-out) both; min-height: 0; }
+  .bp__pane[hidden] { display: none; }
+  .bp[data-dir='back'] .bp__pane { animation-name: bp-slide-back; }
+  @keyframes bp-slide { from { opacity: 0; transform: translateX(22px); } }
+  @keyframes bp-slide-back { from { opacity: 0; transform: translateX(-22px); } }
+  .bp__h { font-size: 18px; font-weight: 650; letter-spacing: -0.02em; }
+  .bp__svcs { display: grid; gap: 8px; }
+  .bp__svc { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border: 0; border-radius: 12px; background: #fff; font: inherit; color: #111; text-align: left; box-shadow: inset 0 0 0 1px #e3e3e6; transition: box-shadow 160ms ease, background-color 160ms ease, transform 160ms var(--ease-out); }
+  .bp__svc:active, .bp__time:active, .bp__day:active { transform: scale(0.97); }
+  .bp__svc span:first-child { display: grid; } .bp__svc b { font-size: 13px; } .bp__svc small { color: #777; font-size: 11px; }
+  .bp__svc[aria-checked='true'] { box-shadow: inset 0 0 0 2px #111; background: #fafafa; }
+  .bp__days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .bp__day, .bp__time { height: 36px; border: 0; border-radius: 10px; background: #fff; font: inherit; font-size: 12.5px; font-weight: 500; color: #111; box-shadow: inset 0 0 0 1px #e3e3e6; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms var(--ease-out); }
+  .bp__times { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .bp__day[aria-checked='true'], .bp__time[aria-checked='true'] { background: #111; color: #fff; box-shadow: none; }
+  .bp__cta { height: 44px; border: 0; border-radius: 12px; background: #111; color: #fff; font: inherit; font-weight: 600; font-size: 13.5px; margin-top: 4px; transition: transform 160ms var(--ease-out), opacity 150ms ease; }
+  .bp__cta:active { transform: scale(0.97); }
+  .bp__cta--ghost { background: #f1f1f2; color: #111; }
+  .bp__done { justify-items: center; text-align: center; padding-top: 52px; }
+  .bp__ok { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: #16a34a; color: #fff; animation: bp-pop 440ms var(--ease-out) both; }
+  @keyframes bp-pop { from { transform: scale(0.5); opacity: 0; } }
+  .bp__sum { color: #555; line-height: 1.5; }
+  .bp__done .bp__cta { width: 100%; margin-top: 12px; }
+  .bp__bar { position: absolute; z-index: 6; left: 50%; bottom: 7px; translate: -50% 0; width: 104px; height: 22px; border: 0; background: none; padding: 0; display: grid; place-items: center; }
+  .bp__bar::after { content: ''; width: 96px; height: 4px; border-radius: 2px; background: #111; transition: transform 160ms var(--ease-out); }
+  .bp[data-s='0'] .bp__bar::after { background: #fff; }
+  .bp__bar:active::after { transform: scaleX(0.9); }
+
+  @container (max-width: 700px) {
+    .bp__stage { grid-template-columns: 1fr; padding: 16px; }
+    .bp__wrap { order: -1; }
+    .bp__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bp__step { padding: 10px; }
+    .bp__step small { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bp__shop, .bp__pane, .bp__ok, .bp[data-s='0'] .is-shop .bp__tile { animation: none; }
+    .bp__home { transition: opacity 200ms ease; } .bp__home.is-away { transform: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-bapp]').forEach((root) => {
+    const { services } = JSON.parse(root.dataset.json!) as { services: { id: string; n: string; m: number; p: number }[] };
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const home = q('[data-bp-home]');
+    const shop = q('[data-bp-shop]');
+    const panes = { svc: q('[data-bp-pane="svc"]'), time: q('[data-bp-pane="time"]'), done: q('[data-bp-pane="done"]') };
+    const steps = [...root.querySelectorAll<HTMLButtonElement>('[data-bp-step]')];
+    const badge = q('[data-bp-badge]');
+    let svc = services[0];
+    let day = 'Sat 13';
+    let time = '11:30 AM';
+    let step = 0;
+
+    const radio = (sel: string, attr: string, val: string) =>
+      root.querySelectorAll<HTMLElement>(sel).forEach((b) => b.setAttribute('aria-checked', String(b.dataset[attr] === val)));
+
+    const go = (n: number) => {
+      root.dataset.dir = n < step ? 'back' : 'fwd';
+      step = n;
+      root.dataset.s = String(n);
+      steps.forEach((b, i) => (i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+      home.classList.toggle('is-away', n > 0);
+      badge.style.opacity = n > 0 ? '0' : '1';
+      shop.hidden = n === 0;
+      const key = (['', 'svc', 'time', 'done'] as const)[n];
+      (Object.keys(panes) as (keyof typeof panes)[]).forEach((k) => (panes[k].hidden = k !== key));
+      if (n === 3) q('[data-bp-sum]').innerHTML = `${svc.n}, $${svc.p}<br>${day} at ${time}`;
+      root.querySelector<HTMLElement>('.bp__shop')!.style.animation = 'none';
+      void shop.offsetWidth;
+      shop.style.animation = '';
+    };
+
+    q('[data-bp-open]').addEventListener('click', () => go(1));
+    steps.forEach((b, i) => b.addEventListener('click', () => { if (i !== step) go(i); }));
+    q('[data-bp-next]').addEventListener('click', () => go(2));
+    q('[data-bp-book]').addEventListener('click', () => go(3));
+    q('[data-bp-back]').addEventListener('click', () => go(Math.max(0, step - 1)));
+    root.querySelectorAll('[data-bp-close]').forEach((b) => b.addEventListener('click', () => { if (step !== 0) go(0); }));
+    root.querySelectorAll<HTMLElement>('[data-bp-svc]').forEach((b) => b.addEventListener('click', () => { svc = services.find((s) => s.id === b.dataset.bpSvc)!; radio('[data-bp-svc]', 'bpSvc', svc.id); }));
+    root.querySelectorAll<HTMLElement>('[data-bp-day]').forEach((b) => b.addEventListener('click', () => { day = b.dataset.bpDay!; radio('[data-bp-day]', 'bpDay', day); }));
+    root.querySelectorAll<HTMLElement>('[data-bp-time]').forEach((b) => b.addEventListener('click', () => { time = b.dataset.bpTime!; radio('[data-bp-time]', 'bpTime', time); }));
+    go(0);
+  });
+</script>

@@ -1,0 +1,249 @@
+---
+// The Barber-OS Payroll Summary report, recreated from "PAYROLL.png": shop, team member and date
+// filters, Generate report and Export, and the Overview, Wage-based, Commission and Chair Rental
+// tabs. The Overview rows match the screenshot; the other tabs are sample data that adds up to it.
+import Icon from '../../ui/Icon.astro';
+
+const people = ['Zahra Khalid', 'Charles Williams', 'Tyrone Anderson', 'Michael Davis', 'Nia Torrez', 'Gabriela Castro'];
+const tabs = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'wage', label: 'Wage-based' },
+  { id: 'commission', label: 'Commission' },
+  { id: 'chair', label: 'Chair Rental' },
+];
+const side = [['home', 'Home'], ['calendar', 'Calendar'], ['bag', 'Checkout'], ['clients', 'Clients'], ['calendarCheck', 'Appts'], ['tag', 'Sales'], ['box', 'Products'], ['scissors', 'Services'], ['employee', 'Employees'], ['reports', 'Reports'], ['settings', 'Settings']];
+
+// Sample data. Overview = wage + commission + chair rental, per person.
+const data = {
+  wage: [
+    { name: 'Zahra Khalid', hours: 20, blocked: 2, rate: 22, tips: 100 },
+    { name: 'Charles Williams', hours: 17.5, blocked: 1, rate: 20, tips: 80 },
+  ],
+  commission: [
+    { name: 'Michael Davis', sales: 380, pct: 50, tips: 42.25 },
+    { name: 'Nia Torrez', sales: 280, pct: 50, tips: 10.7 },
+  ],
+  chair: [
+    { name: 'Tyrone Anderson', earnings: 1078, rent: 350 },
+    { name: 'Gabriela Castro', earnings: 316, rent: 200 },
+  ],
+};
+---
+
+<div class="pm-wrap"><div class="app pm" data-payroll data-json={JSON.stringify(data)} data-people={JSON.stringify(people)} role="group" aria-label="Sample payroll summary report">
+  <div class="app__bar">
+    <img src="/img/bos-mark-light.png" alt="" class="pm__logo" />
+    <span class="app__icons"><Icon name="bell" /><Icon name="help" /></span>
+  </div>
+  <div class="pm__body">
+    <aside class="pm__side" aria-hidden="true">
+      {side.map(([ico, label]) => <span class:list={['pm__nav', { on: label === 'Reports' }]}><Icon name={ico} size={17} />{label}</span>)}
+    </aside>
+    <div class="pm__main">
+      <header class="pm__head">
+        <span class="pm__back" aria-hidden="true"><Icon name="chevronLeft" size={16} /></span>
+        <span><h3>Payroll Summary</h3><p>Summary of employee wages, deductions, and net pay</p></span>
+      </header>
+
+      <div class="pm__filters">
+        <span class="pm__sel pm__sel--static">Steel Edge Barbershop<Icon name="chevronDown" size={15} /></span>
+        <label class="pm__sel">
+          <span class="pm__vh">Team member</span>
+          <select data-who>
+            <option value="all">All team members</option>
+            {people.map((p) => <option value={p}>{p}</option>)}
+          </select>
+          <Icon name="chevronDown" size={15} />
+        </label>
+        <span class="pm__sel pm__sel--static pm__dates">01 Jul 2024 – 30 Sep 2024<Icon name="calendar" size={15} /></span>
+        <button type="button" class="app-btn pm__gen" data-gen><span class="pm__spin" aria-hidden="true"></span><span data-gen-t>Generate report</span></button>
+        <button type="button" class="app-btn app-btn--line pm__exp" data-export><Icon name="download" size={15} />Export</button>
+      </div>
+
+      <div class="pm__tabs" role="tablist" aria-label="Pay structure">
+        {tabs.map((t, i) => <button type="button" role="tab" aria-selected={String(i === 0)} data-tab={t.id}>{t.label}</button>)}
+      </div>
+
+      <div class="pm__report" data-report aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="pm__toast" role="status" data-toast></p>
+</div></div>
+<p class="demo-note">Switch tabs, filter by team member and generate the report. Sample payroll data.</p>
+
+<style is:global>
+  .pm-wrap { container-type: inline-size; }
+  .pm { position: relative; --pm-line: #e3e5e7; }
+  .pm__logo { height: 18px; width: auto; }
+  .pm__body { display: grid; grid-template-columns: 76px minmax(0, 1fr); min-height: 540px; }
+  .pm__side { border-right: 1px solid #eceeef; padding: 10px 7px; display: grid; gap: 2px; align-content: start; }
+  .pm__nav { display: grid; justify-items: center; gap: 3px; padding: 7px 2px; border-radius: 8px; font-size: 10.5px; color: #4b5257; }
+  .pm__nav.on { background: var(--app-mint); color: var(--app); font-weight: 600; }
+  .pm__main { min-width: 0; padding: 18px clamp(14px, 3cqw, 26px) 20px; display: grid; gap: 14px; align-content: start; }
+  .pm__head { display: flex; align-items: center; gap: 14px; }
+  .pm__back { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #eaf7fa; color: #111; flex: none; }
+  .pm__head h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .pm__head p { font-size: 12.5px; color: #5f6b72; }
+
+  .pm__filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pm__sel { position: relative; display: inline-flex; align-items: center; justify-content: space-between; gap: 14px; height: 36px; padding: 0 12px; border-radius: 6px; box-shadow: inset 0 0 0 1px #d6d8da; font-size: 12.5px; color: #111; background: #fff; transition: box-shadow 150ms ease; }
+  .pm__sel svg { flex: none; color: #4b5257; pointer-events: none; }
+  .pm__sel select { appearance: none; border: 0; background: none; font: inherit; color: inherit; padding: 0 22px 0 0; margin-right: -22px; height: 100%; outline: none; cursor: pointer; }
+  .pm__sel:focus-within { box-shadow: inset 0 0 0 1.5px var(--app); }
+  .pm__vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pm__gen { height: 36px; padding: 0 18px; position: relative; }
+  .pm__spin { display: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.35); border-top-color: #fff; animation: pm-spin 700ms linear infinite; }
+  .pm__gen.is-busy .pm__spin { display: inline-block; }
+  @keyframes pm-spin { to { transform: rotate(360deg); } }
+  .pm__exp { height: 36px; padding: 0 16px; }
+
+  .pm__tabs { display: inline-flex; max-width: 100%; overflow-x: auto; border-radius: 8px; background: #eaf7fa; scrollbar-width: none; }
+  .pm__tabs::-webkit-scrollbar { display: none; }
+  .pm__tabs button { flex: none; height: 38px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 13px; color: #111; border-radius: 8px; transition: background-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out); }
+  .pm__tabs button:active { transform: scale(0.97); }
+  .pm__tabs button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .pm__tabs [aria-selected='true'] { background: var(--app); color: #fff; }
+  @media (hover: hover) and (pointer: fine) { .pm__tabs [aria-selected='false']:hover { background: #d6eef3; } }
+
+  .pm__report { display: grid; gap: 4px; transition: opacity 200ms ease; }
+  .pm__report.is-busy { opacity: 0.35; }
+  .pm__report h4 { font-size: 16px; font-weight: 400; color: #0b7fae; margin: 6px 0 8px; }
+  .pm__scroll { overflow-x: auto; }
+  .pm__table { width: 100%; min-width: 460px; border-collapse: collapse; font-size: 12.5px; }
+  .pm__table th, .pm__table td { padding: 10px 12px; text-align: right; border: 1px solid var(--pm-line); border-top: 0; border-left: 0; white-space: nowrap; }
+  .pm__table th:first-child, .pm__table td:first-child { text-align: left; border-left: 0; }
+  .pm__table thead th { background: #eeeeee; font-weight: 600; border-color: transparent; }
+  .pm__table tbody tr.pm__row { animation: pm-row 320ms var(--ease-out) both; animation-delay: calc(var(--i) * 40ms); }
+  @keyframes pm-row { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .pm__table tfoot td { font-weight: 700; border-top: 1px solid #8a9196; border-bottom: 1px solid #8a9196; }
+  .pm__empty { padding: 26px 12px; text-align: center; color: #6b7176; font-size: 12.5px; border: 1px dashed var(--pm-line); border-radius: 8px; }
+  .pm__num { font-variant-numeric: tabular-nums; }
+
+  .pm__toast { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; z-index: 5; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #1e1e20; color: #fff; font-size: 12.5px; box-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.5); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 200ms ease, transform 260ms var(--ease-out); max-width: calc(100% - 24px); }
+  .pm__toast.is-on { opacity: 1; transform: none; }
+
+  @container (max-width: 760px) {
+    .pm__side { display: none; }
+    .pm__body { grid-template-columns: 1fr; }
+  }
+  @container (max-width: 520px) {
+    .pm__filters > * { flex: 1 1 100%; }
+    .pm__filters .pm__gen, .pm__filters .pm__exp { flex: 1 1 calc(50% - 4px); }
+    .pm__sel { width: 100%; }
+    .pm__sel select { width: 100%; }
+    .pm__head h3 { font-size: 17px; }
+    .pm__table { min-width: 0; font-size: 12px; }
+    .pm__table th, .pm__table td { padding: 9px 7px; }
+    .pm__tabs { display: flex; width: 100%; }
+    .pm__tabs button { padding: 0 12px; font-size: 12.5px; flex: 1 0 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pm__table tbody tr.pm__row { animation: none; } .pm__spin { animation-duration: 1.6s; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type Wage = { name: string; hours: number; blocked: number; rate: number; tips: number };
+  type Comm = { name: string; sales: number; pct: number; tips: number };
+  type Chair = { name: string; earnings: number; rent: number };
+  const root = document.querySelector<HTMLElement>('[data-payroll]')!;
+  const D = JSON.parse(root.dataset.json!) as { wage: Wage[]; commission: Comm[]; chair: Chair[] };
+  const report = root.querySelector<HTMLElement>('[data-report]')!;
+  const whoSel = root.querySelector<HTMLSelectElement>('[data-who]')!;
+  const gen = root.querySelector<HTMLButtonElement>('[data-gen]')!;
+  const genT = root.querySelector<HTMLElement>('[data-gen-t]')!;
+  const toast = root.querySelector<HTMLElement>('[data-toast]')!;
+  let tab = 'overview';
+  let animate = true;
+
+  const $ = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const h = (n: number) => n.toFixed(1);
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+
+  const wagePay = (w: Wage) => r2((w.hours - w.blocked) * w.rate + w.tips);
+  const commCut = (c: Comm) => r2((c.sales * c.pct) / 100);
+  const commPay = (c: Comm) => r2(commCut(c) + c.tips);
+  const chairNet = (c: Chair) => r2(c.earnings - c.rent);
+
+  type Row = (string | number)[];
+  const overview = () => {
+    const rows: { name: string; e: number; d: number }[] = [];
+    D.wage.forEach((w) => rows.push({ name: w.name, e: wagePay(w), d: 0 }));
+    D.chair.forEach((c) => { if (c.name === 'Tyrone Anderson') rows.push({ name: c.name, e: c.earnings, d: c.rent }); });
+    D.commission.forEach((c) => rows.push({ name: c.name, e: commPay(c), d: 0 }));
+    D.chair.forEach((c) => { if (c.name !== 'Tyrone Anderson') rows.push({ name: c.name, e: c.earnings, d: c.rent }); });
+    return rows;
+  };
+  // Keep the Overview order the same as the app: Zahra, Charles, Tyrone, Michael, Nia, Gabriela.
+
+  const table = (head: string[], rows: Row[], foot: Row | null) => {
+    const f = (v: string | number) => `<td class="pm__num">${v}</td>`;
+    return `<div class="pm__scroll" data-lenis-prevent><table class="pm__table"><thead><tr>${head.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows
+      .map((r, i) => `<tr class="pm__row" style="--i:${animate ? i : 0}">${r.map((v, j) => (j === 0 ? `<td>${v}</td>` : f(v))).join('')}</tr>`)
+      .join('')}</tbody>${foot ? `<tfoot><tr>${foot.map((v, j) => (j === 0 ? `<td>${v}</td>` : f(v))).join('')}</tr></tfoot>` : ''}</table></div>`;
+  };
+
+  const section = (title: string | null, head: string[], rows: Row[], foot: Row | null, who: string) =>
+    (title ? `<h4>${title}</h4>` : '') + (rows.length ? table(head, rows, foot) : `<p class="pm__empty">${who === 'all' ? 'No one is paid this way yet.' : `${who} isn’t paid this way.`}</p>`);
+
+  const render = () => {
+    const who = whoSel.value;
+    const pick = <T extends { name: string }>(a: T[]) => (who === 'all' ? a : a.filter((x) => x.name === who));
+    let html = '';
+    if (tab === 'overview') {
+      const rs = pick(overview());
+      const E = rs.reduce((a, r) => a + r.e, 0), Dd = rs.reduce((a, r) => a + r.d, 0);
+      html = section('Overview', ['Name', 'Earnings', 'Deductions', 'Total Compensation'], rs.map((r) => [r.name, $(r.e), r.d ? $(r.d) : '0.00', $(r2(r.e - r.d))]), ['Total', $(r2(E)), $(r2(Dd)), $(r2(E - Dd))], who);
+    } else if (tab === 'wage') {
+      const rs = pick(D.wage);
+      const sum = (f: (w: Wage) => number) => r2(rs.reduce((a, w) => a + f(w), 0));
+      html = section('Wage (Hourly-based)', ['Name', 'Hours', 'Blocked', 'Total worked hours', 'Hour comp', 'Tips', 'Total'], rs.map((w) => [w.name, h(w.hours), h(w.blocked), h(w.hours - w.blocked), $(w.rate), $(w.tips), $(wagePay(w))]), ['Total', h(sum((w) => w.hours)), h(sum((w) => w.blocked)), h(sum((w) => w.hours - w.blocked)), '', $(sum((w) => w.tips)), $(sum(wagePay))], who);
+    } else if (tab === 'commission') {
+      const rs = pick(D.commission);
+      const sum = (f: (c: Comm) => number) => r2(rs.reduce((a, c) => a + f(c), 0));
+      html = section('Commission', ['Name', 'Service sales', 'Rate', 'Commission', 'Tips', 'Total'], rs.map((c) => [c.name, $(c.sales), `${c.pct}%`, $(commCut(c)), $(c.tips), $(commPay(c))]), ['Total', $(sum((c) => c.sales)), '', $(sum(commCut)), $(sum((c) => c.tips)), $(sum(commPay))], who);
+    } else {
+      const rs = pick(D.chair);
+      const sum = (f: (c: Chair) => number) => r2(rs.reduce((a, c) => a + f(c), 0));
+      html = section('Chair Rental', ['Name', 'Earnings', 'Chair rental', 'Net'], rs.map((c) => [c.name, $(c.earnings), $(c.rent), $(chairNet(c))]), ['Total', $(sum((c) => c.earnings)), $(sum((c) => c.rent)), $(sum(chairNet))], who);
+    }
+    report.innerHTML = html;
+    animate = false;
+  };
+
+  // Overview order is fixed by the app: wage first, then Tyrone, commission, then Gabriela.
+  const showToast = (text: string) => {
+    toast.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5fd49a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>${text}`;
+    toast.classList.add('is-on');
+    clearTimeout((toast as any)._t);
+    (toast as any)._t = setTimeout(() => toast.classList.remove('is-on'), 2200);
+  };
+
+  root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) =>
+    b.addEventListener('click', () => {
+      tab = b.dataset.tab!;
+      root.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      animate = true;
+      render();
+    })
+  );
+  whoSel.addEventListener('change', () => { animate = true; render(); tick(report); });
+
+  gen.addEventListener('click', () => {
+    if (gen.classList.contains('is-busy')) return;
+    gen.classList.add('is-busy');
+    gen.disabled = true;
+    genT.textContent = 'Generating';
+    report.classList.add('is-busy');
+    setTimeout(() => {
+      animate = true;
+      render();
+      report.classList.remove('is-busy');
+      gen.classList.remove('is-busy');
+      gen.disabled = false;
+      genT.textContent = 'Generate report';
+      showToast('Report generated for 01 Jul 2024 – 30 Sep 2024');
+    }, 800);
+  });
+  root.querySelector('[data-export]')!.addEventListener('click', () => showToast('Payroll summary exported'));
+  render();
+</script>

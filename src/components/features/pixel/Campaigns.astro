@@ -1,0 +1,99 @@
+---
+// "Measure the results of every campaign": pick a campaign and see its visitors, bookings and
+// booking rate. Campaign names and numbers are samples.
+import Icon from '../../ui/Icon.astro';
+
+const camps = [
+  { id: 'welcome', name: 'New Client Welcome', visitors: 640, bookings: 58 },
+  { id: 'fade', name: 'Spring Fade Offer', visitors: 1120, bookings: 134 },
+  { id: 'beard', name: 'Beard Trim Promo', visitors: 380, bookings: 27 },
+];
+const data = JSON.stringify(camps);
+---
+
+<div class="pc" data-camps data-json={data}>
+  <div class="app pc__app" role="group" aria-label="Sample campaign results">
+    <div class="pc__head"><p><Icon name="chartSpark" size={15} />Campaign Results</p><small>Last 30 days</small></div>
+    <div class="pc__grid">
+      <ul class="pc__list" role="listbox" aria-label="Campaigns">
+        {camps.map((c, i) => (
+          <li>
+            <button type="button" role="option" aria-selected={String(i === 1)} data-pc-c={c.id}>
+              <span class="pc__nm">{c.name}</span>
+              <span class="pc__mini"><i data-pc-mini={c.id}></i></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div class="pc__detail" aria-live="polite">
+        <p class="pc__dn" data-pc-name></p>
+        <div class="pc__stats">
+          <div><small>Visitors</small><b class="num" data-pc-v>0</b></div>
+          <div><small>Bookings</small><b class="num" data-pc-b>0</b></div>
+          <div class="is-rate"><small>Booking Rate</small><b class="num" data-pc-r>0%</b></div>
+        </div>
+        <div class="pc__track" aria-hidden="true"><i data-pc-bar></i></div>
+        <p class="pc__cap" data-pc-cap></p>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Pick a campaign to compare. Sample data.</p>
+
+<style is:global>
+  .pc { container-type: inline-size; }
+  .pc__app { padding: 16px; display: grid; gap: 14px; }
+  .pc__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .pc__head p { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+  .pc__head small { color: #666; font-size: 12px; }
+  .pc__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; align-items: stretch; }
+  .pc__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; }
+  .pc__list button { width: 100%; text-align: left; display: grid; gap: 8px; padding: 12px; border: 0; border-radius: 10px; background: #fff; font: inherit; color: #111; box-shadow: inset 0 0 0 1px #e3e5e8; transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms var(--ease-out); }
+  .pc__list button:active { transform: scale(0.98); }
+  .pc__list button[aria-selected='true'] { background: #f4f8ff; box-shadow: inset 0 0 0 1.5px var(--blue); }
+  @media (hover: hover) and (pointer: fine) { .pc__list button[aria-selected='false']:hover { box-shadow: inset 0 0 0 1px #c9ccd1; } }
+  .pc__nm { font-weight: 600; font-size: 13px; }
+  .pc__mini { height: 5px; border-radius: 3px; background: #eef0f2; overflow: hidden; }
+  .pc__mini i { display: block; height: 100%; width: 0; background: #8fb8f5; border-radius: 3px; transition: width 480ms var(--ease-out); }
+  .pc__list button[aria-selected='true'] .pc__mini i { background: var(--blue); }
+  .pc__detail { padding: 14px; border-radius: 10px; background: #f6f7f8; display: grid; gap: 12px; align-content: start; }
+  .pc__dn { font-weight: 600; font-size: 14px; }
+  .pc__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pc__stats div { display: grid; gap: 2px; padding: 10px; border-radius: 9px; background: #fff; box-shadow: inset 0 0 0 1px #e3e5e8; min-width: 0; }
+  .pc__stats small { font-size: 11px; color: #666; }
+  .pc__stats b { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; display: inline-block; }
+  .pc__stats .is-rate b { color: var(--blue); }
+  .pc__track { height: 10px; border-radius: 5px; background: #e3e5e8; overflow: hidden; }
+  .pc__track i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: 5px; transition: width 520ms var(--ease-out); }
+  .pc__cap { font-size: 12px; color: #555; }
+  @container (max-width: 520px) {
+    .pc__grid { grid-template-columns: 1fr; }
+    .pc__stats b { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pc__mini i, .pc__track i { transition: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  document.querySelectorAll<HTMLElement>('[data-camps]').forEach((root) => {
+    const camps: { id: string; name: string; visitors: number; bookings: number }[] = JSON.parse(root.dataset.json!);
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-pc-c]')];
+    camps.forEach((c) => { q(`[data-pc-mini="${c.id}"]`).style.width = `${(c.bookings / c.visitors) * 100 * 5}%`; });
+    const show = (id: string, animate: boolean) => {
+      const c = camps.find((x) => x.id === id)!;
+      const rate = (c.bookings / c.visitors) * 100;
+      btns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.pcC === id)));
+      q('[data-pc-name]').textContent = c.name;
+      const set = (sel: string, v: string) => { const el = q(sel); el.textContent = v; if (animate) tick(el); };
+      set('[data-pc-v]', c.visitors.toLocaleString('en-US'));
+      set('[data-pc-b]', c.bookings.toLocaleString('en-US'));
+      set('[data-pc-r]', `${rate.toFixed(1)}%`);
+      q('[data-pc-bar]').style.width = `${Math.min(100, rate * 5)}%`;
+      const best = camps.reduce((a, b) => (b.bookings / b.visitors > a.bookings / a.visitors ? b : a));
+      q('[data-pc-cap]').textContent = best.id === id ? 'The highest booking rate of your campaigns.' : `${best.name} has the highest booking rate.`;
+    };
+    btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.pcC!, true)));
+    requestAnimationFrame(() => show('fade', false));
+  });
+</script>

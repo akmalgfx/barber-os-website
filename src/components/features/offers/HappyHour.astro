@@ -1,0 +1,203 @@
+---
+// Automated time-based discounts. Choose which services and products are discounted, the days and
+// the hours, then check a time: inside the window the price drops on its own, outside it the price
+// is normal again. Sample shop menu, prices and schedule.
+import Icon from '../../ui/Icon.astro';
+
+const items = [
+  { id: 'fade', name: 'Skin Fade', kind: 'Service', price: 40 },
+  { id: 'cut', name: 'Classic Haircut', kind: 'Service', price: 30 },
+  { id: 'beard', name: 'Beard Trim', kind: 'Service', price: 20 },
+  { id: 'pomade', name: 'Matte Pomade', kind: 'Product', price: 18 },
+  { id: 'oil', name: 'Beard Oil', kind: 'Product', price: 22 },
+];
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const full = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const data = JSON.stringify({ items, full });
+---
+
+<div class="hh" data-hh data-json={data}>
+  <section class="hh__set" aria-label="Offer schedule">
+    <div class="hh__grp">
+      <p class="hh__lbl" id="hh-items">Applies To</p>
+      <div class="hh__chips" role="group" aria-labelledby="hh-items" data-items>
+        {items.map((it) => <button type="button" aria-pressed={String(it.id !== 'pomade' && it.id !== 'oil' && it.id !== 'beard')} data-id={it.id}><Icon name={it.kind === 'Service' ? 'scissors' : 'box'} size={13} />{it.name}</button>)}
+      </div>
+    </div>
+
+    <div class="hh__two">
+      <div class="hh__grp">
+        <p class="hh__lbl" id="hh-days">Days</p>
+        <div class="hh__days" role="group" aria-labelledby="hh-days" data-days>
+          {days.map((d, i) => <button type="button" aria-pressed={String(i >= 1 && i <= 3)} aria-label={full[i]} data-d={i}>{d}</button>)}
+        </div>
+      </div>
+      <div class="hh__grp">
+        <p class="hh__lbl">Hours</p>
+        <div class="hh__hours">
+          <select aria-label="From" data-from></select><span>to</span><select aria-label="To" data-to></select>
+        </div>
+      </div>
+      <div class="hh__grp">
+        <p class="hh__lbl" id="hh-val">Discount</p>
+        <div class="hh__step" role="group" aria-labelledby="hh-val">
+          <button type="button" aria-label="Decrease" data-step="-1"><Icon name="minus" size={14} /></button>
+          <b class="num" data-val></b>
+          <button type="button" aria-label="Increase" data-step="1"><Icon name="plus" size={14} /></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hh__check" aria-label="Check a time" aria-live="polite">
+    <div class="hh__when">
+      <p class="hh__lbl">Check A Time</p>
+      <div class="hh__pick">
+        <select aria-label="Day" data-pday></select>
+        <b class="num" data-ptime></b>
+      </div>
+      <input class="hh__range" type="range" min="540" max="1230" step="30" value="900" aria-label="Time of day" data-range />
+      <p class="hh__axis" aria-hidden="true"><span>9 AM</span><span>3 PM</span><span>9 PM</span></p>
+    </div>
+    <p class="hh__state" data-state></p>
+    <ul class="hh__list" data-list></ul>
+  </section>
+</div>
+<p class="demo-note">Set a schedule, then drag the time to check it. Sample services, products and prices.</p>
+
+<style is:global>
+  .hh { --h-ink: #101828; --h-ink2: #4a5565; --h-pri: #003242; container-type: inline-size; display: grid; gap: 12px; max-width: 540px; margin: 0 auto; font-size: 13px; line-height: 1.4; color: var(--h-ink); }
+  .hh__set, .hh__check { display: grid; gap: 14px; padding: 16px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); }
+  .hh__grp { display: grid; gap: 6px; align-content: start; min-width: 0; }
+  .hh__lbl { font-size: 12px; font-weight: 600; color: #1689b5; }
+  .hh__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hh__chips button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #fff; color: var(--h-ink); font: inherit; font-size: 12.5px; box-shadow: inset 0 0 0 1px #d5d8dc; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms var(--ease-out); }
+  .hh__chips button svg { opacity: 0.6; }
+  .hh__chips button:active, .hh__days button:active { transform: scale(0.97); }
+  .hh__chips [aria-pressed='true'] { background: var(--h-pri); color: #fff; box-shadow: none; }
+  .hh__chips [aria-pressed='true'] svg { opacity: 0.85; }
+  .hh__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 16px; }
+  .hh__two .hh__grp:first-child { grid-column: 1 / -1; }
+  .hh__days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; padding: 3px; border-radius: 10px; background: #eef1f3; }
+  .hh__days button { height: 32px; padding: 0; border: 0; border-radius: 7px; background: none; color: #4b5257; font: inherit; font-size: 12px; font-weight: 500; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out); }
+  .hh__days [aria-pressed='true'] { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.14), inset 0 -2px 0 #1e9fd0; }
+  .hh__hours { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; color: var(--h-ink2); }
+  .hh select { height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: #fff; color: var(--h-ink); font: inherit; font-size: 12.5px; box-shadow: inset 0 0 0 1px #d5d8dc; min-width: 0; }
+  .hh__step { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; height: 36px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px #d5d8dc; text-align: center; }
+  .hh__step b { font-size: 13.5px; }
+  .hh__step button { height: 100%; border: 0; background: none; display: grid; place-items: center; color: var(--h-pri); border-radius: 8px; transition: background-color 150ms ease, transform 160ms var(--ease-out); }
+  .hh__step button:active { transform: scale(0.9); }
+  .hh select:focus-visible, .hh__chips button:focus-visible, .hh__days button:focus-visible, .hh__step button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .hh__when { display: grid; gap: 8px; }
+  .hh__pick { display: flex; align-items: center; gap: 10px; }
+  .hh__pick select { width: 130px; }
+  .hh__pick b { font-size: 15px; font-weight: 700; }
+  .hh__range { width: 100%; height: 22px; margin: 0; accent-color: var(--h-pri); cursor: pointer; }
+  .hh__axis { display: flex; justify-content: space-between; margin-top: -4px; font-size: 10.5px; color: #8a93a0; }
+  .hh__state { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 10px; background: #f4f6f8; color: var(--h-ink2); font-size: 12.5px; transition: background-color 220ms ease, color 220ms ease; }
+  .hh__state.is-on { background: var(--app-mint); color: #0b5d50; font-weight: 600; }
+  .hh__state svg { flex: none; }
+  .hh__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .hh__list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 2px; border-top: 1px solid #eef0f2; }
+  .hh__list li:first-child { border-top: 0; }
+  .hh__list b { font-weight: 600; }
+  .hh__list small { display: block; font-size: 11px; color: #6b7280; }
+  .hh__list .hh__p { display: flex; align-items: baseline; gap: 8px; font-weight: 700; }
+  .hh__list s { color: #ff3d00; font-weight: 500; font-size: 12px; text-decoration-color: #4d5255; }
+  .hh__list .is-off .hh__p { color: var(--h-ink2); font-weight: 600; }
+  .hh__list .is-disc .hh__p { color: #0b6b43; }
+  .hh__empty { color: #6b7280; padding: 6px 0; }
+  @media (hover: hover) and (pointer: fine) {
+    .hh__chips [aria-pressed='false']:hover { box-shadow: inset 0 0 0 1px #9aa0a5; }
+    .hh__days [aria-pressed='false']:hover { color: #111; background: rgb(255 255 255 / 0.6); }
+    .hh__step button:hover { background: #f1f4f6; }
+  }
+  @container (max-width: 360px) { .hh__set, .hh__check { padding: 12px; } .hh__pick select { width: 112px; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type It = { id: string; name: string; kind: string; price: number };
+  document.querySelectorAll<HTMLElement>('[data-hh]').forEach((root) => {
+    const { items, full } = JSON.parse(root.dataset.json!) as { items: It[]; full: string[] };
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const money = (n: number) => `$${n.toFixed(2)}`;
+    const fmt = (m: number) => { const h = Math.floor(m / 60); return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+    const from = $<HTMLSelectElement>('[data-from]');
+    const to = $<HTMLSelectElement>('[data-to]');
+    const pday = $<HTMLSelectElement>('[data-pday]');
+    const range = $<HTMLInputElement>('[data-range]');
+    const on = new Set<string>(['fade', 'cut']);
+    const daysOn = new Set<number>([1, 2, 3]);
+    let pct = 20;
+    let f = 14 * 60, t = 16 * 60;
+    const check = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    const clock = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+
+    for (let m = 9 * 60; m <= 20 * 60 + 30; m += 30) from.add(new Option(fmt(m), String(m)));
+    for (let m = 9 * 60 + 30; m <= 21 * 60; m += 30) to.add(new Option(fmt(m), String(m)));
+    full.forEach((d, i) => pday.add(new Option(d, String(i))));
+    from.value = String(f); to.value = String(t); pday.value = '2';
+    let last = '';
+
+    const render = (animate = false) => {
+      $('[data-val]').textContent = `${pct}%`;
+      const m = Number(range.value);
+      const d = Number(pday.value);
+      const active = daysOn.has(d) && f <= m && m < t;
+      $('[data-ptime]').textContent = fmt(m);
+      range.setAttribute('aria-valuetext', fmt(m));
+      const st = $('[data-state]');
+      st.classList.toggle('is-on', active && on.size > 0);
+      st.innerHTML = on.size === 0 ? `${clock}Select a service or product to discount.`
+        : active ? `${check}Offer is running, applied automatically.`
+          : `${clock}${daysOn.has(d) ? `Outside the hours, ${fmt(f)} to ${fmt(t)}.` : `Not scheduled on ${full[d]}.`} Prices are normal.`;
+      const rows = items.filter((it) => on.has(it.id));
+      $('[data-list]').innerHTML = rows.length ? rows.map((it) => {
+        const nowP = Math.round(it.price * (100 - pct)) / 100;
+        return active
+          ? `<li class="is-disc"><span><b>${it.name}</b><small>${it.kind}, ${pct}% off</small></span><span class="hh__p num"><s>${money(it.price)}</s>${money(nowP)}</span></li>`
+          : `<li class="is-off"><span><b>${it.name}</b><small>${it.kind}</small></span><span class="hh__p num">${money(it.price)}</span></li>`;
+      }).join('') : '';
+      const key = `${active}${pct}${[...on].join()}`;
+      if (animate && key !== last) root.querySelectorAll('.hh__list .hh__p').forEach((el) => tick(el));
+      last = key;
+    };
+
+    $('[data-items]').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
+      if (!b) return;
+      const id = b.dataset.id!;
+      if (on.has(id)) on.delete(id); else on.add(id);
+      b.setAttribute('aria-pressed', String(on.has(id)));
+      render(true);
+    });
+    $('[data-days]').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-d]');
+      if (!b) return;
+      const d = Number(b.dataset.d);
+      if (daysOn.has(d)) daysOn.delete(d); else daysOn.add(d);
+      b.setAttribute('aria-pressed', String(daysOn.has(d)));
+      render(true);
+    });
+    from.addEventListener('change', () => {
+      f = Number(from.value);
+      if (t <= f) { t = f + 30; to.value = String(t); }
+      render(true);
+    });
+    to.addEventListener('change', () => {
+      t = Number(to.value);
+      if (t <= f) { f = t - 30; from.value = String(f); }
+      render(true);
+    });
+    root.querySelectorAll<HTMLElement>('[data-step]').forEach((b) => b.addEventListener('click', () => {
+      pct = Math.max(5, Math.min(50, pct + Number(b.dataset.step) * 5));
+      render(true);
+      tick($('[data-val]'));
+    }));
+    range.addEventListener('input', () => render(true));
+    pday.addEventListener('change', () => render(true));
+    render();
+  });
+</script>

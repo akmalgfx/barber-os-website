@@ -1,0 +1,125 @@
+---
+// "Retarget visitors with personalized ads": a four-step walk-through on a phone. A visitor looks at
+// the booking page, the pixel notes the visit, a personalized ad follows them, and they come back to
+// book. The shop and ad are generic samples.
+import Icon from '../../ui/Icon.astro';
+
+const steps = [
+  { t: 'A Visitor Browses Your Page', d: 'Someone looks at your booking page but doesn’t book yet.' },
+  { t: 'Your Pixel Notes The Visit', d: 'The connected Meta Pixel recognizes the visit.' },
+  { t: 'A Personalized Ad Follows', d: 'They see your ad again while they scroll.' },
+  { t: 'They Come Back And Book', d: 'The ad brings them straight back to your booking page.' },
+];
+---
+
+<div class="pr" data-retarget>
+<div class="pr__in">
+  <ol class="pr__list" aria-label="Retargeting steps">
+    {steps.map((s, i) => (
+      <li>
+        <button type="button" class="pr__step" data-pr-step={i} aria-current={i === 0 ? 'step' : undefined}>
+          <span class="pr__n">{i + 1}</span>
+          <span><b>{s.t}</b><small>{s.d}</small></span>
+        </button>
+      </li>
+    ))}
+  </ol>
+
+  <div class="pr__phone" aria-live="polite">
+    <span class="pr__island" aria-hidden="true"></span>
+    <!-- 0 and 1: the booking page -->
+    <div class="pr__scr" data-pr-scr="0">
+      <p class="pr__shop"><span class="pr__logo">SE</span><b>Steel Edge Barbershop</b></p>
+      <p class="pr__ttl">Select Service</p>
+      <div class="pr__svc"><b>Skin Fade</b><small>45 min</small><span>$40</span></div>
+      <div class="pr__svc"><b>Classic Haircut</b><small>35 min</small><span>$30</span></div>
+      <div class="pr__svc"><b>Beard Trim</b><small>20 min</small><span>$18</span></div>
+      <p class="pr__seen" data-pr-seen><Icon name="meta" size={13} />Visit recorded</p>
+    </div>
+    <!-- 2: the ad -->
+    <div class="pr__scr" data-pr-scr="2" hidden>
+      <div class="pr__ad">
+        <p class="pr__adh"><span class="pr__logo">SE</span><span><b>Steel Edge Barbershop</b><small>Sponsored</small></span></p>
+        <div class="pr__img" aria-hidden="true"><Icon name="scissors" size={34} /></div>
+        <p class="pr__adt">Your next cut is one tap away</p>
+        <span class="pr__cta">Book Now</span>
+      </div>
+    </div>
+    <!-- 3: booked -->
+    <div class="pr__scr pr__scr--done" data-pr-scr="3" hidden>
+      <span class="pr__ok"><Icon name="check" size={24} /></span>
+      <p class="pr__ttl">You’re Booked</p>
+      <p class="pr__line">Skin Fade · Saturday 11:30 AM</p>
+    </div>
+  </div>
+</div>
+</div>
+<p class="demo-note">Tap a step to follow a visitor. Sample shop and ad.</p>
+
+<style is:global>
+  .pr { container-type: inline-size; }
+  .pr__in { display: grid; grid-template-columns: minmax(0, 1fr) 224px; gap: 20px; align-items: center; }
+  .pr__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .pr__step { width: 100%; text-align: left; display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 0; border-radius: 12px; background: rgb(255 255 255 / 0.7); font: inherit; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); transition: background-color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out); }
+  .pr__step:active { transform: scale(0.98); }
+  .pr__step > span:last-child { display: grid; gap: 2px; min-width: 0; }
+  .pr__step b { font-size: 14px; font-weight: 600; }
+  .pr__step small { font-size: 12.5px; color: var(--ink-3); line-height: 1.4; }
+  .pr__n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 650; background: #eceef0; color: #555; transition: background-color 180ms ease, color 180ms ease; }
+  .pr__step[aria-current='step'] { background: #fff; box-shadow: inset 0 0 0 1.5px var(--blue), 0 8px 20px -14px rgb(18 109 251 / 0.5); }
+  .pr__step[aria-current='step'] .pr__n { background: var(--blue); color: #fff; }
+  @media (hover: hover) and (pointer: fine) { .pr__step:hover:not([aria-current='step']) { box-shadow: inset 0 0 0 1px var(--line-2); } }
+
+  .pr__phone { position: relative; width: 224px; height: 420px; border-radius: 34px; padding: 10px; background: #111; box-shadow: 0 24px 40px -24px rgb(0 0 0 / 0.5), inset 0 0 0 2px #2b2b2e; overflow: hidden; justify-self: center; color: #111; font-size: 12px; }
+  .pr__island { position: absolute; z-index: 2; top: 18px; left: 50%; translate: -50% 0; width: 64px; height: 18px; border-radius: 999px; background: #000; }
+  .pr__scr { position: absolute; inset: 10px; border-radius: 26px; background: #fff; padding: 46px 14px 14px; display: grid; gap: 10px; align-content: start; animation: pr-in 320ms var(--ease-out) both; overflow: hidden; }
+  .pr__scr[hidden] { display: none; }
+  @keyframes pr-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+  .pr__shop { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .pr__logo { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; background: #1c1c1e; }
+  .pr__ttl { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; margin-top: 4px; }
+  .pr__svc { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 1px; padding: 10px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px #e3e5e8; }
+  .pr__svc b { font-weight: 600; font-size: 12.5px; }
+  .pr__svc small { color: #777; font-size: 11px; grid-column: 1; }
+  .pr__svc span { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: 600; }
+  .pr__seen { position: absolute; left: 14px; right: 14px; bottom: 14px; display: none; align-items: center; justify-content: center; gap: 6px; height: 32px; border-radius: 9px; background: #0866ff; color: #fff; font-weight: 600; font-size: 12px; }
+  .pr[data-s='1'] .pr__seen { display: inline-flex; animation: pr-in 300ms var(--ease-out) both; }
+  .pr__scr[data-pr-scr='2'] { background: #f0f2f5; }
+  .pr__ad { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); display: grid; }
+  .pr__adh { display: flex; gap: 8px; align-items: center; padding: 10px; }
+  .pr__adh span:last-child { display: grid; }
+  .pr__adh b { font-size: 12px; } .pr__adh small { font-size: 10.5px; color: #777; }
+  .pr__img { height: 130px; display: grid; place-items: center; color: #fff; background: linear-gradient(150deg, #1c1c1e, #3a3a3e); }
+  .pr__adt { padding: 10px 10px 4px; font-weight: 600; font-size: 13px; line-height: 1.3; }
+  .pr__cta { margin: 6px 10px 10px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: #e7f0ff; color: #0866ff; font-weight: 600; font-size: 12px; animation: pr-pulse 1200ms var(--ease-out) 1 300ms; }
+  @keyframes pr-pulse { 0% { box-shadow: 0 0 0 0 rgb(8 102 255 / 0.4); } 100% { box-shadow: 0 0 0 10px rgb(8 102 255 / 0); } }
+  .pr__scr--done { place-content: center; justify-items: center; text-align: center; }
+  .pr__ok { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #16a34a; animation: pr-pop 420ms var(--ease-out) both; }
+  @keyframes pr-pop { from { transform: scale(0.5); opacity: 0; } }
+  .pr__line { color: #555; }
+  @container (max-width: 640px) {
+    .pr__in { grid-template-columns: 1fr; }
+    .pr__phone { order: -1; }
+    .pr__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pr__step { padding: 10px; }
+    .pr__step small { display: none; }
+  }
+  @container (max-width: 420px) { .pr__list { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .pr__scr, .pr__ok, .pr__cta, .pr[data-s='1'] .pr__seen { animation: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-retarget]').forEach((root) => {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-pr-step]')];
+    const scrs = [...root.querySelectorAll<HTMLElement>('[data-pr-scr]')];
+    const set = (i: number) => {
+      root.dataset.s = String(i);
+      btns.forEach((b, j) => (j === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+      // Steps 0 and 1 share the booking page; 2 and 3 have their own screens.
+      const screen = i <= 1 ? '0' : String(i);
+      scrs.forEach((s) => (s.hidden = s.dataset.prScr !== screen));
+    };
+    btns.forEach((b, i) => b.addEventListener('click', () => { if (root.dataset.s !== String(i)) set(i); }));
+    set(0);
+  });
+</script>

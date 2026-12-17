@@ -1,0 +1,62 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Inbox from '../../components/features/messaging/Inbox.astro';
+import Reschedule from '../../components/features/messaging/Reschedule.astro';
+import Updates from '../../components/features/messaging/Updates.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include Two-Way Messaging?', 'Two-Way Messaging is on the Solo and Elite plans.'],
+  ['What can I do with it?', 'Send and receive client messages right inside your dashboard. Confirm appointments, answer quick questions and provide instant updates.'],
+  ['Where do client messages show up?', 'In your Barber-OS dashboard. Each client has a conversation with their name, phone number and email beside it.'],
+  ['Do clients get my replies as text messages?', 'Yes. You write your reply in the dashboard and it’s sent to the client by text message.'],
+  ['Can I see which team member sent a reply?', 'Yes. Every reply in the conversation is labelled with the name of the person who sent it.'],
+  ['Can I archive a conversation?', 'Yes. Once a conversation is finished, archive it to keep your inbox tidy.'],
+  ['Can Clip AI answer texts for me?', 'Clip AI Communication is an add-on for the Solo and Elite plans at $89 per month. Its text responses answer client questions and handle reschedules automatically.'],
+];
+---
+
+<FeaturePage
+  slug="two-way-messaging"
+  title="Two-Way Messaging for Barbershops | Barber-OS"
+  description="Send and receive client messages right inside your Barber-OS dashboard. Confirm appointments, answer questions and send updates. Solo and Elite plans."
+  heading="Message Your Clients Straight From Your Dashboard"
+  lede="Send and receive client messages right inside your dashboard. Confirm appointments, answer quick questions and provide instant updates."
+  note="On the Solo and Elite plans."
+  faq={faq}
+  ctaHeading="Keep Every Client Conversation In One Place"
+>
+  <Inbox slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="calendarCheck" size={15} /> Appointment Changes</p>
+      <h2 class="h2">Confirm Changes In A Few Taps</h2>
+      <p class="lede">When a client texts to move their appointment, reply from the same conversation. Check the schedule, offer a new time and confirm it, with their details right beside the thread.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Client name, phone and email beside every thread</li>
+        <li><Icon name="check" />Confirm appointments right in the conversation</li>
+        <li><Icon name="check" />Answer quick questions as they come in</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Reschedule />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="messages" size={15} /> Stay In Touch</p>
+      <h2 class="h2">Effortless Updates For Every Client</h2>
+      <p class="lede">Build stronger relationships with your clients by keeping communication effortless. Write a message in your dashboard and it reaches them as a text, with a note of who on your team sent it.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Confirm, answer or update in one place</li>
+        <li><Icon name="check" />Every reply shows who sent it</li>
+        <li><Icon name="check" />Delivered to clients as a text message</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Updates />
+    </div>
+  </article>
+</FeaturePage>

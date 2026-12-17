@@ -1,0 +1,104 @@
+---
+// Marketing At Scale. One campaign, a whole list of clients. Press Send and watch it go out to each
+// sample client. Nothing is actually sent, and the clients are sample data.
+import Icon from '../../ui/Icon.astro';
+
+const names = ['Marcus Bell', 'Andre Lewis', 'Luca Rossi', 'Omar Haddad', 'Noah Kim', 'Sam Carter', 'Leo Martin', 'Emma Svensson', 'Chris Young', 'Tyler Reed', 'Jamal Ali', 'Zoey Laurent', 'Adrian Petrov', 'Bob Brown', 'Dominic Cruz', 'Amira Collins', 'John Doe', 'Alejandro Ramirez', 'Andrei Ivanov', 'Jordan Lee', 'Mia Tran', 'Ravi Patel', 'Eli Stone', 'Nina Cho'];
+const clients = names.map((n, i) => ({ i: n.split(' ').map((w) => w[0]).join(''), h: (i * 47 + 20) % 360 }));
+const data = JSON.stringify({ n: clients.length });
+---
+
+<div class="bs" data-bs data-json={data}>
+  <div class="bs__card">
+    <div class="bs__head">
+      <span class="bs__ico"><Icon name="blast" size={20} /></span>
+      <span class="bs__t"><b>Holiday Special</b><small data-sub></small></span>
+    </div>
+    <div class="bs__seg" role="radiogroup" aria-label="Send as" data-ch>
+      <button type="button" role="radio" aria-checked="true" data-v="email"><Icon name="mail" size={14} />Email</button>
+      <button type="button" role="radio" aria-checked="false" data-v="text"><Icon name="chat" size={14} />Text</button>
+    </div>
+
+    <ul class="bs__grid" aria-label="Sample clients" data-grid>
+      {clients.map((c) => <li style={`--h:${c.h}`}><span>{c.i}</span><i aria-hidden="true"><Icon name="check" size={11} /></i></li>)}
+    </ul>
+
+    <div class="bs__foot">
+      <p class="bs__n" aria-live="polite"><b class="num" data-n>0</b> of {clients.length} clients</p>
+      <button type="button" class="app-btn bs__go" data-go>Send Campaign</button>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Press Send Campaign. Nothing is actually sent. Sample clients.</p>
+
+<style is:global>
+  .bs { --s-pri: #003242; container-type: inline-size; max-width: 460px; margin: 0 auto; font-size: 13px; line-height: 1.4; color: #101828; }
+  .bs__card { display: grid; gap: 14px; padding: 16px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); }
+  .bs__head { display: flex; align-items: center; gap: 12px; }
+  .bs__ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: #e8f1f5; color: var(--s-pri); }
+  .bs__t { display: grid; }
+  .bs__t b { font-size: 14.5px; font-weight: 650; }
+  .bs__t small { font-size: 12px; color: #6b7280; }
+  .bs__seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 10px; background: #e9edf0; }
+  .bs__seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border: 0; border-radius: 8px; background: none; color: #4b5257; font: inherit; font-size: 12.5px; font-weight: 500; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out); }
+  .bs__seg button:active { transform: scale(0.97); }
+  .bs__seg [aria-checked='true'] { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+  .bs__seg button:focus-visible, .bs__go:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .bs__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+  .bs__grid li { position: relative; aspect-ratio: 1; }
+  .bs__grid li > span { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 10.5px; font-weight: 700; background: linear-gradient(150deg, hsl(var(--h) 40% 58%), hsl(var(--h) 48% 34%)); transition: opacity 240ms ease, scale 260ms var(--ease-out); }
+  .bs__grid li > i { position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: #16a34a; color: #fff; box-shadow: 0 0 0 2px #fff; scale: 0.3; opacity: 0; transition: scale 280ms var(--ease-out), opacity 160ms ease; }
+  .bs__grid li.is-sent > i { scale: 1; opacity: 1; }
+  .bs__grid li:not(.is-sent) > span { opacity: 0.55; }
+  .bs__grid li.is-sent > span { opacity: 1; }
+  .bs__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid #eef0f2; }
+  .bs__n { font-size: 13px; color: #4a5565; }
+  .bs__n b { font-size: 18px; color: #101828; }
+  .bs__go { height: 38px; padding: 0 18px; }
+  .bs__go:disabled { opacity: 0.6; cursor: default; }
+  .bs__go.is-done { background: #0b6b43; }
+  @media (hover: hover) and (pointer: fine) { .bs__seg [aria-checked='false']:hover { color: #111; background: rgb(255 255 255 / 0.6); } .bs__go:hover:not(:disabled) { opacity: 0.92; } }
+  @media (prefers-reduced-motion: reduce) { .bs__grid li > i, .bs__grid li > span { transition: opacity 160ms ease; scale: 1; } }
+  @container (max-width: 380px) { .bs__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  document.querySelectorAll<HTMLElement>('[data-bs]').forEach((root) => {
+    const { n } = JSON.parse(root.dataset.json!) as { n: number };
+    const items = [...root.querySelectorAll<HTMLElement>('[data-grid] li')];
+    const count = root.querySelector<HTMLElement>('[data-n]')!;
+    const go = root.querySelector<HTMLButtonElement>('[data-go]')!;
+    const sub = root.querySelector<HTMLElement>('[data-sub]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let ch: 'email' | 'text' = 'email';
+    let timers: number[] = [];
+
+    const label = () => { sub.textContent = ch === 'email' ? 'Email campaign' : 'Text campaign'; };
+    const reset = () => {
+      timers.forEach(clearTimeout); timers = [];
+      items.forEach((li) => li.classList.remove('is-sent'));
+      count.textContent = '0';
+      go.disabled = false; go.classList.remove('is-done'); go.textContent = 'Send Campaign';
+    };
+    const send = () => {
+      reset();
+      go.disabled = true; go.textContent = 'Sending';
+      items.forEach((li, i) => timers.push(window.setTimeout(() => {
+        li.classList.add('is-sent');
+        count.textContent = String(i + 1);
+        if (i === n - 1) { go.disabled = false; go.classList.add('is-done'); go.textContent = 'Send Again'; tick(count); }
+      }, reduce ? 0 : 120 + i * 55)));
+    };
+    go.addEventListener('click', send);
+    root.querySelector('[data-ch]')!.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-v]');
+      if (!b) return;
+      ch = b.dataset.v as 'email' | 'text';
+      root.querySelectorAll('[data-ch] button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      label(); reset();
+    });
+    label();
+  });
+</script>

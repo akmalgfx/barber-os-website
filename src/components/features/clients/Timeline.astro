@@ -1,0 +1,41 @@
+---
+// Client Activity Timeline, recreated from "Client Management - Timeline.png": upcoming and
+// past activity grouped by month, a filter, View for details and Rebook on cancelled visits.
+// Sample client and appointments.
+import TimelinePanel from './TimelinePanel.astro';
+import { clients } from './data';
+
+const c = clients[0];
+---
+
+<div class="ct" data-ct data-json={JSON.stringify(c)}>
+  <div class="ct__card">
+    <div class="ct__top">
+      <span class="ct__av" style={`--h:${c.hue}`}>{c.name.split(' ').map((w) => w[0]).join('')}</span>
+      <div class="ct__id"><b>{c.name}</b><span>Joined {c.joined}</span></div>
+    </div>
+    <TimelinePanel />
+  </div>
+</div>
+<p class="demo-note">Filter the activity, open a visit, or rebook a cancelled one. Sample client.</p>
+
+<style is:global>
+  .ct { container-type: inline-size; display: flex; justify-content: center; }
+  .ct__card { width: min(100%, 460px); padding: 14px; border-radius: 22px; background: #f3f3f3; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); display: grid; gap: 12px; }
+  .ct__top { display: flex; align-items: center; gap: 10px; }
+  .ct__av { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; flex: none; background: hsl(var(--h) 14% 82%); color: hsl(var(--h) 30% 24%); font-size: 18px; font-weight: 700; box-shadow: 0 0 0 2px #d4d0d0; }
+  .ct__id { flex: 1; display: grid; justify-items: center; padding: 8px 12px; border-radius: 999px; background: #fafafa; box-shadow: inset 0 0 0 1.5px #d4d0d0; }
+  .ct__id b { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .ct__id span { font-size: 12px; color: #6b6b70; }
+  .ct .cl-tl { padding-bottom: 14px; }
+  .ct .cl-tl__body { max-height: 340px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 36px; }
+</style>
+
+<script>
+  import { mountTimeline } from './ui';
+  import type { Client } from './data';
+  document.querySelectorAll<HTMLElement>('[data-ct]').forEach((root) => {
+    const c = JSON.parse(root.dataset.json!) as Client;
+    mountTimeline(root.querySelector<HTMLElement>('[data-cl-tl]')!, () => c)();
+  });
+</script>

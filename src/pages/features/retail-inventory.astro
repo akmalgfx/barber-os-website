@@ -1,0 +1,75 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import StockDesk from '../../components/features/inventory/StockDesk.astro';
+import StockOrders from '../../components/features/inventory/StockOrders.astro';
+import Suppliers from '../../components/features/inventory/Suppliers.astro';
+import ScanSell from '../../components/features/inventory/ScanSell.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include Retail & Inventory?', 'Retail & Inventory, stock orders and POS and in-store product sales are on the Solo and Elite plans.'],
+  ['How do low-stock alerts work?', 'Barber-OS tracks your products in real time and sends a notification when a product is running low, so you can reorder before you run out.'],
+  ['How do I reorder stock?', 'Stock orders use one-click replenishment, so you don’t need spreadsheets or last-minute calls to your supplier.'],
+  ['Can I connect my supplier?', 'Yes. Link Barber-OS to your supplier network and place orders straight from your dashboard.'],
+  ['Do I need a barcode scanner?', 'No, but it helps. With a scanner, you scan each product at the counter so it’s sold correctly and your stock count stays accurate. Barcode scanners are $79 each.'],
+  ['Can barbers earn commission on products?', 'Yes. Barber-OS tracks product sales by barber and adds the commission automatically. Sales & Product Commissions are on the Elite plan.'],
+];
+---
+
+<FeaturePage
+  slug="retail-inventory"
+  title="Retail & Inventory for Barbershops | Barber-OS"
+  description="Track stock in real time, get low-stock alerts, reorder in one click and connect your supplier. Scan products at the counter. On Solo and Elite."
+  heading="Organize Inventory, Increase Sales"
+  lede="Real-time stock tracking and low-stock alerts keep your best-sellers on the shelf. Reorder in one click, connect your supplier and scan products at the counter."
+  note="Retail & Inventory is on the Solo and Elite plans."
+  faq={faq}
+  ctaHeading="Keep Your Best-Sellers In Stock"
+>
+  <StockDesk slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="cart" size={15} /> Stock Orders</p>
+      <h2 class="h2">Effortless Stock Orders</h2>
+      <p class="lede">Stock ordering made easy with one-click replenishment. Save time, avoid last-minute supplier calls and keep your shelves full without spreadsheets.</p>
+      <ul class="checks">
+        <li><Icon name="check" />One-click replenishment</li>
+        <li><Icon name="check" />No spreadsheets, no last-minute supplier calls</li>
+        <li><Icon name="check" />Low-stock alerts before a product runs out</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <StockOrders />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="box" size={15} /> Suppliers</p>
+      <h2 class="h2">Connect A Supplier</h2>
+      <p class="lede">Link Barber-OS directly to your supplier network. Place orders straight from your dashboard and streamline your supply chain from shop to shelf.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Link your supplier network to Barber-OS</li>
+        <li><Icon name="check" />Order straight from your dashboard</li>
+        <li><Icon name="check" />One place for stock, suppliers and orders</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Suppliers />
+    </div>
+  </article>
+
+  <article class="feature feature--wide" data-reveal>
+    <div class="feature__copy feature__copy--split">
+      <div>
+        <p class="pill feature__tag"><Icon name="tag" size={15} /> Barcode Scanner</p>
+        <h2 class="h2">Scan, Sell And Reward Your Team</h2>
+      </div>
+      <p class="lede">Scan products at the counter so each one is sold correctly and efficiently in-store. Then reward barbers who sell: Barber-OS tracks product sales by barber and adds their commission automatically.</p>
+    </div>
+    <div class="feature__stage">
+      <ScanSell />
+    </div>
+  </article>
+</FeaturePage>

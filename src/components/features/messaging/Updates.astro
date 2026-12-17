@@ -1,0 +1,114 @@
+---
+// Reply from your dashboard and see what the client gets. Pick a kind of message, choose who is sending,
+// edit the text and send: it lands in the thread labelled "Sent by", and on the client's phone.
+// Sample client, shop and team members.
+import Icon from '../../ui/Icon.astro';
+
+const kinds = [
+  { id: 'confirm', label: 'Confirm', icon: 'calendarCheck', text: 'Hi Christopher, your appointment is confirmed for Friday at 11:00 AM with Tyrone. See you then!' },
+  { id: 'answer', label: 'Answer', icon: 'chat', text: 'Yes, we take walk-ins when there’s a gap in the schedule. Come on by!' },
+  { id: 'update', label: 'Update', icon: 'bellDot', text: 'Quick update: Tyrone is running about 10 minutes behind. Thanks for your patience!' },
+];
+const team = ['Louis Heckerman', 'Michael Smith'];
+const data = JSON.stringify({ kinds });
+---
+
+<div class="up" data-updates data-json={data}>
+  <section class="up__app app" aria-label="Reply from your dashboard">
+    <header class="up__h"><b>Christopher Estrada</b><small>(555) 010-1212</small></header>
+    <ol class="up__log" data-log aria-live="polite">
+      <li class="up__empty" data-empty>Pick a message type and send it.</li>
+    </ol>
+    <div class="up__comp">
+      <div class="up__row">
+        <div class="up__kinds" role="radiogroup" aria-label="Message type">
+          {kinds.map((k, i) => <button type="button" role="radio" aria-checked={String(i === 0)} data-kind={k.id}><Icon name={k.icon} size={14} />{k.label}</button>)}
+        </div>
+      </div>
+      <label class="up__text"><span class="sr">Message</span><textarea rows="3" data-text>{kinds[0].text}</textarea></label>
+      <div class="up__row up__row--end">
+        <div class="up__as" role="radiogroup" aria-label="Sent by">
+          <small>Sent by</small>
+          {team.map((n, i) => <button type="button" role="radio" aria-checked={String(i === 1)} data-by={n}><i aria-hidden="true">{n.split(' ').map((p) => p[0]).join('')}</i>{n.split(' ')[0]}</button>)}
+        </div>
+        <button type="button" class="app-btn up__send" data-send>Send</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="up__phone" aria-label="What the client sees">
+    <p class="up__plbl"><Icon name="phone" size={14} />Christopher’s phone</p>
+    <ol class="up__sms" data-sms aria-live="polite">
+      <li class="up__empty up__empty--dark" data-sms-empty>Nothing sent yet.</li>
+    </ol>
+  </section>
+</div>
+<p class="demo-note">Choose a message and who sends it, then tap Send. Sample client and messages.</p>
+
+<style is:global>
+  .up { display: grid; gap: 12px; max-width: 480px; margin: 0 auto; font-size: 13.5px; }
+  .up .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .up__app { border-radius: 16px; }
+  .up__h { display: flex; align-items: baseline; gap: 10px; padding: 13px 16px; border-bottom: 1px solid #eef0f2; }
+  .up__h b { font-size: 14.5px; }
+  .up__h small { color: #6a7282; font-size: 12px; }
+  .up__log { list-style: none; margin: 0; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; height: 150px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .up__empty { margin: auto; font-size: 12.5px; color: #8a93a0; }
+  .up__empty--dark { color: #7a8a90; }
+  .up__log .ib__m { max-width: 90%; }
+  .up__comp { display: grid; gap: 10px; padding: 12px 14px 14px; border-top: 1px solid #eef0f2; background: #fafbfc; }
+  .up__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .up__row--end { justify-content: space-between; }
+  .up__kinds { display: flex; gap: 6px; flex-wrap: wrap; }
+  .up__kinds button, .up__as button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 12.5px; font-weight: 500; box-shadow: inset 0 0 0 1px #d6d8da; transition: background-color 160ms ease, box-shadow 160ms ease, color 160ms ease, transform 160ms var(--ease-out); }
+  .up__kinds button:active, .up__as button:active { transform: scale(0.96); }
+  .up__kinds [aria-checked='true'] { background: var(--app); color: #fff; box-shadow: none; }
+  .up__kinds button:focus-visible, .up__as button:focus-visible, .up__text textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .up__text textarea { width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px #d6d8da; background: #fff; font: inherit; font-size: 13.5px; line-height: 1.45; color: #111; resize: none; outline: none; transition: box-shadow 150ms ease; }
+  .up__text textarea:focus { box-shadow: inset 0 0 0 1.5px var(--app); outline: none; }
+  .up__as { display: flex; align-items: center; gap: 6px; }
+  .up__as small { font-size: 12px; color: #6a7282; margin-right: 2px; }
+  .up__as button { padding: 0 12px 0 4px; }
+  .up__as button i { width: 24px; height: 24px; border-radius: 50%; background: #dff0fb; color: #1e6f94; font-style: normal; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+  .up__as [aria-checked='true'] { box-shadow: inset 0 0 0 1.5px var(--app); background: var(--app-mint); }
+  .up__send { height: 36px; padding: 0 20px; }
+  @media (hover: hover) and (pointer: fine) { .up__kinds [aria-checked='false']:hover, .up__as [aria-checked='false']:hover { box-shadow: inset 0 0 0 1px #8b9094; } }
+
+  .up__phone { padding: 14px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); }
+  .up__plbl { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: #6a7282; margin-bottom: 8px; }
+  .up__sms { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-height: 64px; max-height: 190px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .up__b { max-width: 88%; align-self: flex-start; padding: 10px 14px; border-radius: 18px 18px 18px 6px; background: #0d2329; color: #f1f5f6; font-size: 13px; line-height: 1.45; animation: ib-in 0.4s var(--ease) both; }
+  .up__sms .up__empty { padding: 12px 0; }
+  @media (prefers-reduced-motion: reduce) { .up__b { animation: none; } }
+</style>
+
+<script>
+  import { reduce } from '../clip-comm/chat';
+  type Kind = { id: string; label: string; text: string };
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  document.querySelectorAll<HTMLElement>('[data-updates]').forEach((root) => {
+    const { kinds } = JSON.parse(root.dataset.json!) as { kinds: Kind[] };
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const log = $('[data-log]'), sms = $('[data-sms]'), text = $<HTMLTextAreaElement>('[data-text]');
+    let by = 'Michael Smith';
+    const time = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const scroll = (el: HTMLElement) => el.scrollTo({ top: el.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+
+    root.querySelectorAll<HTMLElement>('[data-kind]').forEach((b) => b.addEventListener('click', () => {
+      root.querySelectorAll('[data-kind]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      text.value = kinds.find((k) => k.id === b.dataset.kind)!.text;
+    }));
+    root.querySelectorAll<HTMLElement>('[data-by]').forEach((b) => b.addEventListener('click', () => {
+      root.querySelectorAll('[data-by]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      by = b.dataset.by!;
+    }));
+    $('[data-send]').addEventListener('click', () => {
+      const v = text.value.trim();
+      if (!v) { text.focus(); return; }
+      $('[data-empty]')?.remove(); $('[data-sms-empty]')?.remove();
+      log.insertAdjacentHTML('beforeend', `<li class="ib__m ib__m--out"><span class="ib__mh"><b>Steel Edge Barbershop</b>${time()}</span><span class="ib__bub">${esc(v)}</span><span class="ib__by">Sent by ${by}</span></li>`);
+      sms.insertAdjacentHTML('beforeend', `<li class="up__b">${esc(v)}</li>`);
+      scroll(log); scroll(sms);
+    });
+  });
+</script>

@@ -1,0 +1,61 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Profile from '../../components/features/clients/Profile.astro';
+import Notes from '../../components/features/clients/Notes.astro';
+import Timeline from '../../components/features/clients/Timeline.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include Client Management?', 'Client Management is included on every Barber-OS plan, including the free Online Booking plan.'],
+  ['What can I note down about a client?', 'Their preferences, styles and special requests, from favorite cuts to product recommendations, so every visit feels personal.'],
+  ['What does the client timeline show?', 'A complete history of each client’s visits, services and purchases, so you can see the bigger picture at a glance.'],
+  ['Can I filter a client’s activity?', 'Yes. The Activity Timeline has a filter, and shows upcoming appointments first, then past activity grouped by month.'],
+  ['Can I rebook a client from their history?', 'Yes. Cancelled appointments show a Rebook button in the timeline, and other visits have a View button.'],
+  ['Can you bring my existing clients across?', 'Yes. Data migration from other software is included on every plan, and our team can bring your clients, staff and services across.'],
+];
+---
+
+<FeaturePage
+  slug="client-management"
+  title="Client Management for Barbershops | Barber-OS"
+  description="Keep notes on client preferences, styles and special requests, and see every visit, service and purchase in one timeline. Included on every Barber-OS plan."
+  heading="Know Your Clients Better"
+  lede="Keep track of what each client likes, and see their full history of visits, services and purchases at a glance."
+  note="Included on every plan, including the free Online Booking plan."
+  faq={faq}
+  ctaHeading="Build Stronger Client Relationships"
+>
+  <Profile slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="pencil" size={15} /> Quick Notes</p>
+      <h2 class="h2">Leave Notes On Every Client</h2>
+      <p class="lede">Keep track of client preferences, styles and special requests with personalized notes. From favorite cuts to product recommendations.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Preferences, styles and special requests</li>
+        <li><Icon name="check" />Favorite cuts and product recommendations</li>
+        <li><Icon name="check" />A quick note, right on the client’s profile</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Notes />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="clock" size={15} /> Timeline</p>
+      <h2 class="h2">See Their Full History At A Glance</h2>
+      <p class="lede">Access a complete history of each client’s visits, services and purchases. See the bigger picture before they even sit down.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Every visit, service and purchase in one place</li>
+        <li><Icon name="check" />Upcoming appointments first, then past activity by month</li>
+        <li><Icon name="check" />View a visit or rebook a cancelled one</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Timeline />
+    </div>
+  </article>
+</FeaturePage>

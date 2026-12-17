@@ -1,0 +1,170 @@
+---
+// Online booking analytics, recreated from "REPORTING & ANALYTICS - ONLINE BOOKING ANALYTICS.png":
+// the Analytics tab with website traffic, bookings, conversion, cancellations and reschedules, plus
+// appointments made by hour of the day. Change the period or group the bars by day.
+// Sample numbers that add up: the bars always sum to the bookings shown, and every rate is
+// worked out from the counts.
+import Icon from '../../ui/Icon.astro';
+
+const data = {
+  month: {
+    traffic: 10070, cancels: 38, resched: 94,
+    hours: [140, 84, 190, 124, 160, 58, 92, 170, 118, 57, 46],
+    days: [128, 141, 166, 189, 247, 298, 70],
+  },
+  week: {
+    traffic: 2343, cancels: 9, resched: 22,
+    hours: [32, 19, 44, 29, 37, 13, 21, 39, 27, 14, 14],
+    days: [30, 33, 38, 44, 58, 70, 16],
+  },
+  hourLabels: ['8-9 AM', '9-10 AM', '10-11 AM', '11-12 PM', '12-1 PM', '1-2 PM', '2-3 PM', '3-4 PM', '4-5 PM', '5-6 PM', '6-7 PM'],
+  dayLabels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+};
+---
+
+<div class="ba app" data-banalytics data-json={JSON.stringify(data)}>
+  <div class="ba__tabs">
+    <span>Details</span><span class="is-on">Analytics</span><span class="ba__opt">Settings &amp; Preferences</span><span class="ba__opt">Reviews</span>
+    <label class="ba__sel"><span class="sr-only">Period</span>
+      <select data-period>
+        <option value="month">Last month</option>
+        <option value="week">Last week</option>
+      </select>
+      <Icon name="chevronDown" size={14} />
+    </label>
+  </div>
+
+  <div class="ba__stats ba__stats--3">
+    <div><b>Total Website Traffic</b><small>Total website visitors at this location</small><span class="num" data-s="traffic"></span></div>
+    <div><b>Total Bookings</b><small>Online appointments booked at this location</small><span class="num" data-s="bookings"></span></div>
+    <div><b>Conversion Rate</b><small>Percentage of visitors making bookings at this location</small><span class="num" data-s="conv"></span></div>
+  </div>
+  <div class="ba__stats ba__stats--4">
+    <div><b>Total Cancellations</b><small>Total cancellations at this location</small><span class="num" data-s="cancels"></span></div>
+    <div><b>Cancellation Rate</b><small>Percentage of cancelled appts. vs total bookings</small><span class="num" data-s="cancelRate"></span></div>
+    <div><b>Total Rescheduled</b><small>Total rescheduled appointments at this location</small><span class="num" data-s="resched"></span></div>
+    <div><b>Reschedule Rate</b><small>Percentage of appointments that were rescheduled</small><span class="num" data-s="reschedRate"></span></div>
+  </div>
+
+  <div class="ba__chart">
+    <div class="ba__ch">
+      <b>Appointments Made</b>
+      <label class="ba__sel ba__sel--g"><span class="sr-only">Group by</span>
+        <select data-by>
+          <option value="hours">Hours of the day</option>
+          <option value="days">Days of the week</option>
+        </select>
+        <Icon name="chevronDown" size={14} />
+      </label>
+    </div>
+    <div class="ba__plot" data-plot></div>
+    <p class="ba__tip" data-tip aria-live="polite"></p>
+  </div>
+</div>
+<p class="demo-note">Change the period and the grouping, or tap a bar. Sample data.</p>
+
+<style is:global>
+  .ba { container-type: inline-size; font-size: 12.5px; }
+  .ba__tabs { display: flex; align-items: center; gap: 18px; padding: 0 14px; border-bottom: 1px solid #eee; color: #777; white-space: nowrap; }
+  .ba__tabs > span { padding: 12px 0; }
+  .ba__tabs .is-on { color: #111; box-shadow: inset 0 -3px 0 #666; }
+  .ba__sel { position: relative; margin-left: auto; display: flex; align-items: center; }
+  .ba__sel select { appearance: none; height: 32px; padding: 0 30px 0 10px; border: 0; border-radius: 6px; background: #fff; color: #111; font: inherit; box-shadow: inset 0 0 0 1px #d6d6d6; cursor: pointer; }
+  .ba__sel select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .ba__sel svg { position: absolute; right: 9px; pointer-events: none; color: #555; }
+  .ba__stats { display: grid; gap: 8px; padding: 12px 14px 0; }
+  .ba__stats--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 14px; }
+  .ba__stats--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ba__stats > div { display: grid; align-content: space-between; gap: 2px; padding: 11px 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px #e4e6e9; min-width: 0; }
+  .ba__stats b { font-weight: 700; font-size: 12.5px; }
+  .ba__stats small { font-size: 10.5px; color: #777; line-height: 1.3; }
+  .ba__stats .num { font-size: 22px; font-weight: 700; margin-top: 8px; letter-spacing: -0.01em; }
+  .ba__chart { margin: 12px 14px 14px; padding: 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px #e4e6e9; }
+  .ba__ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .ba__ch b { font-size: 14px; }
+  .ba__sel--g { margin-left: 0; }
+  .ba__plot { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 6px; height: 180px; padding-left: 28px; border-left: 1px solid #ddd; border-bottom: 1px solid #ddd; position: relative; margin-left: 0; }
+  .ba__plot::before { content: attr(data-max); position: absolute; left: 3px; top: 0; font-size: 10px; color: #8a8f98; }
+  .ba__col { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; align-items: end; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; min-width: 0; }
+  .ba__col i { display: block; width: 100%; max-width: 30px; height: 0; border-radius: 3px 3px 0 0; background: #087ba8; transition: height 520ms var(--ease-out), background-color 150ms ease; align-self: end; }
+  .ba__col em { position: absolute; left: 0; right: 0; bottom: -22px; text-align: center; font-style: normal; font-size: 9.5px; color: #777; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .ba__col.is-sel i { background: #004d6e; }
+  .ba__col:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .ba__tip { margin-top: 34px; min-height: 1.4em; text-align: center; color: #4a5565; font-size: 12px; }
+  .ba__tip b { color: #111; }
+  @media (hover: hover) and (pointer: fine) { .ba__col:hover i { background: #0a9bd1; } .ba__col.is-sel:hover i { background: #004d6e; } }
+  @container (max-width: 560px) {
+    .ba__opt { display: none; }
+    .ba__stats--3, .ba__stats--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ba__stats--3 > div:first-child { grid-column: 1 / -1; }
+    .ba__stats small { display: none; }
+    .ba__stats .num { margin-top: 2px; font-size: 20px; }
+    .ba__plot { gap: 3px; padding-left: 22px; }
+    .ba__col em { font-size: 8.5px; }
+    .ba__col em { left: -60%; right: -60%; overflow: visible; }
+    .ba__plot[data-group='hours'] .ba__col:not(:nth-child(3n + 1)) em { visibility: hidden; }
+    .ba__ch { flex-wrap: wrap; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ba__col i { transition: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type P = { traffic: number; cancels: number; resched: number; hours: number[]; days: number[] };
+  document.querySelectorAll<HTMLElement>('[data-banalytics]').forEach((root) => {
+    const d = JSON.parse(root.dataset.json!) as { month: P; week: P; hourLabels: string[]; dayLabels: string[] };
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const plot = $('[data-plot]');
+    const tip = $('[data-tip]');
+    const per = $<HTMLSelectElement>('[data-period]');
+    const by = $<HTMLSelectElement>('[data-by]');
+    const set = (k: string, v: string) => {
+      const el = $(`[data-s="${k}"]`);
+      if (el.textContent !== v) { const had = el.textContent !== ''; el.textContent = v; if (had) tick(el); }
+    };
+    const pct = (a: number, b: number) => `${((a / b) * 100).toFixed(1)}%`;
+    const nf = (n: number) => n.toLocaleString('en-US');
+    let sel = -1;
+    let lastKey = '';
+
+    const render = () => {
+      const p = d[per.value as 'month' | 'week'];
+      const arr = by.value === 'hours' ? p.hours : p.days;
+      const labels = by.value === 'hours' ? d.hourLabels : d.dayLabels;
+      const bookings = p.hours.reduce((a, b) => a + b, 0);
+      set('traffic', nf(p.traffic));
+      set('bookings', nf(bookings));
+      set('conv', pct(bookings, p.traffic));
+      set('cancels', nf(p.cancels));
+      set('cancelRate', pct(p.cancels, bookings));
+      set('resched', nf(p.resched));
+      set('reschedRate', pct(p.resched, bookings));
+
+      const max = Math.ceil(Math.max(...arr) / 50) * 50;
+      plot.dataset.max = String(max);
+      plot.dataset.group = by.value;
+      const key = `${by.value}`;
+      const rebuild = key !== lastKey;
+      lastKey = key;
+      if (rebuild) {
+        sel = arr.indexOf(Math.max(...arr));
+        plot.innerHTML = arr.map((_, i) => `<button type="button" class="ba__col" data-i="${i}" aria-label="${labels[i]}"><i></i><em>${labels[i]}</em></button>`).join('');
+      }
+      const cols = [...plot.querySelectorAll<HTMLElement>('.ba__col')];
+      requestAnimationFrame(() => requestAnimationFrame(() => cols.forEach((c, i) => ((c.querySelector('i') as HTMLElement).style.height = `${(arr[i] / max) * 100}%`))));
+      cols.forEach((c, i) => { c.classList.toggle('is-sel', i === sel); c.setAttribute('aria-label', `${labels[i]}: ${arr[i]} appointments`); });
+      const share = Math.round((arr[sel] / bookings) * 100);
+      tip.innerHTML = `<b>${labels[sel]}</b>: ${nf(arr[sel])} appointments, ${share}% of bookings`;
+    };
+
+    plot.addEventListener('click', (e) => {
+      const c = (e.target as HTMLElement).closest<HTMLElement>('[data-i]');
+      if (!c) return;
+      sel = Number(c.dataset.i);
+      render();
+    });
+    per.addEventListener('change', render);
+    by.addEventListener('change', render);
+    render();
+  });
+</script>

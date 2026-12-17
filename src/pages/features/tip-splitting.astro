@@ -1,0 +1,61 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import GroupTips from '../../components/features/tips/GroupTips.astro';
+import Methods from '../../components/features/tips/Methods.astro';
+import TipTally from '../../components/features/tips/TipTally.astro';
+
+const faq: [string, string][] = [
+  ['Which plan includes Tip Splitting?', 'Tip Splitting is on the Elite plan ($89/month), which starts with a 7-day free trial.'],
+  ['When does a tip get split?', 'During group checkouts. When several barbers are on one checkout, Barber-OS splits the tip automatically.'],
+  ['How can the tip be split?', 'By service duration, by service cost, or evenly across barbers.'],
+  ['Can clients tip by card?', 'Yes. Tips are taken with the payment on Barber-OS Integrated Payments, which run at 2.2% + $0.20 per credit card payment and $0.20 per Interac payment.'],
+  ['Do I have to work out the shares myself?', 'No. Pick how you split tips and Barber-OS does the math, so everyone gets their fair share without extra work.'],
+  ['What else comes with the Elite plan?', 'Everything in Solo, plus payroll, pay runs and tip splitting, commissions and login permissions, and multi-location management.'],
+];
+---
+
+<FeaturePage
+  slug="tip-splitting"
+  title="Tip Splitting for Barbershops | Barber-OS"
+  description="Split tips automatically on group checkouts by service duration, service cost or evenly, so every barber gets their fair share. On the Elite plan."
+  heading="Split Tips Without The Math"
+  lede="Make tipping simple and fair. Barber-OS splits tips on group checkouts by service duration, service cost or evenly across barbers, so everyone gets their fair share."
+  note="Tip Splitting is on the Elite plan, with a 7-day free trial."
+  faq={faq}
+  ctaHeading="Keep Tipping Fair For Your Whole Team"
+>
+  <GroupTips slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="split" size={15} /> Split Methods</p>
+      <h2 class="h2">Three Ways To Split A Tip</h2>
+      <p class="lede">Choose what’s fair for your shop. Barber-OS splits the tip by how long each service took, by what each service cost, or evenly across barbers.</p>
+      <ul class="checks">
+        <li><Icon name="check" />By service duration</li>
+        <li><Icon name="check" />By service cost</li>
+        <li><Icon name="check" />Evenly across barbers</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Methods />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="team" size={15} /> Group Checkouts</p>
+      <h2 class="h2">Fair Shares, Every Checkout</h2>
+      <p class="lede">However many barbers are on a checkout, the tip is split automatically as part of the sale. No calculator at the counter and no end-of-day arguments.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Split automatically on every group checkout</li>
+        <li><Icon name="check" />Shares that add up to the cent</li>
+        <li><Icon name="check" />Everyone gets their fair share without extra work</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <TipTally />
+    </div>
+  </article>
+</FeaturePage>

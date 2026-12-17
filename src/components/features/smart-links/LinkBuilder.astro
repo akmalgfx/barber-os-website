@@ -1,0 +1,176 @@
+---
+// A Smart Link for a barber, a service or a promotion, with its built-in analytics. Pick one, copy the
+// link and read its four numbers: Conversion Rate, Total Link Visitors, Total Confirmed Booking and
+// Abandoned "Checkouts" (definitions from the Smart Links artwork). Shop, links and numbers are samples.
+import Icon from '../../ui/Icon.astro';
+
+const kinds = [
+  { id: 'barber', label: 'Barber', icon: 'user' },
+  { id: 'service', label: 'Service', icon: 'scissors' },
+  { id: 'promo', label: 'Promotion', icon: 'tag' },
+];
+// visitors, confirmed bookings, abandoned % of visitors
+const targets = [
+  { id: 'marcus', kind: 'barber', name: 'Marcus', v: 312, b: 54, a: 22 },
+  { id: 'dante', kind: 'barber', name: 'Dante', v: 268, b: 41, a: 27 },
+  { id: 'eli', kind: 'barber', name: 'Eli', v: 190, b: 19, a: 35 },
+  { id: 'skin-fade', kind: 'service', name: 'Skin Fade', v: 405, b: 88, a: 18 },
+  { id: 'beard-trim', kind: 'service', name: 'Beard Trim', v: 176, b: 21, a: 31 },
+  { id: 'haircut-beard', kind: 'service', name: 'Haircut & Beard', v: 230, b: 47, a: 20 },
+  { id: 'spring-special', kind: 'promo', name: 'Spring Special', v: 520, b: 96, a: 16 },
+  { id: 'new-client', kind: 'promo', name: 'New Client Offer', v: 344, b: 69, a: 19 },
+  { id: 'weekend-deal', kind: 'promo', name: 'Weekend Deal', v: 210, b: 23, a: 33 },
+];
+const data = JSON.stringify(targets);
+const metrics = [
+  { k: 'rate', t: 'Conversion Rate', d: 'Percentage of visitors who confirmed a booking' },
+  { k: 'v', t: 'Total Link Visitors', d: 'Number of visitors to this specific link' },
+  { k: 'b', t: 'Total Confirmed Booking', d: 'Number of confirmed appointments using this link' },
+  { k: 'a', t: 'Abandoned “Checkouts”', d: 'Percentage of visitors who started but did not finish the booking process' },
+];
+---
+
+<div class="sk" data-links data-json={data}>
+  <div class="app sk__app" role="group" aria-label="Sample Barber-OS Smart Links">
+    <div class="app__bar">
+      <img src="/img/bos-mark-light.png" alt="" width="28" height="19" class="sk__bmark" />
+      <span class="app__icons"><Icon name="chat" /><Icon name="bell" /><Icon name="help" /></span>
+    </div>
+    <div class="sk__body">
+      <section class="sk__make" aria-label="Create a link">
+        <p class="sk__h">Create A Smart Link</p>
+        <div class="sk__seg" role="tablist" aria-label="Link for">
+          {kinds.map((k, i) => (
+            <button type="button" role="tab" aria-selected={String(i === 0)} data-sk-kind={k.id}><Icon name={k.icon} size={14} />{k.label}</button>
+          ))}
+        </div>
+        <div class="sk__opts" role="radiogroup" aria-label="Choose" data-sk-opts></div>
+        <p class="sk__lbl">Your link</p>
+        <div class="sk__field">
+          <Icon name="link" size={15} />
+          <span class="sk__url" data-sk-url></span>
+          <button type="button" class="app-btn sk__copy" data-sk-copy><Icon name="copy" size={14} /><span>Copy</span></button>
+        </div>
+      </section>
+
+      <section class="sk__stats" aria-live="polite" aria-label="Link analytics">
+        <p class="sk__h"><span data-sk-title></span> <small>Link analytics</small></p>
+        <div class="sk__cards">
+          {metrics.map((m) => (
+            <div class:list={['sk__card', { 'is-lead': m.k === 'rate' }]}>
+              <small>{m.t}</small>
+              <b class="num" data-sk-m={m.k}>0</b>
+              <p>{m.d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Pick a barber, service or promotion and read its link. Sample data.</p>
+
+<style is:global>
+  .sk { container-type: inline-size; }
+  .sk__app { max-width: 1000px; margin: 0 auto; }
+  .sk__bmark { display: block; width: auto; height: 19px; }
+  .sk__body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; padding: 18px; }
+  .sk__make, .sk__stats { display: grid; gap: 12px; align-content: start; min-width: 0; }
+  .sk__h { font-weight: 650; font-size: 15px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sk__h small { font-weight: 400; font-size: 12px; color: #777; }
+  .sk__seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: 10px; background: #f1f2f3; }
+  .sk__seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 12.5px; font-weight: 500; color: #555; transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out); }
+  .sk__seg button:active { transform: scale(0.97); }
+  .sk__seg button[aria-selected='true'] { background: #fff; color: #111; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+  .sk__opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sk__opt { height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; font: inherit; font-size: 13px; font-weight: 500; color: #333; box-shadow: inset 0 0 0 1px #d6d8da; transition: background-color 150ms ease, box-shadow 150ms ease, color 150ms ease, transform 160ms var(--ease-out); animation: sk-in 260ms var(--ease-out) both; }
+  .sk__opt:active { transform: scale(0.97); }
+  .sk__opt[aria-checked='true'] { background: var(--app); color: #fff; box-shadow: none; }
+  @media (hover: hover) and (pointer: fine) { .sk__opt[aria-checked='false']:hover { box-shadow: inset 0 0 0 1px #9aa0a6; } }
+  @keyframes sk-in { from { opacity: 0; transform: translateY(5px); } }
+  .sk__lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #777; margin-top: 4px; }
+  .sk__field { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px #dcdcdc; color: #555; min-width: 0; }
+  .sk__field svg { flex: none; }
+  .sk__url { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #111; font-weight: 500; }
+  .sk__url b { color: var(--blue); font-weight: 600; display: inline-block; }
+  .sk__copy { flex: none; min-width: 92px; }
+  .sk__copy.is-done { background: #16a34a; }
+
+  .sk__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sk__card { padding: 14px; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), inset 0 0 0 1px #e3e5e8; display: grid; gap: 4px; align-content: start; min-width: 0; }
+  .sk__card small { font-size: 12px; font-weight: 600; color: #333; }
+  .sk__card b { font-size: 26px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.15; display: inline-block; justify-self: start; }
+  .sk__card p { font-size: 11.5px; color: #777; line-height: 1.35; }
+  .sk__card.is-lead { background: #f4f8ff; box-shadow: inset 0 0 0 1px #b7d1fb; }
+  .sk__card.is-lead b { color: var(--blue); }
+
+  @container (max-width: 720px) {
+    .sk__body { grid-template-columns: 1fr; padding: 14px; }
+  }
+  @container (max-width: 420px) {
+    .sk__cards { gap: 8px; }
+    .sk__card { padding: 12px; }
+    .sk__card b { font-size: 22px; }
+    .sk__card p { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sk__opt { animation: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type T = { id: string; kind: string; name: string; v: number; b: number; a: number };
+  document.querySelectorAll<HTMLElement>('[data-links]').forEach((root) => {
+    const all: T[] = JSON.parse(root.dataset.json!);
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const opts = q('[data-sk-opts]');
+    const url = q('[data-sk-url]');
+    const copy = q('[data-sk-copy]') as HTMLButtonElement;
+    let kind = 'barber';
+    let cur = all[0];
+    let t: number | undefined;
+
+    const stats = (animate: boolean) => {
+      const rate = (cur.b / cur.v) * 100;
+      const vals: Record<string, string> = { rate: `${rate.toFixed(1)}%`, v: cur.v.toLocaleString('en-US'), b: String(cur.b), a: `${cur.a}%` };
+      Object.entries(vals).forEach(([k, v]) => {
+        const el = q(`[data-sk-m="${k}"]`);
+        if (el.textContent !== v) { el.textContent = v; if (animate) tick(el); }
+      });
+      q('[data-sk-title]').textContent = cur.name;
+      url.innerHTML = `book.steeledge.com/<b>${cur.id}</b>`;
+    };
+
+    const list = () => {
+      opts.innerHTML = '';
+      all.filter((x) => x.kind === kind).forEach((x, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'sk__opt'; b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(x.id === cur.id)); b.textContent = x.name;
+        b.style.animationDelay = `${i * 40}ms`;
+        b.addEventListener('click', () => {
+          cur = x;
+          opts.querySelectorAll('.sk__opt').forEach((o) => o.setAttribute('aria-checked', String(o === b)));
+          stats(true);
+        });
+        opts.appendChild(b);
+      });
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-sk-kind]').forEach((b) => b.addEventListener('click', () => {
+      kind = b.dataset.skKind!;
+      root.querySelectorAll('[data-sk-kind]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      cur = all.find((x) => x.kind === kind)!;
+      list(); stats(true);
+    }));
+
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(`https://${url.textContent}`); } catch { /* clipboard blocked: still show the state */ }
+      copy.classList.add('is-done');
+      copy.querySelector('span')!.textContent = 'Copied';
+      clearTimeout(t);
+      t = window.setTimeout(() => { copy.classList.remove('is-done'); copy.querySelector('span')!.textContent = 'Copy'; }, 1800);
+    });
+
+    list(); stats(false);
+  });
+</script>

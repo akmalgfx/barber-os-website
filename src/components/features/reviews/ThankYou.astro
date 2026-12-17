@@ -1,0 +1,115 @@
+---
+// The automatic thank-you after a visit, recreated from "Client Reviews - Thank you message after
+// Appointment.png". Complete a sample appointment and the personalised text, with the review link,
+// goes to that client. Sample clients, barbers and shop.
+import Icon from '../../ui/Icon.astro';
+
+const appts = [
+  { id: 'a', name: 'John Doe', service: 'Skin Fade', barber: 'Jen Atkin', time: '10:00 AM' },
+  { id: 'b', name: 'Maya Torres', service: 'Classic Cut', barber: 'Tyrone Anderson', time: '11:00 AM' },
+  { id: 'c', name: 'Sam Ortiz', service: 'Beard Trim', barber: 'Zahra Khalid', time: '12:30 PM' },
+];
+const data = JSON.stringify(appts);
+---
+
+<div class="ty" data-thanks-demo data-json={data}>
+  <section class="ty__app app" aria-label="Today’s appointments">
+    <header class="app__bar ty__bar">
+      <img src="/img/bos-mark-light.png" alt="" width="40" height="40" class="ty__mark" />
+      <b>Today’s Appointments</b>
+      <button type="button" class="ty__reset" data-reset hidden>Reset</button>
+    </header>
+    <ul class="ty__rows">
+      {appts.map((a) => (
+        <li data-row={a.id}>
+          <span class="ty__time num">{a.time}</span>
+          <span class="ty__who"><b>{a.name}</b><small>{a.service} with {a.barber}</small></span>
+          <button type="button" class="app-btn app-btn--line ty__done" data-complete={a.id}><span data-label>Complete</span></button>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ty__phone" aria-label="Texts sent to clients">
+    <p class="ty__plbl"><Icon name="phone" size={14} />Texts to clients</p>
+    <ol class="ty__log" data-log aria-live="polite">
+      <li class="ty__empty" data-empty>Complete an appointment to send a thank-you.</li>
+    </ol>
+  </section>
+</div>
+<p class="demo-note">Complete a sample appointment to send the thank-you. Sample clients and shop.</p>
+
+<style is:global>
+  .ty { display: grid; gap: 12px; max-width: 480px; margin: 0 auto; font-size: 13.5px; }
+  .ty__app { border-radius: 16px; }
+  .ty__bar { justify-content: flex-start; gap: 10px; }
+  .ty__bar > b { font-size: 14px; font-weight: 600; margin-right: auto; }
+  .ty__mark { height: 16px; width: auto; }
+  .ty__reset { border: 0; background: none; color: #fff; font: inherit; font-size: 12.5px; opacity: 0.85; padding: 4px 6px; transition: opacity 150ms ease, transform 160ms var(--ease-out); }
+  .ty__reset:active { transform: scale(0.96); }
+  .ty__reset[hidden] { display: none; }
+  .ty__rows { list-style: none; margin: 0; padding: 4px 0; }
+  .ty__rows li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 16px; transition: background-color 250ms ease; }
+  .ty__rows li + li { border-top: 1px solid #eef0f2; }
+  .ty__time { font-size: 12px; font-weight: 600; color: #4a5565; }
+  .ty__who { display: grid; line-height: 1.3; min-width: 0; }
+  .ty__who small { color: #6a7282; font-size: 12px; }
+  .ty__done { height: 32px; padding: 0 12px; font-size: 12.5px; min-width: 88px; transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, transform 160ms var(--ease-out); }
+  .ty__rows li.is-done { background: #f6fbf8; }
+  .ty__rows li.is-done .ty__done { background: var(--ok-soft); color: var(--ok); box-shadow: none; pointer-events: none; }
+  .ty__done:focus-visible, .ty__reset:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @media (max-width: 440px) { .ty__rows li { grid-template-columns: minmax(0, 1fr) auto; } .ty__time { display: none; } }
+
+  .ty__phone { padding: 14px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); }
+  .ty__plbl { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: #6a7282; margin-bottom: 8px; }
+  .ty__log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-height: 120px; max-height: 300px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .ty__empty { margin: auto; padding: 32px 0; font-size: 12.5px; color: #8a93a0; text-align: center; }
+  .ty__sms { display: grid; gap: 4px; animation: ty-in 0.45s var(--ease) both; }
+  .ty__to { font-size: 11px; color: #8a93a0; padding-left: 4px; }
+  .ty__bub { max-width: 94%; padding: 11px 14px; border-radius: 20px 20px 20px 6px; background: linear-gradient(#0d2329, #001a22); color: #f1f5f6; font-size: 13px; line-height: 1.45; }
+  .ty__bub p + p { margin-top: 0.7em; }
+  .ty__bub .ty__link { color: #8fd8f3; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgb(143 216 243 / 0.5); overflow-wrap: anywhere; }
+  .ty__typing { display: flex; gap: 4px; width: fit-content; padding: 13px 14px; border-radius: 18px 18px 18px 6px; background: #0d2329; animation: ty-in 0.3s var(--ease) both; }
+  .ty__typing i { width: 6px; height: 6px; border-radius: 50%; background: #7a8a90; animation: cx-dot 1s infinite; }
+  .ty__typing i:nth-child(2) { animation-delay: 0.15s; }
+  .ty__typing i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes ty-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .ty__sms, .ty__typing { animation: none; } .ty__typing i { animation: none; opacity: 0.6; } }
+</style>
+
+<script>
+  import { wait, reduce } from '../clip-comm/chat';
+  type A = { id: string; name: string; service: string; barber: string };
+  document.querySelectorAll<HTMLElement>('[data-thanks-demo]').forEach((root) => {
+    const appts = JSON.parse(root.dataset.json!) as A[];
+    const log = root.querySelector<HTMLElement>('[data-log]')!;
+    const reset = root.querySelector<HTMLElement>('[data-reset]')!;
+    const esc = (s: string) => s.replace(/&/g, '&amp;');
+    const scroll = () => log.scrollTo({ top: log.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+    const empty = '<li class="ty__empty" data-empty>Complete an appointment to send a thank-you.</li>';
+
+    root.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-complete]');
+      if (!b) return;
+      const a = appts.find((x) => x.id === b.dataset.complete)!;
+      const row = root.querySelector<HTMLElement>(`[data-row="${a.id}"]`)!;
+      if (row.classList.contains('is-done')) return;
+      row.classList.add('is-done');
+      row.querySelector('[data-label]')!.textContent = 'Completed';
+      reset.hidden = false;
+      log.querySelector('[data-empty]')?.remove();
+      const dots = document.createElement('li');
+      dots.className = 'ty__typing'; dots.innerHTML = '<i></i><i></i><i></i>';
+      log.append(dots); scroll();
+      await wait(900);
+      dots.remove();
+      log.insertAdjacentHTML('beforeend', `<li class="ty__sms"><span class="ty__to">To ${esc(a.name)}</span><div class="ty__bub"><p>Hi ${esc(a.name)}!<br>Thanks for visiting Steel Edge Barbershop! We hope you enjoyed your appointment with ${esc(a.barber)}.</p><p>We’d love your feedback!<br>Please leave a review here:<br><span class="ty__link">https://feedback.barber-os.com</span></p></div></li>`);
+      scroll();
+    });
+    reset.addEventListener('click', () => {
+      root.querySelectorAll('.is-done').forEach((r) => { r.classList.remove('is-done'); r.querySelector('[data-label]')!.textContent = 'Complete'; });
+      log.innerHTML = empty;
+      reset.hidden = true;
+    });
+  });
+</script>

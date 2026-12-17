@@ -1,0 +1,115 @@
+---
+// Today's appointments and each client's points toward a reward. Complete an appointment and
+// the points post by themselves. Sample clients, services and point balances.
+import Icon from '../../ui/Icon.astro';
+
+const goal = 100;
+const per = 10;
+const rows = [
+  { who: 'Omar Haddad', hue: 30, time: '9:30 AM', svc: 'Classic Cut', pts: 70 },
+  { who: 'Leo Martin', hue: 150, time: '10:15 AM', svc: 'Skin Fade', pts: 90 },
+  { who: 'Priya Raman', hue: 330, time: '11:00 AM', svc: 'Textured Crop', pts: 40 },
+  { who: 'James B.', hue: 210, time: '12:30 PM', svc: 'Skin Fade, Beard Trim', pts: 80 },
+];
+---
+
+<div class="app lr" data-lr data-json={JSON.stringify({ rows, goal, per })}>
+  <div class="lr__top">
+    <p class="lr__title"><Icon name="gift" size={15} />Loyalty progress</p>
+    <button type="button" class="lr__reset" data-lr-reset>Reset</button>
+  </div>
+  <ul class="lr__list" data-lr-list>
+    {rows.map((r, i) => (
+      <li class="lr__row" data-i={i}>
+        <span class="lr__av" style={`--h:${r.hue}`}>{r.who.split(' ').map((w) => w[0]).join('')}</span>
+        <span class="lr__who"><b>{r.who}</b><small>{r.time} · {r.svc}</small></span>
+        <button type="button" class="lr__btn" data-done={i}>Complete</button>
+        <span class="lr__bar" aria-hidden="true"><i></i></span>
+        <span class="lr__pts"><span class="num" data-n></span> of {goal} points<span class="lr__got" hidden>Reward ready</span></span>
+      </li>
+    ))}
+  </ul>
+  <p class="lr__foot" role="status" data-lr-msg>Complete an appointment and the points are added automatically.</p>
+</div>
+<p class="demo-note">Complete an appointment to see points post. Sample clients.</p>
+
+<style is:global>
+  .lr { container-type: inline-size; padding: 14px; display: grid; gap: 10px; }
+  .lr__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .lr__title { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: #1d2b33; }
+  .lr__title svg { color: #0b7fae; }
+  .lr__reset { border: 0; background: none; padding: 6px 8px; border-radius: 6px; font: inherit; font-size: 12px; font-weight: 600; color: #0b7fae; transition: opacity 150ms ease, transform 160ms var(--ease-out); }
+  .lr__reset:active { transform: scale(0.96); }
+  .lr__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .lr__row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: 'av who btn' 'bar bar bar' 'pts pts pts'; align-items: center; gap: 6px 10px; padding: 10px 12px; border-radius: 10px; background: #f6f8f9; transition: background-color 260ms ease, box-shadow 260ms ease; }
+  .lr__row.is-done { background: #fff; box-shadow: inset 0 0 0 1px #e3e8eb; }
+  .lr__row.is-ready { background: var(--ok-soft); }
+  .lr__av { grid-area: av; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: hsl(var(--h) 70% 93%); color: hsl(var(--h) 45% 32%); font-size: 11.5px; font-weight: 700; }
+  .lr__who { grid-area: who; display: grid; min-width: 0; }
+  .lr__who b { font-size: 13px; font-weight: 600; }
+  .lr__who small { font-size: 11.5px; color: #6b7378; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lr__btn { grid-area: btn; height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--app); color: #fff; font: inherit; font-size: 12px; font-weight: 500; min-width: 84px; transition: background-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out), opacity 150ms ease; }
+  .lr__btn:active { transform: scale(0.96); }
+  .lr__btn:disabled { background: #e3e8eb; color: #5f6b72; transform: none; }
+  .lr__btn:focus-visible, .lr__reset:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .lr__bar { grid-area: bar; height: 8px; border-radius: 999px; background: #e3e8eb; overflow: hidden; }
+  .lr__bar i { display: block; height: 100%; border-radius: inherit; background: var(--app); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform 520ms var(--ease-out), background-color 260ms ease; }
+  .lr__row.is-ready .lr__bar i { background: var(--ok); }
+  .lr__pts { grid-area: pts; display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #5f6b72; }
+  .lr__pts .num { display: inline-block; color: #111; font-weight: 700; margin-right: -4px; }
+  .lr__got { margin-left: auto; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--ok); color: #fff; animation: lr-pop 320ms var(--ease-out); }
+  .lr__got[hidden] { display: none; }
+  @keyframes lr-pop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+  .lr__foot { padding: 9px 12px; border-radius: 8px; background: #f4f6f5; font-size: 12.5px; color: #34414a; }
+  @media (hover: hover) and (pointer: fine) { .lr__btn:not(:disabled):hover { background: #004a63; } .lr__reset:hover { opacity: 0.7; } }
+  @container (max-width: 380px) { .lr { padding: 10px; } .lr__btn { min-width: 0; padding: 0 10px; } }
+  @media (prefers-reduced-motion: reduce) { .lr__bar i { transition: none; } .lr__got { animation: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type Row = { who: string; pts: number };
+  document.querySelectorAll<HTMLElement>('[data-lr]').forEach((root) => {
+    const { rows, goal, per } = JSON.parse(root.dataset.json!) as { rows: Row[]; goal: number; per: number };
+    const msg = root.querySelector<HTMLElement>('[data-lr-msg]')!;
+    const items = [...root.querySelectorAll<HTMLElement>('.lr__row')];
+    const pts = rows.map((r) => r.pts);
+    const done = rows.map(() => false);
+
+    const paint = (i: number, animate = false) => {
+      const el = items[i];
+      const n = el.querySelector<HTMLElement>('[data-n]')!;
+      const shown = Math.min(goal, pts[i]);
+      if (n.textContent !== String(shown)) { n.textContent = String(shown); if (animate) tick(n); }
+      el.querySelector<HTMLElement>('.lr__bar i')!.style.setProperty('--p', String(shown / goal));
+      el.classList.toggle('is-done', done[i]);
+      el.classList.toggle('is-ready', pts[i] >= goal);
+      el.querySelector<HTMLElement>('.lr__got')!.hidden = pts[i] < goal;
+      const b = el.querySelector<HTMLButtonElement>('.lr__btn')!;
+      b.disabled = done[i];
+      b.textContent = done[i] ? 'Completed' : 'Complete';
+    };
+
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const b = t.closest<HTMLButtonElement>('[data-done]');
+      if (b && !b.disabled) {
+        const i = Number(b.dataset.done);
+        const before = pts[i];
+        pts[i] += per;
+        done[i] = true;
+        paint(i, true);
+        msg.textContent = before < goal && pts[i] >= goal
+          ? `${rows[i].who} just earned a reward. No manual work needed.`
+          : `+${per} points added to ${rows[i].who} automatically.`;
+        tick(msg);
+      } else if (t.closest('[data-lr-reset]')) {
+        rows.forEach((r, i) => { pts[i] = r.pts; done[i] = false; paint(i); });
+        msg.textContent = 'Complete an appointment and the points are added automatically.';
+      }
+    });
+    // Bars fill in from empty on load.
+    rows.forEach((_, i) => paint(i));
+    items.forEach((el) => { const p = el.querySelector<HTMLElement>('.lr__bar i')!; const v = p.style.getPropertyValue('--p'); p.style.setProperty('--p', '0'); requestAnimationFrame(() => requestAnimationFrame(() => p.style.setProperty('--p', v))); });
+  });
+</script>

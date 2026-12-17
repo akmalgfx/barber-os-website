@@ -1,0 +1,107 @@
+---
+// "Launch your app on the App Store and Google Play": the shop's app as a store listing. Switch store,
+// get the app, watch it install, open it. Generic sample listing; the store screens are sketches.
+import Icon from '../../ui/Icon.astro';
+---
+
+<div class="bl" data-listing data-os="ios">
+  <div class="app bl__app">
+    <div class="bl__tabs" role="tablist" aria-label="Store">
+      <button type="button" role="tab" aria-selected="true" data-bl-os="ios"><img src="/img/apps/apple.png" alt="" width="16" height="16" class="bl__apple" />App Store</button>
+      <button type="button" role="tab" aria-selected="false" data-bl-os="android"><img src="/img/apps/play.png" alt="" width="16" height="16" />Google Play</button>
+    </div>
+
+    <div class="bl__listing">
+      <div class="bl__head">
+        <span class="bl__icon"><span class="bl__mono">STEEL EDGE<small>BARBERSHOP</small></span></span>
+        <span class="bl__meta"><b>Steel Edge Barbershop</b><small>Book your next visit</small><small class="bl__dev" data-bl-dev>Steel Edge Barbershop</small></span>
+        <button type="button" class="bl__get" data-bl-get><span class="bl__ring" aria-hidden="true"></span><span data-bl-lbl>Get</span></button>
+      </div>
+      <div class="bl__shots" aria-hidden="true">
+        <div class="bl__shot"><i class="bl__ln w60"></i><i class="bl__bx"></i><i class="bl__bx"></i><i class="bl__bx"></i><i class="bl__bt"></i></div>
+        <div class="bl__shot"><i class="bl__ln w40"></i><span class="bl__tg"><i></i><i></i><i></i></span><span class="bl__tg"><i></i><i></i></span><i class="bl__bt"></i></div>
+        <div class="bl__shot bl__shot--ok"><span class="bl__chk"><Icon name="check" size={18} /></span><i class="bl__ln w60"></i><i class="bl__ln w40"></i></div>
+      </div>
+      <p class="bl__note" aria-live="polite" data-bl-note>Find your shop in the <span data-bl-st>App Store</span> and tap Get.</p>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Switch stores, then get the app. Sample listing.</p>
+
+<style is:global>
+  .bl { container-type: inline-size; }
+  .bl__app { max-width: 460px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+  .bl__tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: 10px; background: #f1f2f3; }
+  .bl__tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; font-weight: 500; color: #555; transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out); }
+  .bl__tabs button:active { transform: scale(0.97); }
+  .bl__tabs button[aria-selected='true'] { background: #fff; color: #111; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+  .bl__tabs img { width: 16px; height: 16px; border-radius: 4px; }
+  .bl__tabs .bl__apple { filter: brightness(0); }
+  .bl__listing { display: grid; gap: 14px; padding: 14px; border-radius: 14px; background: #f7f7f8; transition: background-color 260ms ease; }
+  .bl[data-os='android'] .bl__listing { background: #f3f7f4; }
+  .bl__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+  .bl__icon { width: 64px; height: 64px; border-radius: 15px; display: grid; place-items: center; background: #0a0a0a; color: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.2); transition: border-radius 260ms var(--ease-out); }
+  .bl[data-os='android'] .bl__icon { border-radius: 20px; }
+  .bl__mono { font-size: 8px; font-weight: 600; letter-spacing: 0.22em; padding-left: 0.22em; display: grid; justify-items: center; gap: 2px; }
+  .bl__mono small { font-size: 4.5px; letter-spacing: 0.3em; }
+  .bl__meta { display: grid; gap: 1px; min-width: 0; }
+  .bl__meta b { font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bl__meta small { font-size: 12px; color: #666; }
+  .bl__dev { color: #0b6bff !important; } .bl[data-os='android'] .bl__dev { color: #0b8043 !important; }
+  .bl__get { position: relative; min-width: 76px; height: 32px; padding: 0 18px; border: 0; border-radius: 999px; background: #0b6bff; color: #fff; font: inherit; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; transition: transform 160ms var(--ease-out), background-color 200ms ease, border-radius 260ms var(--ease-out), color 200ms ease; }
+  .bl[data-os='android'] .bl__get { background: #0b8043; border-radius: 8px; }
+  .bl__get:active { transform: scale(0.96); }
+  .bl__get.is-busy { pointer-events: none; background: #e4e6ea; color: #555; }
+  .bl[data-os='android'] .bl__get.is-busy { background: #dfeee5; }
+  .bl__get.is-open { background: #e8f0ff; color: #0b6bff; }
+  .bl[data-os='android'] .bl__get.is-open { background: #fff; color: #0b8043; box-shadow: inset 0 0 0 1px #b6d6c3; }
+  .bl__ring { display: none; width: 14px; height: 14px; margin-right: 6px; border-radius: 50%; border: 2px solid rgb(0 0 0 / 0.15); border-top-color: currentColor; animation: bl-spin 700ms linear infinite; }
+  .bl__get.is-busy .bl__ring { display: inline-block; }
+  @keyframes bl-spin { to { transform: rotate(360deg); } }
+  .bl__shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .bl__shot { aspect-ratio: 9 / 16; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08); padding: 10px 8px; display: grid; gap: 6px; align-content: start; overflow: hidden; }
+  .bl__shot i { display: block; border-radius: 4px; background: #ececef; }
+  .bl__ln { height: 7px; } .w60 { width: 60%; } .w40 { width: 40%; }
+  .bl__bx { height: 22px; border-radius: 6px !important; box-shadow: inset 0 0 0 1px #e1e1e4; background: #fff !important; }
+  .bl__bt { height: 20px; background: #111 !important; border-radius: 6px !important; margin-top: 4px; }
+  .bl__tg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; } .bl__tg i { height: 16px; border-radius: 5px; }
+  .bl__shot--ok { place-content: center; justify-items: center; }
+  .bl__chk { width: 34px; height: 34px; border-radius: 50%; background: #16a34a; color: #fff; display: grid; place-items: center; }
+  .bl__shot--ok .bl__ln { width: 70%; }
+  .bl__note { font-size: 12.5px; color: #555; min-height: 2.6em; }
+  @container (max-width: 380px) { .bl__head { grid-template-columns: auto minmax(0, 1fr); } .bl__get { grid-column: 1 / -1; height: 36px; } }
+  @media (prefers-reduced-motion: reduce) { .bl__ring { animation-duration: 1.4s; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-listing]').forEach((root) => {
+    const get = root.querySelector<HTMLButtonElement>('[data-bl-get]')!;
+    const lbl = root.querySelector<HTMLElement>('[data-bl-lbl]')!;
+    const note = root.querySelector<HTMLElement>('[data-bl-note]')!;
+    let t: number | undefined;
+    const reset = () => {
+      clearTimeout(t);
+      get.classList.remove('is-busy', 'is-open');
+      const android = root.dataset.os === 'android';
+      lbl.textContent = android ? 'Install' : 'Get';
+      note.innerHTML = `Find your shop in ${android ? 'Google Play' : 'the App Store'} and tap ${android ? 'Install' : 'Get'}.`;
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-bl-os]').forEach((b) => b.addEventListener('click', () => {
+      root.dataset.os = b.dataset.blOs;
+      root.querySelectorAll('[data-bl-os]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      reset();
+    }));
+    get.addEventListener('click', () => {
+      if (get.classList.contains('is-open')) { reset(); note.textContent = 'Opened. Your clients land straight in your shop’s own booking app.'; get.classList.add('is-open'); lbl.textContent = 'Open'; return; }
+      const android = root.dataset.os === 'android';
+      get.classList.add('is-busy');
+      lbl.textContent = android ? 'Installing' : 'Getting';
+      t = window.setTimeout(() => {
+        get.classList.remove('is-busy');
+        get.classList.add('is-open');
+        lbl.textContent = 'Open';
+        note.textContent = 'Installed. Your shop’s icon is now on their home screen.';
+      }, 1500);
+    });
+  });
+</script>

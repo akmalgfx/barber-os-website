@@ -1,0 +1,61 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Simulator from '../../components/features/loyalty/Simulator.astro';
+import Roster from '../../components/features/loyalty/Roster.astro';
+import Tiers from '../../components/features/loyalty/Tiers.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include the Loyalty Program?', 'The Loyalty Program is on the Solo and Elite plans, and both include a 7-day free trial.'],
+  ['How do clients earn points?', 'You choose. Offer points based on visits, services or product purchases, and set your own earning rules.'],
+  ['Do I have to track rewards by hand?', 'No. Barber-OS tracks every appointment automatically and rewards clients based on the rules you set, so there’s no manual work.'],
+  ['Can I set my own rewards?', 'Yes. Choose your own reward tiers, bonuses and earning rules, so the program fits your business.'],
+  ['Can I use it to sell more retail or premium services?', 'Yes. Whether you’re pushing retail, promoting premium services or rewarding your best clients, you’re in full control of how points are earned.'],
+  ['Does it help bring clients back?', 'That’s the idea. It’s built to increase retention by giving clients an extra reason to rebook, return and stay loyal to your shop.'],
+];
+---
+
+<FeaturePage
+  slug="loyalty-program"
+  title="Loyalty Program for Barbershops | Barber-OS"
+  description="Reward repeat clients automatically. Offer points on visits, services or product purchases with your own reward tiers and rules. On the Solo and Elite plans."
+  heading="Reward Your Regulars, Automatically"
+  lede="Barber-OS tracks every appointment and rewards clients based on the rules you set. No manual work, and one more reason to rebook."
+  note="On the Solo and Elite plans, with a 7-day free trial."
+  faq={faq}
+  ctaHeading="Turn Regulars Into Loyal Fans"
+>
+  <Simulator slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="gift" size={15} /> Automated Rewards</p>
+      <h2 class="h2">Boost Repeat Visits With Automated Rewards</h2>
+      <p class="lede">Keep clients coming back with a loyalty program built to increase retention. Barber-OS tracks every appointment automatically and rewards clients based on the rules you set. Give them that extra reason to rebook, return and stay loyal to your shop.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Every appointment tracked automatically</li>
+        <li><Icon name="check" />Rewards based on the rules you set</li>
+        <li><Icon name="check" />No manual work</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Roster />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="star" size={15} /> Flexible Rewards</p>
+      <h2 class="h2">A Loyalty System That Fits Your Business</h2>
+      <p class="lede">Offer points based on visits, services or product purchases. Choose your own reward tiers, bonuses and earning rules. Whether you’re pushing retail, promoting premium services or rewarding your best clients, you’re in full control.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Points on visits, services or products</li>
+        <li><Icon name="check" />Your own reward tiers and bonuses</li>
+        <li><Icon name="check" />Full control of the earning rules</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Tiers />
+    </div>
+  </article>
+</FeaturePage>

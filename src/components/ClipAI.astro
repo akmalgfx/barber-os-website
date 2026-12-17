@@ -4,7 +4,7 @@ import Icon from './ui/Icon.astro';
 
 <article class="feature feature--flip" id="clip-ai" data-reveal>
   <div class="feature__copy">
-    <p class="feature__tag">Clip AI <span class="new">New</span></p>
+    <p class="pill feature__tag"><Icon name="bot" size={15} /> Clip AI <span class="new">New</span></p>
     <h2 class="h2">Your Front Desk, On 24/7</h2>
     <p class="lede">Clip AI books and reschedules for your clients by text and answers their questions, so you never miss a client call. For you, it's a business coach that knows your numbers.</p>
     <ul class="checks">
@@ -36,17 +36,18 @@ import Icon from './ui/Icon.astro';
 </article>
 
 <style>
-  .new { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 0.75rem; vertical-align: 2px; }
+  .new { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 0.6875rem; font-weight: 600; line-height: 1.5; }
   .clip { max-width: 440px; margin: 0 auto; display: grid; gap: 12px; }
   .clip__tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: rgb(0 0 0 / 0.06); }
   .clip__pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); transition: transform 300ms var(--ease-in-out); }
   .clip__tabs:has([data-mode='owner'][aria-selected='true']) .clip__pill { transform: translateX(100%); }
-  .clip__tabs button { position: relative; z-index: 1; height: 36px; border: 0; border-radius: 999px; background: none; font-size: 14px; font-weight: 500; color: var(--ink-2); transition: background-color 0.2s, color 0.2s, box-shadow 0.2s; }
+  .clip__tabs button { position: relative; z-index: 1; height: 36px; border: 0; border-radius: 999px; background: none; font-size: 14px; font-weight: 500; color: var(--ink-2); transition: color 200ms ease, transform 160ms var(--ease-out); }
+  .clip__tabs button:active { transform: scale(0.97); }
   .clip__tabs button[aria-selected='true'] { color: var(--ink); }
   .clip__win { display: grid; grid-template-rows: auto 1fr auto; height: 420px; }
   .clip__head {
     display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: #fff;
-    background: #1957f2; transition: background-color 0.35s;
+    background: #1957f2; transition: background-color 300ms ease;
   }
   .clip__head.is-owner { background: #0b1d4a; }
   .clip__head b { display: block; font-size: 16px; font-weight: 600; line-height: 1.15; }
@@ -62,7 +63,8 @@ import Icon from './ui/Icon.astro';
   .clip__log :global(.typing i:nth-child(2)) { animation-delay: 0.15s; }
   .clip__log :global(.typing i:nth-child(3)) { animation-delay: 0.3s; }
   .clip__log :global(.slots) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-self: stretch; max-width: none; padding: 0 4px; background: none; }
-  .clip__log :global(.slots button) { height: 32px; border: 0; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #9aa0a5; font-size: 12.5px; }
+  .clip__log :global(.slots button) { height: 32px; border: 0; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #9aa0a5; font-size: 12.5px; transition: box-shadow 150ms ease, transform 160ms var(--ease-out); }
+  .clip__log :global(.slots button:active:not(:disabled)) { transform: scale(0.96); }
   @media (hover: hover) and (pointer: fine) { .clip__log :global(.slots button:hover:not(:disabled)) { box-shadow: inset 0 0 0 1.5px #111; } }
   .clip__log :global(.slots button:disabled) { opacity: 0.5; }
   .clip__log :global(.cta) { align-self: stretch; max-width: none; padding: 0; background: none; }
@@ -71,7 +73,8 @@ import Icon from './ui/Icon.astro';
   @keyframes msg { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @keyframes dot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
   .clip__chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px 14px; border-top: 1px solid #eceeef; }
-  .clip__chips :global(button) { border: 0; padding: 7px 12px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #d6d8da; font-size: 12.5px; font-weight: 500; }
+  .clip__chips :global(button) { border: 0; padding: 7px 12px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #d6d8da; font-size: 12.5px; font-weight: 500; transition: box-shadow 150ms ease, opacity 150ms ease, transform 160ms var(--ease-out); }
+  .clip__chips :global(button:active:not(:disabled)) { transform: scale(0.96); }
   @media (hover: hover) and (pointer: fine) { .clip__chips :global(button:hover:not(:disabled)) { box-shadow: inset 0 0 0 1px #111; } }
   .clip__chips :global(button:disabled) { opacity: 0.4; cursor: default; }
   @media (prefers-reduced-motion: reduce) { .clip__log :global(li) { animation: none; } }

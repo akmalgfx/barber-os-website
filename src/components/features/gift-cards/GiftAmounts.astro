@@ -1,0 +1,121 @@
+---
+// Choosing which gift card amounts you sell, from the Gift Cards artwork: preset cards with a remove
+// button, and a Custom Gift Card tile. Remove an amount, add your own, or reset. Sample amounts.
+import Icon from '../../ui/Icon.astro';
+---
+
+<div class="ga" data-amounts>
+  <div class="app ga__app" role="group" aria-label="Sample gift card amounts">
+    <div class="ga__head">
+      <p><Icon name="giftCard" size={15} />Gift Cards</p>
+      <button type="button" class="ga__reset" data-ga-reset hidden>Reset</button>
+    </div>
+    <ul class="ga__grid" data-ga-grid></ul>
+    <form class="ga__form" data-ga-form novalidate hidden>
+      <label for="ga-amt">Custom amount</label>
+      <div class="ga__row">
+        <span class="ga__in"><i>$</i><input id="ga-amt" inputmode="decimal" autocomplete="off" placeholder="75" data-ga-amt /></span>
+        <button type="submit" class="app-btn">Add</button>
+        <button type="button" class="app-btn app-btn--line" data-ga-cancel>Cancel</button>
+      </div>
+      <em data-ga-err hidden>Enter a whole amount from $1 to $500.</em>
+    </form>
+    <p class="ga__count" aria-live="polite" data-ga-count></p>
+  </div>
+</div>
+<p class="demo-note">Remove an amount or add a custom one. Sample amounts.</p>
+
+<style is:global>
+  .ga { container-type: inline-size; }
+  .ga__app { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+  .ga__head { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
+  .ga__head p { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14px; }
+  .ga__reset { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--blue); padding: 4px 6px; border-radius: 6px; animation: ga-in 220ms var(--ease-out) both; }
+  .ga__reset[hidden] { display: none; }
+  .ga__reset:active { transform: scale(0.97); }
+  .ga__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ga__tile { position: relative; display: grid; gap: 2px; align-content: end; min-height: 96px; padding: 12px 14px 12px 20px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px #e1e3e6; overflow: hidden; animation: ga-in 260ms var(--ease-out) both; transition: opacity 180ms ease, transform 200ms var(--ease-out); }
+  .ga__tile.is-out { opacity: 0; transform: scale(0.94); }
+  .ga__tile::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #6fd6bd; }
+  .ga__tile svg.ga__gift { margin-bottom: 8px; }
+  .ga__tile b { font-size: 20px; font-weight: 500; }
+  .ga__tile small { color: #777; font-size: 13px; }
+  .ga__rm { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #eef0f2; color: #333; transition: transform 160ms var(--ease-out), background-color 150ms ease; }
+  .ga__rm:active { transform: scale(0.9); }
+  @media (hover: hover) and (pointer: fine) { .ga__rm:hover { background: #e0e3e6; } }
+  .ga__custom { display: grid; gap: 8px; align-content: end; min-height: 96px; padding: 12px 14px; border: 0; border-radius: 8px; background: #fff; font: inherit; font-size: 15px; color: #111; text-align: left; box-shadow: inset 0 0 0 1px #e1e3e6; transition: box-shadow 150ms ease, transform 160ms var(--ease-out); width: 100%; animation: ga-in 260ms var(--ease-out) both; }
+  .ga__custom:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .ga__custom:hover { box-shadow: inset 0 0 0 1px #b4b8be; } }
+  @keyframes ga-in { from { opacity: 0; transform: translateY(6px); } }
+  .ga__form { display: grid; gap: 6px; padding: 12px; border-radius: 10px; background: #f6f7f8; animation: ga-in 220ms var(--ease-out) both; }
+  .ga__form[hidden] { display: none; }
+  .ga__form label { font-size: 12px; font-weight: 600; color: #555; }
+  .ga__row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ga__in { flex: 1; min-width: 110px; display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #d6d8da; }
+  .ga__in:focus-within { box-shadow: inset 0 0 0 2px var(--app); }
+  .ga__in i { font-style: normal; color: #777; }
+  .ga__in input { border: 0; outline: 0; width: 100%; min-width: 0; font: inherit; font-size: 14px; background: none; }
+  .ga__form em { font-style: normal; font-size: 12px; color: #c0392b; }
+  .ga__count { font-size: 12px; color: #666; }
+  @container (max-width: 380px) { .ga__grid { gap: 8px; } .ga__tile, .ga__custom { min-height: 84px; } .ga__tile b { font-size: 18px; } }
+  @media (prefers-reduced-motion: reduce) { .ga__tile, .ga__custom, .ga__form, .ga__reset { animation: none; } .ga__tile { transition: opacity 150ms ease; } .ga__tile.is-out { transform: none; } }
+</style>
+
+<script>
+  const DEFAULTS = [50, 100, 150, 200];
+  document.querySelectorAll<HTMLElement>('[data-amounts]').forEach((root) => {
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const grid = q('[data-ga-grid]');
+    const form = q<HTMLFormElement>('[data-ga-form]');
+    const amt = q<HTMLInputElement>('[data-ga-amt]');
+    const err = q('[data-ga-err]');
+    const reset = q('[data-ga-reset]');
+    const count = q('[data-ga-count]');
+    const giftSvg = '<svg class="ga__gift" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>';
+    const xSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    const plus = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>';
+    let list = [...DEFAULTS];
+    let fresh: number | null = null;
+
+    const render = () => {
+      grid.innerHTML = '';
+      list.forEach((a) => {
+        const li = document.createElement('li');
+        li.className = 'ga__tile';
+        if (a !== fresh) li.style.animation = 'none';
+        li.dataset.amt = String(a);
+        li.innerHTML = `${giftSvg}<b class="num">$${a}</b><small>Gift card</small>`;
+        const rm = document.createElement('button');
+        rm.type = 'button'; rm.className = 'ga__rm'; rm.setAttribute('aria-label', `Remove $${a} gift card`); rm.innerHTML = xSvg;
+        rm.addEventListener('click', () => {
+          li.classList.add('is-out');
+          const done = () => { list = list.filter((x) => x !== a); fresh = null; render(); };
+          setTimeout(done, matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 190);
+        });
+        li.appendChild(rm);
+        grid.appendChild(li);
+      });
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ga__custom'; b.innerHTML = `${plus}<span>Custom Gift Card</span>`;
+      b.style.animation = 'none';
+      b.addEventListener('click', () => { form.hidden = false; amt.focus(); });
+      li.appendChild(b); grid.appendChild(li);
+      reset.hidden = list.length === DEFAULTS.length && list.every((v, i) => v === DEFAULTS[i]);
+      count.textContent = list.length ? `${list.length} amount${list.length === 1 ? '' : 's'} on sale, plus a custom amount.` : 'No set amounts. Clients can still buy a custom one.';
+    };
+
+    amt.addEventListener('input', () => (err.hidden = true));
+    amt.addEventListener('keydown', (e) => { if (e.key === 'Escape') form.hidden = true; });
+    q('[data-ga-cancel]').addEventListener('click', () => { form.hidden = true; amt.value = ''; err.hidden = true; });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = Number(amt.value.replace(/[$,\s]/g, ''));
+      if (!Number.isInteger(v) || v < 1 || v > 500) { err.hidden = false; amt.focus(); return; }
+      if (!list.includes(v)) { list.push(v); list.sort((a, b2) => a - b2); fresh = v; }
+      amt.value = ''; form.hidden = true; render(); fresh = null;
+    });
+    reset.addEventListener('click', () => { list = [...DEFAULTS]; fresh = null; render(); });
+    render();
+  });
+</script>

@@ -1,0 +1,746 @@
+---
+// The Barber-OS POS checkout, recreated from "POS - Add On services.png" and "POS - AllPayment Methods.png".
+// Build a sale from tiles, today's appointments, products, services or gift cards, then take payment
+// by terminal (with tip), cash (with change), gift card or a split. Sample shop, prices and clients.
+import Icon from '../../ui/Icon.astro';
+
+const tabs = ['Quick Sale', 'Appointments', 'Products', 'Services', 'Gift cards'];
+const nav = [
+  { label: 'Home', icon: 'home' },
+  { label: 'Calendar', icon: 'calendar' },
+  { label: 'Checkout', icon: 'bag', on: true },
+  { label: 'Clients', icon: 'clients' },
+  { label: 'Sales', icon: 'tag' },
+  { label: 'Products', icon: 'box' },
+  { label: 'More', icon: 'more' },
+];
+---
+
+<div class="rg" data-register>
+  <div class="app rg__app" role="group" aria-label="Sample Barber-OS point of sale">
+    <div class="app__bar rg__bar">
+      <span>Steel Edge Barbershop</span>
+      <span class="app__icons rg__icons"><Icon name="wifi" size={15} /><Icon name="printer" size={15} /><Icon name="lock" size={15} /></span>
+    </div>
+
+    <div class="rg__body">
+      <div class="rg__left">
+        <div class="rg__tabs" role="tablist" aria-label="Add to sale">
+          {tabs.map((t, i) => (
+            <button type="button" role="tab" id={`rg-tab-${i}`} aria-controls="rg-panel" aria-selected={i === 0 ? 'true' : 'false'} data-rg-tab={i}>{t}</button>
+          ))}
+        </div>
+        <div class="rg__panel" id="rg-panel" role="tabpanel" aria-labelledby="rg-tab-0" data-rg-panel></div>
+      </div>
+
+      <div class="rg__right" data-rg-right>
+        <!-- Cart -->
+        <section class="rg__view" data-view="cart">
+          <div class="rg__client-wrap">
+            <button type="button" class="rg__client" data-rg-client aria-haspopup="listbox" aria-expanded="false">
+              <span class="rg__ico"><Icon name="user" size={15} /></span>
+              <span><b data-rg-client-name>Choose a client</b><small data-rg-client-sub>Leave empty for walk-in</small></span>
+              <Icon name="chevronRight" size={14} />
+            </button>
+            <ul class="rg__pop" role="listbox" aria-label="Clients" data-rg-pop hidden></ul>
+          </div>
+          <ul class="rg__lines" data-rg-lines aria-live="polite"></ul>
+          <p class="rg__empty" data-rg-empty>Tap a tile, an appointment or a product to start a sale.</p>
+          <dl class="rg__sum">
+            <div><dt>Subtotal</dt><dd class="num" data-rg-sub>$0.00</dd></div>
+            <div><dt>Tax</dt><dd class="num" data-rg-tax>$0.00</dd></div>
+            <div class="rg__total"><dt>Total</dt><dd class="num" data-rg-total>$0.00</dd></div>
+          </dl>
+          <div class="rg__acts">
+            <button type="button" class="app-btn app-btn--line" data-rg-clear>Clear All</button>
+            <button type="button" class="app-btn rg__go" data-rg-checkout>Checkout</button>
+          </div>
+        </section>
+
+        <!-- Payment -->
+        <section class="rg__view" data-view="pay" hidden>
+          <div class="rg__head">
+            <button type="button" class="rg__back" data-rg-back aria-label="Back"><Icon name="chevronLeft" size={16} /></button>
+            <b data-rg-pay-title>Payment</b>
+          </div>
+          <div class="rg__due">
+            <small data-rg-due-label>Amount due</small>
+            <b class="num" data-rg-due>$0.00</b>
+            <span class="rg__paid-so-far" data-rg-sofar></span>
+          </div>
+          <div class="rg__step" data-rg-step aria-live="polite"></div>
+        </section>
+
+        <!-- Done -->
+        <section class="rg__view rg__done" data-view="done" hidden>
+          <span class="rg__tick"><Icon name="check" size={26} /></span>
+          <p class="rg__done-h">Payment complete</p>
+          <b class="num rg__done-amt" data-rg-done-amt>$0.00</b>
+          <ul class="rg__tenders" data-rg-tenders></ul>
+          <div class="rg__receipt">
+            <button type="button" class="app-btn app-btn--line" data-rg-receipt="email"><Icon name="mail" size={14} />Email receipt</button>
+            <button type="button" class="app-btn app-btn--line" data-rg-receipt="print"><Icon name="printer" size={14} />Print</button>
+          </div>
+          <button type="button" class="app-btn rg__go" data-rg-new>New sale</button>
+          <p class="rg__toast" data-rg-toast aria-live="polite"></p>
+        </section>
+      </div>
+    </div>
+
+    <nav class="rg__nav" aria-label="POS sections (sample)">
+      <span class="rg__mark"><img src="/img/bos-mark-light.png" alt="" /></span>
+      {nav.map((n) => <span class:list={['rg__nav-i', { on: n.on }]}><Icon name={n.icon} size={16} /><span>{n.label}</span></span>)}
+    </nav>
+  </div>
+  <!-- Icon markup the script reuses when it renders rows -->
+  <div hidden>
+    <template data-i="close"><Icon name="close" size={12} /></template>
+    <template data-i="scissors"><Icon name="scissors" size={16} /></template>
+    <template data-i="box"><Icon name="box" size={16} /></template>
+    <template data-i="plusCircle"><Icon name="plusCircle" size={17} /></template>
+    <template data-i="user"><Icon name="user" size={15} /></template>
+    <template data-i="terminal"><Icon name="terminal" size={18} /></template>
+    <template data-i="split"><Icon name="split" size={18} /></template>
+    <template data-i="giftCard"><Icon name="gift" size={18} /></template>
+    <template data-i="dollarSync"><Icon name="dollarSync" size={18} /></template>
+    <template data-i="cash"><Icon name="cash" size={16} /></template>
+    <template data-i="contactless"><Icon name="contactless" size={38} /></template>
+    <template data-i="check"><Icon name="check" size={14} /></template>
+    <template data-i="minus"><Icon name="minus" size={14} /></template>
+    <template data-i="plus"><Icon name="plus" size={14} /></template>
+  </div>
+  <p class="demo-note">Build a sale, then pay by terminal, cash, gift card or a split. Sample shop and prices, tax shown at 5%.</p>
+</div>
+
+<style is:global>
+  .rg { container-type: inline-size; }
+  .rg__app { position: relative; }
+  .rg__bar { background: var(--app-pos); font-weight: 600; font-size: 12.5px; }
+  .rg__icons { gap: 12px; }
+  .rg__body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); height: 470px; }
+  .rg__left { border-right: 1px solid #eceeef; min-width: 0; display: flex; flex-direction: column; }
+  .rg__tabs { display: flex; gap: 2px; border-bottom: 1px solid #eceeef; padding: 0 8px; overflow-x: auto; scrollbar-width: none; flex: none; }
+  .rg__tabs::-webkit-scrollbar { display: none; }
+  .rg__tabs button {
+    border: 0; background: none; padding: 12px 10px; font-size: 12.5px; color: #6b7176; white-space: nowrap;
+    box-shadow: inset 0 -2px 0 transparent; transition: color 150ms ease, box-shadow 200ms var(--ease-out);
+  }
+  .rg__tabs button[aria-selected='true'] { color: #111; font-weight: 600; box-shadow: inset 0 -2px 0 #111; }
+  @media (hover: hover) and (pointer: fine) { .rg__tabs button:hover { color: #111; } }
+  .rg__panel { padding: 12px; overflow-y: auto; flex: 1; scrollbar-width: thin; }
+  .rg__panel > * { animation: rg-in 0.28s var(--ease-out) both; }
+
+  /* Quick Sale tiles */
+  .rg__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rg__tile {
+    position: relative; text-align: left; display: grid; gap: 4px; min-height: 76px; align-content: start;
+    padding: 10px 30px 10px 16px; border: 0; border-radius: 6px; background: #fff; color: #111;
+    box-shadow: inset 0 0 0 1px #e3e5e7; overflow: hidden;
+    transition: box-shadow 150ms ease, transform 160ms var(--ease-out);
+  }
+  .rg__tile::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--tile-service); }
+  .rg__tile--product::before { background: var(--tile-product); }
+  .rg__tile b { font-weight: 500; font-size: 13.5px; line-height: 1.25; letter-spacing: -0.01em; }
+  .rg__tile small { color: #6b7176; font-size: 11.5px; }
+  .rg__tile:active { transform: scale(0.97); }
+  .rg__tile.is-new { animation: rg-pop 0.5s var(--ease-out) both; }
+  .rg__x {
+    position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 50%;
+    border: 0; background: #f0f1f2; color: #4b5257; display: grid; place-items: center; padding: 0;
+    transition: background-color 150ms ease;
+  }
+  .rg__x svg { width: 11px; height: 11px; }
+  .rg__add {
+    display: grid; gap: 4px; align-content: start; text-align: left; min-height: 76px; padding: 10px 14px;
+    border: 1.5px dashed #b9bdc1; border-radius: 6px; background: none; color: #34414a; font-size: 13.5px;
+    transition: border-color 150ms ease, transform 160ms var(--ease-out);
+  }
+  .rg__add:active { transform: scale(0.97); }
+  .rg__add:disabled { opacity: 0.4; cursor: not-allowed; }
+  @media (hover: hover) and (pointer: fine) {
+    .rg__tile:hover { box-shadow: inset 0 0 0 1px #9aa0a5; }
+    .rg__x:hover { background: #e2e4e6; }
+    .rg__add:not(:disabled):hover { border-color: #6b7176; }
+  }
+
+  /* Lists: appointments, products, services */
+  .rg__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .rg__row {
+    width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+    padding: 9px 10px; border: 0; border-radius: 8px; background: #fff; color: #111; text-align: left;
+    box-shadow: inset 0 0 0 1px #e8eaec; transition: box-shadow 150ms ease, transform 160ms var(--ease-out), opacity 200ms ease;
+  }
+  .rg__row:active { transform: scale(0.985); }
+  .rg__row:disabled { opacity: 0.55; cursor: default; transform: none; }
+  @media (hover: hover) and (pointer: fine) { .rg__row:not(:disabled):hover { box-shadow: inset 0 0 0 1px #9aa0a5; } }
+  .rg__row > span:nth-child(2) { display: grid; min-width: 0; }
+  .rg__row b { font-weight: 500; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rg__row small { font-size: 11.5px; color: #6b7176; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rg__row em { font-style: normal; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .rg__time { font-size: 11.5px; font-weight: 600; color: #34414a; width: 40px; font-variant-numeric: tabular-nums; }
+  .rg__sw { width: 8px; height: 30px; border-radius: 3px; background: var(--tile-service); }
+  .rg__sw--product { background: var(--tile-product); }
+  .rg__state { font-size: 10.5px; font-weight: 600; padding: 3px 7px; border-radius: 999px; background: #e7f6ee; color: #137a45; white-space: nowrap; }
+  .rg__state--in { background: #eef0f2; color: #4b5257; }
+  .rg__state--paid { background: #eef0f2; color: #6b7176; }
+  .rg__low { color: #b45309 !important; }
+  .rg__sub { font-size: 11.5px; font-weight: 600; color: #4b5257; margin: 2px 0 8px; }
+
+  /* Gift cards */
+  .rg__gc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .rg__gc button {
+    display: grid; gap: 6px; padding: 14px 12px; border: 0; border-radius: 10px; text-align: left; color: #fff;
+    background: linear-gradient(140deg, #0b5e46, #003a2a); box-shadow: 0 8px 18px -12px rgb(0 66 48 / 0.8);
+    transition: transform 160ms var(--ease-out);
+  }
+  .rg__gc button:active { transform: scale(0.97); }
+  .rg__gc small { font-size: 10.5px; opacity: 0.8; }
+  .rg__gc b { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+
+  /* Right column */
+  .rg__right { position: relative; min-width: 0; overflow: hidden; }
+  .rg__view { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px; animation: rg-in 0.26s var(--ease-out) both; }
+  .rg__view[hidden] { display: none; }
+  .rg__client-wrap { position: relative; }
+  .rg__client {
+    width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px; border: 0; border-radius: 8px;
+    background: #fff; color: #111; text-align: left; box-shadow: inset 0 0 0 1px #e3e5e7; transition: box-shadow 150ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) { .rg__client:hover { box-shadow: inset 0 0 0 1px #9aa0a5; } }
+  .rg__client > span:nth-child(2) { display: grid; min-width: 0; }
+  .rg__client b { font-weight: 500; font-size: 12.5px; }
+  .rg__client small { font-size: 11px; color: #6b7176; }
+  .rg__client > svg { margin-left: auto; color: #6b7176; flex: none; }
+  .rg__ico { width: 30px; height: 30px; border-radius: 50%; background: #eef6f9; display: grid; place-items: center; color: var(--app); flex: none; font-size: 10.5px; font-weight: 700; }
+  .rg__client.has-client .rg__ico { background: var(--app-pos); color: #fff; }
+  .rg__pop {
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 4; list-style: none; margin: 0; padding: 6px;
+    background: #fff; border-radius: 10px; box-shadow: 0 14px 34px -12px rgb(10 20 30 / 0.35), 0 0 0 1px rgb(0 0 0 / 0.06);
+    transform-origin: top center; animation: rg-drop 0.18s var(--ease-out) both;
+  }
+  .rg__pop[hidden] { display: none; }
+  .rg__pop button { width: 100%; display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 0; border-radius: 6px; background: none; color: #111; font-size: 12.5px; text-align: left; }
+  .rg__pop button small { color: #6b7176; }
+  .rg__pop button[aria-selected='true'] { background: var(--app-mint); }
+  @media (hover: hover) and (pointer: fine) { .rg__pop button:hover { background: #f2f4f5; } }
+
+  .rg__lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; overflow-y: auto; min-height: 0; scrollbar-width: thin; align-content: start; }
+  .rg__lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; gap: 8px; font-size: 13px; animation: rg-line 0.3s var(--ease-out) both; }
+  .rg__lines li > span:first-child { min-width: 0; }
+  .rg__lines small { display: block; color: #6b7176; font-size: 11px; }
+  .rg__lines .num { font-size: 12.5px; padding-top: 1px; }
+  .rg__lines .rg__x { position: static; width: 18px; height: 18px; }
+  .rg__empty { color: #8a9196; font-size: 12px; }
+  .rg__empty[hidden] { display: none; }
+  .rg__sum { margin: auto 0 0; display: grid; gap: 4px; font-size: 12px; color: #4b5257; flex: none; }
+  .rg__sum div { display: flex; justify-content: space-between; }
+  .rg__sum dd { margin: 0; }
+  .rg__total { padding-top: 8px; margin-top: 4px; border-top: 1px solid #eceeef; color: #111; font-size: 15px; font-weight: 700; }
+  .rg__total dd { display: inline-block; }
+  .rg__acts { display: grid; grid-template-columns: auto 1fr; gap: 8px; flex: none; }
+  .rg__go { background: var(--app-pos); height: 38px; }
+
+  /* Payment */
+  .rg__head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+  .rg__back { width: 28px; height: 28px; border-radius: 50%; border: 0; background: #f0f1f2; color: #111; display: grid; place-items: center; padding: 0; transition: background-color 150ms ease; }
+  @media (hover: hover) and (pointer: fine) { .rg__back:hover { background: #e2e4e6; } }
+  .rg__due { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; background: #f4f6f5; }
+  .rg__due small { font-size: 11.5px; color: #5f6b72; }
+  .rg__due b { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; display: inline-block; justify-self: start; }
+  .rg__paid-so-far { font-size: 11.5px; color: #137a45; min-height: 0; }
+  .rg__paid-so-far:empty { display: none; }
+  .rg__step { display: grid; gap: 8px; align-content: start; min-height: 0; overflow-y: auto; }
+  .rg__step > * { animation: rg-in 0.24s var(--ease-out) both; }
+  .rg__lbl { font-size: 11.5px; font-weight: 600; color: #4b5257; }
+  .rg__method {
+    display: flex; align-items: center; justify-content: center; gap: 10px; height: 46px; border: 0; border-radius: 10px;
+    background: #fff; color: #111; font-size: 14px; box-shadow: inset 0 0 0 1px #dcdfe1, 0 4px 10px -8px rgb(0 0 0 / 0.3);
+    transition: box-shadow 150ms ease, transform 160ms var(--ease-out);
+  }
+  .rg__method:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .rg__method:hover { box-shadow: inset 0 0 0 1px #8f969b, 0 6px 14px -8px rgb(0 0 0 / 0.3); } }
+  .rg__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rg__grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rg__chip {
+    display: grid; justify-items: center; gap: 1px; padding: 9px 6px; border: 0; border-radius: 8px; background: #fff; color: #111;
+    font-size: 13px; font-weight: 600; box-shadow: inset 0 0 0 1px #dcdfe1; transition: box-shadow 150ms ease, transform 160ms var(--ease-out), background-color 150ms ease;
+  }
+  .rg__chip small { font-size: 10.5px; font-weight: 400; color: #6b7176; }
+  .rg__chip:active { transform: scale(0.96); }
+  .rg__chip:disabled { opacity: 0.4; transform: none; cursor: not-allowed; }
+  @media (hover: hover) and (pointer: fine) { .rg__chip:not(:disabled):hover { box-shadow: inset 0 0 0 1px #8f969b; } }
+  .rg__wait { display: grid; justify-items: center; gap: 8px; padding: 16px 8px; text-align: center; font-size: 12.5px; color: #34414a; }
+  .rg__wait svg { color: var(--app-pos); animation: rg-pulse 1.2s ease-in-out infinite; }
+  .rg__wait b { font-size: 13.5px; color: #111; }
+  .rg__note { font-size: 11.5px; color: #5f6b72; text-align: center; }
+  .rg__ok { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #e7f6ee; color: #0f5f37; font-size: 12.5px; }
+  .rg__ok b { font-size: 15px; margin-left: auto; font-variant-numeric: tabular-nums; }
+  .rg__card {
+    display: grid; gap: 10px; padding: 14px; border-radius: 12px; color: #fff;
+    background: linear-gradient(140deg, #0b5e46, #003a2a);
+  }
+  .rg__card div { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.85; }
+  .rg__card b { font-size: 18px; font-weight: 650; letter-spacing: 0.04em; }
+  .rg__parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .rg__parts li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px #e3e5e7; font-size: 12.5px; }
+  .rg__parts li.is-paid { background: #f2faf5; box-shadow: inset 0 0 0 1px #cbe9d7; }
+  .rg__parts .num { font-weight: 600; }
+  .rg__mini { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 6px; }
+  .rg__paid-tag { font-size: 11.5px; font-weight: 600; color: #137a45; display: flex; align-items: center; gap: 4px; justify-self: end; }
+  .rg__stepper { display: flex; align-items: center; gap: 12px; }
+  .rg__stepper button { width: 30px; height: 30px; border-radius: 50%; border: 0; background: #f0f1f2; color: #111; display: grid; place-items: center; padding: 0; }
+  .rg__stepper button:disabled { opacity: 0.35; }
+  .rg__stepper output { font-size: 18px; font-weight: 700; min-width: 1.2ch; text-align: center; }
+
+  /* Done */
+  .rg__done { align-items: center; justify-content: center; text-align: center; gap: 8px; }
+  .rg__tick { width: 52px; height: 52px; border-radius: 50%; background: #16a34a; color: #fff; display: grid; place-items: center; animation: rg-pop 0.5s var(--ease-out) both; }
+  .rg__done-h { font-size: 13px; color: #4b5257; }
+  .rg__done-amt { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .rg__tenders { list-style: none; margin: 4px 0; padding: 0; width: 100%; display: grid; gap: 4px; font-size: 12px; color: #4b5257; }
+  .rg__tenders li { display: flex; justify-content: space-between; gap: 8px; padding: 0 6px; }
+  .rg__receipt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 6px; }
+  .rg__done .rg__go { width: 100%; }
+  .rg__toast { font-size: 11.5px; color: #137a45; min-height: 1.2em; }
+
+  /* Bottom nav */
+  .rg__nav { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-top: 1px solid #eceeef; box-shadow: 0 -6px 14px -12px rgb(0 0 0 / 0.25); }
+  .rg__mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; margin-right: 4px;
+    background: linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96)); }
+  .rg__mark img { height: 11px; width: auto; }
+  .rg__nav-i { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 4px; border-radius: 6px; font-size: 12px; color: #34414a; white-space: nowrap; }
+  .rg__nav-i.on { background: var(--app-mint); color: #111; }
+
+  @keyframes rg-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes rg-line { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  @keyframes rg-drop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @keyframes rg-pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes rg-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: 0.7; } }
+
+  @container (max-width: 820px) {
+    .rg__nav-i span { display: none; }
+    .rg__nav-i.on span { display: inline; }
+  }
+  @container (max-width: 640px) {
+    .rg__body { grid-template-columns: 1fr; height: auto; }
+    .rg__left { border-right: 0; border-bottom: 1px solid #eceeef; }
+    .rg__panel { height: 300px; flex: none; }
+    .rg__right { height: 390px; }
+    .rg__gc { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  @container (max-width: 420px) {
+    .rg__tiles { gap: 6px; }
+    .rg__tile { padding-right: 26px; }
+    .rg__tile b { font-size: 12.5px; }
+    .rg__gc { grid-template-columns: 1fr; }
+    .rg__grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rg__nav-i.on span { display: none; }
+  }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+
+  type Kind = 'service' | 'product' | 'gift';
+  type Item = { id: string; name: string; price: number; kind: Kind; mins?: number; stock?: number };
+  type Line = { key: number; name: string; price: number; kind: Kind; by?: string; appt?: string };
+  type Tender = { label: string; amount: number; note?: string };
+
+  const ME = 'Tyrone Anderson';
+  const TAX = 0.05;
+  const GIFT_BALANCE = 50;
+
+  const catalog: Item[] = [
+    { id: 'gent', name: 'Gentleman’s Haircut', price: 35, kind: 'service', mins: 45 },
+    { id: 'beard', name: 'Beard Trim', price: 20, kind: 'service', mins: 20 },
+    { id: 'buzz', name: 'Buzz Cut', price: 35, kind: 'service', mins: 30 },
+    { id: 'long', name: 'Men’s Long Haircut', price: 35, kind: 'service', mins: 45 },
+    { id: 'fade', name: 'Skin Fade', price: 45, kind: 'service', mins: 45 },
+    { id: 'towel', name: 'Hot Towel Shave', price: 37, kind: 'service', mins: 30 },
+    { id: 'pomade', name: 'Hanz De Fuko Pomade', price: 25, kind: 'product', stock: 14 },
+    { id: 'clay', name: 'Hanz De Fuko Claymation', price: 25, kind: 'product', stock: 9 },
+    { id: 'oil', name: 'Agiva Beard Oil', price: 25, kind: 'product', stock: 6 },
+    { id: 'paste', name: 'Agiva Paste', price: 25, kind: 'product', stock: 11 },
+    { id: 'powder', name: 'Immortal Styling Powder', price: 25, kind: 'product', stock: 3 },
+    { id: 'shampoo', name: 'Milk Lathering Shampoo', price: 83, kind: 'product', stock: 5 },
+  ];
+  const byId = (id: string) => catalog.find((c) => c.id === id)!;
+
+  const appts = [
+    { id: 'a1', time: '10:00', who: 'Andrei Ivanov', by: 'Charles Williams', items: ['long'], state: 'ready' },
+    { id: 'a2', time: '10:30', who: 'Jamal Ali', by: 'Zahra Khalid', items: ['long', 'beard'], state: 'ready' },
+    { id: 'a3', time: '11:15', who: 'Luca Rossi', by: ME, items: ['towel'], state: 'ready' },
+  ];
+  const clients = ['Andre Lewis', 'Priya Raman', 'Leo Martin', 'Omar Haddad'];
+
+  const root = document.querySelector<HTMLElement>('[data-register]')!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const panel = $('[data-rg-panel]');
+  const linesEl = $('[data-rg-lines]');
+  const empty = $('[data-rg-empty]');
+  const go = $<HTMLButtonElement>('[data-rg-checkout]');
+  const clientBtn = $<HTMLButtonElement>('[data-rg-client]');
+  const pop = $('[data-rg-pop]');
+  const step = $('[data-rg-step]');
+  const views = root.querySelectorAll<HTMLElement>('[data-view]');
+
+  const money = (n: number) => `$${n.toFixed(2)}`;
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const icon = (name: string) => (root.querySelector(`template[data-i="${name}"]`) as HTMLTemplateElement | null)?.innerHTML ?? '';
+
+  let tiles = ['gent', 'beard', 'buzz', 'long', 'pomade', 'clay', 'oil', 'paste', 'powder'];
+  let freshTile = '';
+  let tab = 0;
+  let seq = 0;
+  let client = '';
+  let lines: Line[] = [
+    { key: ++seq, name: 'Men’s Long Haircut', price: 35, kind: 'service', by: ME },
+    { key: ++seq, name: 'Beard Trim', price: 20, kind: 'service', by: ME },
+    { key: ++seq, name: 'Hanz De Fuko Claymation', price: 25, kind: 'product' },
+  ];
+
+  // Payment state
+  let due = 0;
+  let total = 0;
+  let tenders: Tender[] = [];
+  let giftUsed = false;
+  let timer = 0;
+
+  const totals = () => {
+    const sub = r2(lines.reduce((a, l) => a + l.price, 0));
+    const taxable = lines.filter((l) => l.kind !== 'gift').reduce((a, l) => a + l.price, 0);
+    const tax = r2(taxable * TAX);
+    return { sub, tax, total: r2(sub + tax) };
+  };
+
+  const show = (name: string) => views.forEach((v) => (v.hidden = v.dataset.view !== name));
+
+  /* ---------- Left panel ---------- */
+  const xBtn = (attr: string, label: string) =>
+    `<button type="button" class="rg__x" ${attr} aria-label="${esc(label)}">${icon('close')}</button>`;
+
+  const renderPanel = () => {
+    root.querySelectorAll<HTMLButtonElement>('[data-rg-tab]').forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.rgTab) === tab)));
+    panel.setAttribute('aria-labelledby', `rg-tab-${tab}`);
+    if (tab === 0) {
+      const spare = catalog.filter((c) => !tiles.includes(c.id));
+      panel.innerHTML = `<div class="rg__tiles">${tiles
+        .map((id) => {
+          const c = byId(id);
+          return `<div style="position:relative"><button type="button" class="rg__tile rg__tile--${c.kind}${id === freshTile ? ' is-new' : ''}" data-add="${id}" style="width:100%">
+            ${icon(c.kind === 'service' ? 'scissors' : 'box')}<b>${esc(c.name)}</b><small>${money(c.price)}</small></button>
+            ${xBtn(`data-untile="${id}"`, `Remove ${c.name} tile`)}</div>`;
+        })
+        .join('')}
+        <button type="button" class="rg__add" data-addtile ${spare.length ? '' : 'disabled'}>${icon('plusCircle')}<span>Add Tile</span></button></div>`;
+      freshTile = '';
+    } else if (tab === 1) {
+      panel.innerHTML = `<p class="rg__sub">Today · ready to check out</p><ul class="rg__list">${appts
+        .map((a) => {
+          const sum = a.items.reduce((s, id) => s + byId(id).price, 0);
+          const inSale = lines.some((l) => l.appt === a.id);
+          const state = a.state === 'paid' ? 'paid' : inSale ? 'in' : 'ready';
+          const tag = { ready: 'Ready', in: 'In sale', paid: 'Paid' }[state];
+          return `<li><button type="button" class="rg__row" data-appt="${a.id}" ${state === 'ready' ? '' : 'disabled'}>
+            <span class="rg__time">${a.time}</span>
+            <span><b>${esc(a.who)}</b><small>${a.items.map((id) => esc(byId(id).name)).join(' + ')} · ${esc(a.by.split(' ')[0])} · ${money(sum)}</small></span>
+            <span class="rg__state rg__state--${state}">${tag}</span></button></li>`;
+        })
+        .join('')}</ul>`;
+    } else if (tab === 2 || tab === 3) {
+      const kind = tab === 2 ? 'product' : 'service';
+      panel.innerHTML = `<ul class="rg__list">${catalog
+        .filter((c) => c.kind === kind)
+        .map((c) => {
+          const sub = kind === 'service' ? `${c.mins} min` : `<span class="${(c.stock ?? 0) <= 3 ? 'rg__low' : ''}">${c.stock} in stock</span>`;
+          return `<li><button type="button" class="rg__row" data-add="${c.id}">
+            <span class="rg__sw rg__sw--${kind}"></span><span><b>${esc(c.name)}</b><small>${sub}</small></span><em>${money(c.price)}</em></button></li>`;
+        })
+        .join('')}</ul>`;
+    } else {
+      panel.innerHTML = `<p class="rg__sub">Sell a gift card</p><div class="rg__gc">${[25, 50, 100]
+        .map((v) => `<button type="button" data-gift="${v}"><small>Steel Edge gift card</small><b>${money(v).replace('.00', '')}</b></button>`)
+        .join('')}</div><p class="rg__note" style="margin-top:12px">Gift cards are not taxed. They can be redeemed at checkout.</p>`;
+    }
+  };
+
+  /* ---------- Cart ---------- */
+  const renderCart = () => {
+    linesEl.innerHTML = lines
+      .map((l) => {
+        const sub = l.kind === 'service' ? `with ${esc(l.by!)}` : l.kind === 'gift' ? 'Gift card · not taxed' : 'Retail';
+        return `<li><span>${esc(l.name)}<small>${sub}</small></span><span class="num">${money(l.price)}</span>${xBtn(`data-unline="${l.key}"`, `Remove ${l.name}`)}</li>`;
+      })
+      .join('');
+    const t = totals();
+    $('[data-rg-sub]').textContent = money(t.sub);
+    $('[data-rg-tax]').textContent = money(t.tax);
+    const totalEl = $('[data-rg-total]');
+    if (totalEl.textContent !== money(t.total)) { totalEl.textContent = money(t.total); tick(totalEl); }
+    empty.hidden = lines.length > 0;
+    go.disabled = lines.length === 0;
+    $('[data-rg-client-name]').textContent = client || 'Choose a client';
+    $('[data-rg-client-sub]').textContent = client ? 'Tap to change' : 'Leave empty for walk-in';
+    clientBtn.classList.toggle('has-client', !!client);
+    clientBtn.querySelector('.rg__ico')!.innerHTML = client ? esc(client.split(' ').map((p) => p[0]).join('')) : icon('user');
+    if (tab === 1) renderPanel();
+  };
+
+  const addItem = (id: string) => {
+    const c = byId(id);
+    lines.push({ key: ++seq, name: c.name, price: c.price, kind: c.kind, by: c.kind === 'service' ? ME : undefined });
+    renderCart();
+    linesEl.scrollTop = linesEl.scrollHeight;
+  };
+
+  panel.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const un = t.closest<HTMLElement>('[data-untile]');
+    if (un) { tiles = tiles.filter((id) => id !== un.dataset.untile); renderPanel(); return; }
+    const add = t.closest<HTMLElement>('[data-add]');
+    if (add) { addItem(add.dataset.add!); return; }
+    if (t.closest('[data-addtile]')) {
+      const next = catalog.find((c) => !tiles.includes(c.id));
+      if (next) { tiles.push(next.id); freshTile = next.id; renderPanel(); panel.scrollTop = panel.scrollHeight; }
+      return;
+    }
+    const ap = t.closest<HTMLElement>('[data-appt]');
+    if (ap) {
+      const a = appts.find((x) => x.id === ap.dataset.appt)!;
+      a.items.forEach((id) => { const c = byId(id); lines.push({ key: ++seq, name: c.name, price: c.price, kind: 'service', by: a.by, appt: a.id }); });
+      client = a.who;
+      renderCart();
+      return;
+    }
+    const g = t.closest<HTMLElement>('[data-gift]');
+    if (g) { const v = Number(g.dataset.gift); lines.push({ key: ++seq, name: `Gift card ${money(v).replace('.00', '')}`, price: v, kind: 'gift' }); renderCart(); }
+  });
+
+  root.querySelectorAll<HTMLButtonElement>('[data-rg-tab]').forEach((b) =>
+    b.addEventListener('click', () => { tab = Number(b.dataset.rgTab); renderPanel(); })
+  );
+  $('.rg__tabs').addEventListener('keydown', (e) => {
+    const k = (e as KeyboardEvent).key;
+    if (k !== 'ArrowRight' && k !== 'ArrowLeft') return;
+    tab = (tab + (k === 'ArrowRight' ? 1 : 4)) % 5;
+    renderPanel();
+    root.querySelector<HTMLButtonElement>(`[data-rg-tab="${tab}"]`)!.focus();
+  });
+
+  linesEl.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-unline]');
+    if (!b) return;
+    lines = lines.filter((l) => String(l.key) !== b.dataset.unline);
+    renderCart();
+  });
+  $('[data-rg-clear]').addEventListener('click', () => { lines = []; client = ''; renderCart(); });
+
+  // Client picker
+  const closePop = () => { pop.hidden = true; clientBtn.setAttribute('aria-expanded', 'false'); };
+  clientBtn.addEventListener('click', () => {
+    if (!pop.hidden) { closePop(); return; }
+    pop.innerHTML = ['', ...clients]
+      .map((c) => `<li><button type="button" role="option" aria-selected="${c === client}" data-pick="${esc(c)}">${c ? esc(c) : 'Walk-in'}<small>${c ? 'Client' : 'No client'}</small></button></li>`)
+      .join('');
+    pop.hidden = false;
+    clientBtn.setAttribute('aria-expanded', 'true');
+    pop.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus();
+  });
+  pop.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]');
+    if (!b) return;
+    client = b.dataset.pick!;
+    closePop();
+    renderCart();
+    clientBtn.focus();
+  });
+  document.addEventListener('click', (e) => { if (!pop.hidden && !(e.target as HTMLElement).closest('.rg__client-wrap')) closePop(); });
+  pop.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Escape') { closePop(); clientBtn.focus(); } });
+
+  /* ---------- Payment ---------- */
+  const setDue = () => {
+    const d = $('[data-rg-due]');
+    if (d.textContent !== money(due)) { d.textContent = money(due); tick(d); }
+    $('[data-rg-due-label]').textContent = tenders.length ? 'Left to pay' : 'Amount due';
+    const paid = r2(tenders.reduce((a, t) => a + t.amount, 0));
+    $('[data-rg-sofar]').textContent = tenders.length ? `${money(paid)} paid so far` : '';
+  };
+
+  const methods = () => {
+    clearTimeout(timer);
+    $('[data-rg-pay-title]').textContent = 'Payment';
+    const opts = [
+      ['terminal', 'terminal', 'Terminal'],
+      ['split', 'split', 'Split Payment'],
+      ['gift', 'giftCard', 'Gift Card'],
+      ['cash', 'dollarSync', 'Cash'],
+    ].filter(([m]) => !(m === 'gift' && giftUsed) && !(m === 'split' && tenders.length));
+    step.innerHTML = opts.map(([m, i, l]) => `<button type="button" class="rg__method" data-m="${m}">${icon(i)}${l}</button>`).join('');
+    setDue();
+  };
+
+  const record = (t: Tender) => {
+    tenders.push(t);
+    due = r2(due - t.amount);
+    if (due <= 0.004) finish(); else methods();
+  };
+
+  // Terminal: the client picks a tip on the terminal, then taps.
+  const terminal = (amount: number, onPaid: (tip: number) => void, tipOn = true) => {
+    $('[data-rg-pay-title]').textContent = 'Terminal';
+    const run = (tip: number) => {
+      step.innerHTML = `<div class="rg__wait">${icon('contactless')}<b>Tap, insert or swipe</b><span>Sending ${money(amount + tip)} to the S1F2 terminal…</span></div>
+        <button type="button" class="app-btn app-btn--line" data-cancel>Cancel</button>`;
+      timer = window.setTimeout(() => {
+        step.innerHTML = `<div class="rg__ok">${icon('check')}Approved<b>${money(amount + tip)}</b></div>`;
+        timer = window.setTimeout(() => onPaid(tip), 700);
+      }, 1500);
+    };
+    if (!tipOn) { run(0); return; }
+    const pcts = [15, 18, 20];
+    step.innerHTML = `<p class="rg__lbl">Client adds a tip on the terminal</p><div class="rg__grid rg__grid--4">
+      ${pcts.map((p) => `<button type="button" class="rg__chip" data-tip="${r2(amount * p / 100)}">${p}%<small>${money(r2(amount * p / 100))}</small></button>`).join('')}
+      <button type="button" class="rg__chip" data-tip="0">No tip<small>$0.00</small></button></div>
+`;
+    step.onclick = (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
+      if (b) { step.onclick = null; run(Number(b.dataset.tip)); }
+    };
+  };
+
+  const cash = (amount: number, onPaid: (given: number) => void) => {
+    $('[data-rg-pay-title]').textContent = 'Cash';
+    const ups = [...new Set([amount, Math.ceil(amount / 5) * 5, Math.ceil(amount / 20) * 20, Math.ceil(amount / 50) * 50, Math.ceil(amount / 100) * 100])].slice(0, 4);
+    step.innerHTML = `<p class="rg__lbl">Cash given</p><div class="rg__grid">${ups
+      .map((v, i) => `<button type="button" class="rg__chip" data-given="${v}">${i === 0 ? 'Exact' : money(v)}<small>${i === 0 ? money(v) : `${money(r2(v - amount))} change`}</small></button>`)
+      .join('')}</div>`;
+    step.onclick = (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-given]');
+      if (!b) return;
+      step.onclick = null;
+      const given = Number(b.dataset.given);
+      const change = r2(given - amount);
+      step.innerHTML = `<div class="rg__ok">${icon('cash')}Change due<b>${money(change)}</b></div><p class="rg__note">Cash drawer opened. The sale is logged against the drawer.</p>`;
+      timer = window.setTimeout(() => onPaid(given), 1100);
+    };
+  };
+
+  const gift = () => {
+    $('[data-rg-pay-title]').textContent = 'Gift Card';
+    const use = Math.min(GIFT_BALANCE, due);
+    step.innerHTML = `<div class="rg__card"><div><span>Steel Edge gift card</span><span>Balance ${money(GIFT_BALANCE)}</span></div><b>•••• 7731</b></div>
+      <button type="button" class="app-btn rg__go" data-apply>Apply ${money(use)}</button>
+      <p class="rg__note">${use < due ? `${money(r2(due - use))} will be left to pay another way.` : `${money(r2(GIFT_BALANCE - use))} stays on the card.`}</p>`;
+    step.onclick = (e) => {
+      if (!(e.target as HTMLElement).closest('[data-apply]')) return;
+      step.onclick = null;
+      giftUsed = true;
+      record({ label: 'Gift card •••• 7731', amount: use });
+    };
+  };
+
+  const split = () => {
+    $('[data-rg-pay-title]').textContent = 'Split Payment';
+    let n = 2;
+    const parts: { amount: number; paid?: string }[] = [];
+    const build = () => {
+      parts.length = 0;
+      const each = Math.floor((due / n) * 100) / 100;
+      for (let i = 0; i < n; i++) parts.push({ amount: i === n - 1 ? r2(due - each * (n - 1)) : each });
+    };
+    const draw = () => {
+      const started = parts.some((p) => p.paid);
+      step.innerHTML = `<div class="rg__stepper" role="group" aria-label="Number of payments">
+          <button type="button" data-n="-1" aria-label="Fewer payments" ${n <= 2 || started ? 'disabled' : ''}>${icon('minus')}</button>
+          <output>${n}</output><span>payments</span>
+          <button type="button" data-n="1" aria-label="More payments" ${n >= 4 || started ? 'disabled' : ''}>${icon('plus')}</button></div>
+        <ol class="rg__parts">${parts
+          .map((p, i) => `<li class="${p.paid ? 'is-paid' : ''}"><span>Payment ${i + 1}</span><span class="num">${money(p.amount)}</span>${
+            p.paid
+              ? `<span class="rg__paid-tag">${icon('check')}${p.paid}</span>`
+              : `<span style="display:flex;gap:4px"><button type="button" class="app-btn app-btn--line rg__mini" data-part="${i}" data-how="card">Card</button><button type="button" class="app-btn app-btn--line rg__mini" data-part="${i}" data-how="cash">Cash</button></span>`
+          }</li>`)
+          .join('')}</ol>`;
+    };
+    build(); draw();
+    step.onclick = (e) => {
+      const t = e.target as HTMLElement;
+      const nb = t.closest<HTMLElement>('[data-n]');
+      if (nb) { n = Math.max(2, Math.min(4, n + Number(nb.dataset.n))); build(); draw(); return; }
+      const pb = t.closest<HTMLElement>('[data-part]');
+      if (!pb) return;
+      const i = Number(pb.dataset.part);
+      const how = pb.dataset.how!;
+      pb.textContent = how === 'card' ? 'Tap…' : 'Paid';
+      timer = window.setTimeout(() => {
+        parts[i].paid = how === 'card' ? 'Card' : 'Cash';
+        tenders.push({ label: `Payment ${i + 1} · ${parts[i].paid}`, amount: parts[i].amount });
+        const left = r2(parts.filter((p) => !p.paid).reduce((a, p) => a + p.amount, 0));
+        $('[data-rg-due]').textContent = money(left);
+        $('[data-rg-due-label]').textContent = 'Left to pay';
+        if (parts.every((p) => p.paid)) { step.onclick = null; due = 0; draw(); timer = window.setTimeout(finish, 600); }
+        else draw();
+      }, how === 'card' ? 900 : 250);
+    };
+  };
+
+  step.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-cancel]')) { clearTimeout(timer); methods(); return; }
+    const m = t.closest<HTMLElement>('[data-m]')?.dataset.m;
+    if (!m) return;
+    step.onclick = null;
+    if (m === 'terminal') terminal(due, (tip) => record({ label: 'Terminal', amount: due, note: tip ? `+ ${money(tip)} tip` : undefined }));
+    if (m === 'cash') cash(due, (given) => record({ label: 'Cash', amount: due, note: given > due ? `${money(r2(given - due))} change` : undefined }));
+    if (m === 'gift') gift();
+    if (m === 'split') split();
+  });
+
+  const finish = () => {
+    clearTimeout(timer);
+    step.onclick = null;
+    const tips = tenders.reduce((a, t) => a + (t.note?.includes('tip') ? Number(t.note.replace(/[^\d.]/g, '')) : 0), 0);
+    $('[data-rg-done-amt]').textContent = money(r2(total + tips));
+    $('[data-rg-tenders]').innerHTML = tenders
+      .map((t) => `<li><span>${esc(t.label)}${t.note && !t.note.includes('tip') ? ` <small>(${t.note})</small>` : ''}</span><span class="num">${money(t.amount)}</span></li>`)
+      .join('') + (tips ? `<li><span>Tip</span><span class="num">${money(r2(tips))}</span></li>` : '');
+    $('[data-rg-toast]').textContent = '';
+    lines.forEach((l) => { const a = appts.find((x) => x.id === l.appt); if (a) a.state = 'paid'; });
+    if (tab === 1) renderPanel();
+    show('done');
+    $<HTMLButtonElement>('[data-rg-new]').focus({ preventScroll: true });
+  };
+
+  go.addEventListener('click', () => {
+    total = totals().total;
+    due = total;
+    tenders = [];
+    giftUsed = false;
+    $('[data-rg-due]').textContent = money(due);
+    show('pay');
+    methods();
+    step.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+  });
+  $('[data-rg-back]').addEventListener('click', () => {
+    if (tenders.length) { methods(); return; } // part-paid sales stay open until settled
+    clearTimeout(timer);
+    show('cart');
+    go.focus({ preventScroll: true });
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-rg-receipt]').forEach((b) =>
+    b.addEventListener('click', () => {
+      $('[data-rg-toast]').textContent = b.dataset.rgReceipt === 'email'
+        ? `Receipt emailed${client ? ` to ${client.split(' ')[0]}` : ''}.`
+        : 'Receipt sent to the printer.';
+    })
+  );
+  $('[data-rg-new]').addEventListener('click', () => {
+    lines = []; client = ''; tenders = [];
+    show('cart'); renderCart(); renderPanel();
+    go.focus({ preventScroll: true });
+  });
+
+  renderPanel();
+  renderCart();
+</script>

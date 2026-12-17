@@ -111,3 +111,17 @@ Shared pieces:
   - Forms post JSON to `FORM_ENDPOINTS`. If an endpoint is empty, the form says it isn't connected rather than pretending to send.
 - **Device images:** shown whole at fixed heights. Never crop a phone to its notch.
 - **App cards** (`src/components/AppCard.astro`): a glass card with the device floating in an inset stage, an accent glow (`--accent`, RGB channels) and a role chip, then the B-mark tile, name and one line of copy. Actions go in the slot. `/app-download` uses it with glass store buttons. `/login` uses it for Admin (blue) and POS (green), with a solid accent login button beside a glass "Get the App" button.
+
+## Feature pages
+
+Every `/features/<slug>` page (slugs in `src/data/features.ts`) uses `src/layouts/FeaturePage.astro`:
+
+- **Hero:** the feature's icon and name as the pill (with its NEW/HOT tag), a Title Case h1, a lede, Get Started + Book a Demo, and an optional `note` line (price or trial). The page's signature working demo goes in the `demo` slot, under the hero, at full width.
+- **Feature rows:** the default slot takes `.feature` glass cards over the features colour field, same as the homepage. Two or three rows, each with its own working recreation of the product UI.
+- **`extra` slot:** anything page-specific. `src/components/AppBand.astro` is the slim glass band with an app icon and App Store / Google Play buttons (`.store` styles are global), used for the Walk-In Kiosk and Admin App.
+- **App logos:** a Barber-OS app mark always sits on the dark blue tile (`linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96))`, as in `AppCard` and `AppBand`), never on white or glass.
+- **Wide rows:** `.feature__copy--split` puts the heading left and the lede right above a full-width stage.
+- **FAQ:** pass `faq` pairs. Only facts that are confirmed (pricing in `src/data/plans.ts`, live-site copy).
+- **Related:** the other features in the same menu group, as link cards. Then the black closing CTA (`ctaHeading` / `ctaLede` override it).
+
+Demo components live in `src/components/features/<feature>/`. Their styles are `is:global` with a short class prefix (`kd__`, `qb__`, `cs__`) because the scripts render rows with `innerHTML`, which scoped styles can't reach. Demo data is labelled "Sample" in the `.demo-note`. Demos that sit in cards of different widths drop columns with container queries, not viewport media queries.

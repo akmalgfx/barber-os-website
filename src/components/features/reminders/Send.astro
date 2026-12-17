@@ -1,0 +1,109 @@
+---
+// What happens after a booking: the confirmation goes out by SMS and by email, with nothing for the shop to do.
+// Tap the button to book a sample appointment and watch each step complete. Sample client and shop.
+import Icon from '../../ui/Icon.astro';
+---
+
+<div class="sd" data-send>
+  <div class="sd__top">
+    <button type="button" class="app-btn sd__btn" data-go><Icon name="calendarPlay" size={15} /><span data-go-text>Book Sample Appointment</span></button>
+  </div>
+
+  <ol class="sd__steps" aria-label="Progress" aria-live="polite">
+    <li data-step="book"><i><Icon name="check" size={13} /></i><span><b>Booked</b><small data-booked>Waiting</small></span></li>
+    <li data-step="sms"><i><Icon name="check" size={13} /></i><span><b>SMS Sent</b><small data-sms-st>Waiting</small></span></li>
+    <li data-step="email"><i><Icon name="check" size={13} /></i><span><b>Email Sent</b><small data-email-st>Waiting</small></span></li>
+  </ol>
+
+  <div class="sd__cards">
+    <div class="sd__card sd__card--sms" data-card="sms">
+      <p class="sd__lbl"><Icon name="chat" size={14} />SMS</p>
+      <div class="sd__ph" data-ph>Waiting for a booking</div>
+      <div class="sd__bub" data-msg hidden></div>
+    </div>
+    <div class="sd__card sd__card--mail" data-card="email">
+      <p class="sd__lbl"><Icon name="mail" size={14} />Email</p>
+      <div class="sd__ph" data-ph>Waiting for a booking</div>
+      <div class="sd__mail" data-msg hidden>
+        <b>Your appointment is confirmed</b>
+        <span data-mail-body></span>
+        <i>Manage Appointment</i>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Book a sample appointment to watch the reminders go out. Sample client and shop.</p>
+
+<style is:global>
+  .sd { display: grid; gap: 16px; max-width: 520px; margin: 0 auto; font-size: 13px; container-type: inline-size; }
+  .sd__top { display: flex; justify-content: center; }
+  .sd__btn { height: 40px; padding: 0 18px; border-radius: 8px; }
+  .sd__btn:disabled { opacity: 0.6; }
+  .sd__steps { list-style: none; margin: 0; padding: 14px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-radius: 14px; background: #fff; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); position: relative; }
+  .sd__steps li { position: relative; display: grid; justify-items: center; gap: 8px; text-align: center; }
+  .sd__steps li + li::before { content: ''; position: absolute; top: 12px; right: calc(50% + 18px); width: calc(100% - 36px); height: 2px; border-radius: 2px; background: #e2e5e9; }
+  .sd__steps li + li::after { content: ''; position: absolute; top: 12px; right: calc(50% + 18px); width: calc(100% - 36px); height: 2px; border-radius: 2px; background: var(--ok); transform: scaleX(0); transform-origin: left center; transition: transform 500ms var(--ease-in-out); }
+  .sd__steps li.is-done::after { transform: scaleX(1); }
+  .sd__steps i { position: relative; z-index: 1; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #eef0f2; color: transparent; font-style: normal; transition: background-color 250ms ease, color 250ms ease, scale 300ms var(--ease-out); }
+  .sd__steps li.is-done i { background: var(--ok); color: #fff; scale: 1; animation: sd-pop 360ms var(--ease-out); }
+  @keyframes sd-pop { 0% { scale: 0.8; } 60% { scale: 1.12; } 100% { scale: 1; } }
+  .sd__steps span { display: grid; line-height: 1.3; }
+  .sd__steps b { font-size: 12.5px; font-weight: 600; }
+  .sd__steps small { font-size: 11.5px; color: #8a93a0; transition: color 200ms ease; }
+  .sd__steps li.is-done small { color: var(--ok); }
+
+  .sd__cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+  .sd__card { display: grid; grid-template-rows: auto 1fr; gap: 8px; padding: 14px; border-radius: 14px; background: #fff; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); min-height: 190px; align-content: start; }
+  .sd__lbl { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #4a5565; }
+  .sd__ph { display: grid; place-items: center; text-align: center; border-radius: 10px; border: 1.5px dashed #d6d8da; color: #8a93a0; font-size: 12px; padding: 12px; }
+  .sd__ph[hidden], .sd__bub[hidden], .sd__mail[hidden] { display: none; }
+  .sd__bub { padding: 11px 13px; border-radius: 16px 16px 16px 5px; background: linear-gradient(#0d2329, #001a22); color: #f1f5f6; font-size: 12.5px; line-height: 1.45; animation: sd-in 0.45s var(--ease) both; align-self: start; }
+  .sd__mail { display: grid; gap: 8px; padding: 12px; border-radius: 10px; background: #f6f7f9; font-size: 12.5px; line-height: 1.45; animation: sd-in 0.45s var(--ease) both; align-self: start; }
+  .sd__mail b { font-size: 13px; letter-spacing: -0.01em; }
+  .sd__mail span { color: #2b3340; }
+  .sd__mail i { display: grid; place-items: center; height: 32px; border-radius: 7px; background: var(--app); color: #fff; font-style: normal; font-weight: 600; font-size: 12px; }
+  @keyframes sd-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @container (max-width: 400px) { .sd__cards { grid-template-columns: 1fr; } .sd__card { min-height: 0; } }
+  @media (prefers-reduced-motion: reduce) { .sd__bub, .sd__mail, .sd__steps li.is-done i { animation: none; } .sd__steps li::after { transition: none; } }
+</style>
+
+<script>
+  import { wait } from '../clip-comm/chat';
+  document.querySelectorAll<HTMLElement>('[data-send]').forEach((root) => {
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const btn = $<HTMLButtonElement>('[data-go]');
+    const label = $('[data-go-text]');
+    const step = (id: string) => $(`[data-step="${id}"]`);
+    const card = (id: string) => $(`[data-card="${id}"]`);
+    const time = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    let ran = false;
+
+    const reset = () => {
+      root.querySelectorAll('.is-done').forEach((e) => e.classList.remove('is-done'));
+      $('[data-booked]').textContent = $('[data-sms-st]').textContent = $('[data-email-st]').textContent = 'Waiting';
+      ['sms', 'email'].forEach((id) => { card(id).querySelector<HTMLElement>('[data-ph]')!.hidden = false; card(id).querySelector<HTMLElement>('[data-msg]')!.hidden = true; });
+    };
+    const done = (id: string, status: string, el: string) => { step(id).classList.add('is-done'); $(el).textContent = status; };
+
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      if (ran) { reset(); await wait(250); }
+      const d = new Date(); d.setDate(d.getDate() + 2);
+      const when = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      $('[data-msg].sd__bub').textContent = `Hi Christopher, Your Steel Edge Barbershop appointment is confirmed for ${when} at 9:00 am with Tyrone Anderson. Please remember to provide 24-hour notice for any changes.`;
+      $('[data-mail-body]').textContent = `Hi Christopher, your Steel Edge Barbershop appointment is confirmed for ${when} at 9:00 am with Tyrone Anderson.`;
+      done('book', time(), '[data-booked]');
+      await wait(700);
+      done('sms', time(), '[data-sms-st]');
+      card('sms').querySelector<HTMLElement>('[data-ph]')!.hidden = true;
+      card('sms').querySelector<HTMLElement>('[data-msg]')!.hidden = false;
+      await wait(650);
+      done('email', time(), '[data-email-st]');
+      card('email').querySelector<HTMLElement>('[data-ph]')!.hidden = true;
+      card('email').querySelector<HTMLElement>('[data-msg]')!.hidden = false;
+      ran = true;
+      label.textContent = 'Book Another';
+      btn.disabled = false;
+    });
+  });
+</script>

@@ -1,0 +1,61 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import OfferBuilder from '../../components/features/offers/OfferBuilder.astro';
+import OfferCard from '../../components/features/offers/OfferCard.astro';
+import HappyHour from '../../components/features/offers/HappyHour.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include Offers & Discounts?', 'Offers & Discounts are on the Solo and Elite plans. They aren’t part of the free Online Booking plan.'],
+  ['What can I discount?', 'Both services and products. Discount codes work at checkout when clients book online, and time-based discounts apply to the services or products you choose.'],
+  ['How do clients use a discount code?', 'They enter the code at checkout when they book online. Whether it’s a first-time visit or a seasonal promo, applying it takes a moment.'],
+  ['Can an offer be a percentage or a dollar amount?', 'Yes. When you create an offer you set its value as a percentage or as a dollar amount, and give it a name and a code.'],
+  ['Does an offer have to end?', 'No. You choose a start date, and you can tick “This program does not end” to keep an offer running until you change it.'],
+  ['How do time-based discounts work?', 'You pick the services or products and the dates or times, and Barber-OS applies the discount automatically while the window is open. It suits happy hours, seasonal offers and limited-time sales.'],
+];
+---
+
+<FeaturePage
+  slug="offers-discounts"
+  title="Offers & Discounts for Barbershops | Barber-OS"
+  description="Create discount codes for online booking and automate time-based discounts on services and products. On the Solo and Elite plans."
+  heading="Discounts Made Simple For Services And Products"
+  lede="Create discount codes clients can use when they book online, or set a time-based offer and let Barber-OS apply it for you."
+  note="On the Solo and Elite plans."
+  faq={faq}
+  ctaHeading="Launch Your First Offer Today"
+>
+  <OfferBuilder slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="tag" size={15} /> Discount Codes</p>
+      <h2 class="h2">Create Discount Codes For Online Booking</h2>
+      <p class="lede">Boost client retention with custom discount codes. Whether it’s a first-time visit or a seasonal promo, clients can easily apply codes at checkout when booking online.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Name your offer and choose its code</li>
+        <li><Icon name="check" />A percentage or a dollar amount off</li>
+        <li><Icon name="check" />A start date, with or without an end</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <OfferCard />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="clock" size={15} /> Time-Based Discounts</p>
+      <h2 class="h2">Automate Time-Based Discounts</h2>
+      <p class="lede">Set it and forget it. Barber-OS automatically applies discounts on selected services or products during specific dates or times, perfect for happy hours, seasonal offers or limited-time sales.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Choose the services and products on offer</li>
+        <li><Icon name="check" />Pick the days and hours it runs</li>
+        <li><Icon name="check" />Prices return to normal when it ends</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <HappyHour />
+    </div>
+  </article>
+</FeaturePage>

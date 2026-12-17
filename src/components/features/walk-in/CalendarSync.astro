@@ -1,0 +1,215 @@
+---
+// Walk-ins and appointments on one calendar: each walk-in is seated in the first real opening
+// that fits their service, so the queue never double-books a barber.
+import Icon from '../../ui/Icon.astro';
+
+const barbers = [
+  { id: 'eli', name: 'Eli', init: 'EL', c: '#4b5cc4' },
+  { id: 'tomas', name: 'Tomás', init: 'TO', c: '#0f8f6e' },
+  { id: 'mai', name: 'Mai', init: 'MA', c: '#c2410c' },
+];
+// Hours from 12 PM.
+const appts = [
+  { b: 0, s: 0, l: 0.75, who: 'Andre Lewis', svc: 'Haircut & Beard' },
+  { b: 0, s: 1, l: 1, who: 'Jamal Ali', svc: 'Combo' },
+  { b: 0, s: 3, l: 0.75, who: 'Omar Haddad', svc: 'Classic Haircut' },
+  { b: 0, s: 4, l: 0.75, who: 'Noah Kim', svc: 'Skin Fade' },
+  { b: 1, s: 0.5, l: 0.75, who: 'Luca Rossi', svc: 'Skin Fade' },
+  { b: 1, s: 2.25, l: 1, who: 'Emma Svensson', svc: 'Combo' },
+  { b: 1, s: 4, l: 0.75, who: 'Tyler Reed', svc: 'Classic Haircut' },
+  { b: 2, s: 0, l: 1, who: 'Chris Young', svc: 'Haircut & Beard' },
+  { b: 2, s: 2, l: 0.75, who: 'Leo Martin', svc: 'Skin Fade' },
+  { b: 2, s: 4.25, l: 0.75, who: 'Sam Carter', svc: 'Beard Trim' },
+];
+const hours = ['12:00', '1:00', '2:00', '3:00', '4:00'];
+const NOW = 2.5;
+---
+
+<div class="cs" data-cal-sync data-appts={JSON.stringify(appts)} data-now={NOW}>
+  <div class="app cs__cal">
+    <div class="cs__tools">
+      <span class="cs__today">Today</span>
+      <span class="cs__date"><Icon name="chevronLeft" size={15} />Thu, Dec 17<Icon name="chevronRight" size={15} /></span>
+      <span class="cs__live"><i></i>Live</span>
+      <span class="cs__legend"><i class="a"></i>Appointment <i class="w"></i>Walk-in</span>
+    </div>
+    <div class="cs__heads">
+      {barbers.map((b) => <div class="cs__head"><span class="cs__av" style={`background:${b.c}`}>{b.init}</span>{b.name}</div>)}
+    </div>
+    <div class="cs__grid">
+      <div class="cs__times">
+        {hours.map((h) => <span>{h}<br />PM</span>)}
+        <em class="cs__nowtag" style={`--t:${NOW}`}>2:30</em>
+      </div>
+      <div class="cs__cols" style={`--now:${NOW}`} data-cs-cols>
+        {barbers.map(() => <div class="cs__col"></div>)}
+        <div class="cs__now"></div>
+        {appts.map((a) => (
+          <div class="cs__appt" style={`--c:${a.b};--s:${a.s};--l:${a.l}`}><b>{a.who}</b><small>{a.svc}</small></div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="app cs__side">
+    <p class="cs__side-h"><Icon name="door" size={15} />Walk-in queue</p>
+    <ol class="cs__q" data-cs-q></ol>
+    <p class="cs__msg" data-cs-msg aria-live="polite">Walk-ins are seated in the first opening that fits their service.</p>
+    <button type="button" class="app-btn cs__go" data-cs-go>Seat next walk-in</button>
+  </div>
+</div>
+<p class="demo-note">Seat each walk-in and see where they fit around booked appointments. Sample data.</p>
+
+<style is:global>
+  .cs { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; align-items: start; }
+  .cs__cal { --cols: 3; --row: 76px; --gut: 54px; --line: #e4e6e8; }
+  .cs__tools { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .cs__today { color: #0b7fae; font-weight: 600; }
+  .cs__date { display: inline-flex; align-items: center; gap: 6px; }
+  .cs__live { display: inline-flex; align-items: center; gap: 5px; color: #12a150; font-size: 11.5px; font-weight: 600; }
+  .cs__live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: cs-live 2s ease-in-out infinite; }
+  @keyframes cs-live { 50% { opacity: 0.35; } }
+  .cs__legend { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #5f6b72; }
+  .cs__legend i { width: 10px; height: 10px; border-radius: 3px; }
+  .cs__legend i.a { background: #fdf1d6; box-shadow: inset 3px 0 #c97b2b; }
+  .cs__legend i.w { background: var(--appt); box-shadow: inset 3px 0 var(--appt-edge); margin-left: 8px; }
+
+  .cs__heads { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); margin-left: var(--gut); border-bottom: 1px solid var(--line); }
+  .cs__head { display: flex; align-items: center; justify-content: center; gap: 7px; height: 44px; border-left: 1px solid var(--line); font-weight: 600; font-size: 12.5px; }
+  .cs__av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 9.5px; font-weight: 700; }
+
+  .cs__grid { display: grid; grid-template-columns: var(--gut) minmax(0, 1fr); }
+  .cs__times { position: relative; display: grid; grid-auto-rows: var(--row); border-right: 1px solid var(--line); }
+  .cs__times span { font-size: 11px; line-height: 1.2; color: #2a3034; text-align: right; padding: 6px 8px 0 0; }
+  .cs__nowtag {
+    position: absolute; left: 3px; right: 3px; top: calc(var(--row) * var(--t)); transform: translateY(-50%); z-index: 3;
+    font-style: normal; text-align: center; font-size: 11px; font-weight: 500; color: #e5483a;
+    background: #fff; border: 1px solid #e5483a; border-radius: 999px; padding: 1px 0;
+  }
+  .cs__cols {
+    position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); height: calc(var(--row) * 5);
+    background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% var(--row), linear-gradient(#efefef calc(var(--row) * var(--now)), #fff 0);
+  }
+  .cs__col + .cs__col { border-left: 1px solid var(--line); }
+  .cs__now { position: absolute; left: 0; right: 0; top: calc(var(--row) * var(--now)); height: 1px; background: #3b3f42; z-index: 2; }
+
+  .cs__appt, .cs__cols .cs__walk {
+    position: absolute; z-index: 1; overflow: hidden; display: grid; align-content: start; gap: 1px;
+    left: calc(100% / var(--cols) * var(--c) + 4px); width: calc(100% / var(--cols) - 8px);
+    top: calc(var(--row) * var(--s) + 2px); height: calc(var(--row) * var(--l) - 4px);
+    background: #fdf1d6; border-left: 3px solid #c97b2b; border-radius: 4px; padding: 4px 8px;
+  }
+  .cs__appt b, .cs__cols .cs__walk b { font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1d1d1d; }
+  .cs__appt small, .cs__cols .cs__walk small { font-size: 10px; color: #6b5a44; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cs__cols .cs__walk.is-short { padding-top: 3px; padding-bottom: 0; }
+  .cs__cols .cs__walk.is-short small { display: none; }
+  .cs__cols .cs__walk { background: var(--appt); border-left-color: var(--appt-edge); z-index: 2; }
+  .cs__cols .cs__walk small { color: #1c5a72; }
+  .cs__cols .cs__walk em { position: absolute; right: 5px; top: 4px; font-style: normal; font-size: 8px; font-weight: 700; letter-spacing: 0.04em; color: #fff; background: var(--appt-edge); padding: 1px 5px; border-radius: 999px; }
+  .cs__cols .cs__walk.is-in { animation: cs-land 600ms var(--ease-out) both; }
+  .cs__cols .cs__walk.is-in::after { content: ''; position: absolute; inset: 0; border-radius: inherit; animation: cs-ping 1100ms 150ms var(--ease-out); }
+  @keyframes cs-land { from { opacity: 0; transform: translateY(-8px) scale(0.97); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes cs-ping { from { box-shadow: 0 0 0 0 rgb(30 159 208 / 0.5); } to { box-shadow: 0 0 0 10px rgb(30 159 208 / 0); } }
+
+  .cs__side { padding: 14px; display: grid; gap: 12px; }
+  .cs__side-h { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13.5px; }
+  .cs__q { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .cs__q li { display: grid; gap: 1px; padding: 9px 11px; border-radius: 6px; box-shadow: inset 0 0 0 1px #e3e6e8; }
+  .cs__q li:first-child { background: #f0f8fb; box-shadow: inset 0 0 0 1.5px var(--appt-edge); }
+  .cs__q b { font-weight: 600; font-size: 13px; display: flex; justify-content: space-between; gap: 8px; }
+  .cs__q b span { font-weight: 500; font-size: 11px; color: #0b7fae; }
+  .cs__q small { font-size: 11.5px; color: #5f6b72; }
+  .cs__q li.cs__empty { box-shadow: none; background: #f4f6f7; color: #5f6b72; font-size: 12px; text-align: center; }
+  .cs__msg { font-size: 12.5px; color: #34414a; line-height: 1.45; min-height: 3em; }
+  .cs__msg b { font-weight: 600; }
+  .cs__go { height: 38px; }
+
+  @media (max-width: 860px) { .cs { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) {
+    .cs__cal { --row: 68px; --gut: 46px; }
+    .cs__legend { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cs__live i { animation: none; }
+    .cs__cols .cs__walk.is-in, .cs__cols .cs__walk.is-in::after { animation: none; }
+  }
+</style>
+
+<script>
+  type Iv = { b: number; s: number; l: number };
+  type Walk = { name: string; svc: string; min: number; req: number | null };
+
+  const root = document.querySelector<HTMLElement>('[data-cal-sync]')!;
+  const appts: Iv[] = JSON.parse(root.dataset.appts!);
+  const NOW = Number(root.dataset.now);
+  const END = 5;
+  const names = ['Eli', 'Tomás', 'Mai'];
+  const start: Walk[] = [
+    { name: 'Priya R.', svc: 'Beard Sculpt', min: 20, req: null },
+    { name: 'Devon K.', svc: 'Skin Fade', min: 45, req: 2 },
+    { name: 'Sam P.', svc: 'Classic Haircut', min: 30, req: null },
+  ];
+  let queue = [...start];
+  let placed: (Iv & { w: Walk })[] = [];
+
+  const cols = root.querySelector<HTMLElement>('[data-cs-cols]')!;
+  const qEl = root.querySelector<HTMLElement>('[data-cs-q]')!;
+  const msg = root.querySelector<HTMLElement>('[data-cs-msg]')!;
+  const go = root.querySelector<HTMLButtonElement>('[data-cs-go]')!;
+
+  const fmt = (h: number) => {
+    const m = Math.round(h * 60);
+    const hh = 12 + Math.floor(m / 60);
+    return `${hh > 12 ? hh - 12 : hh}:${String(m % 60).padStart(2, '0')} PM`;
+  };
+  // Earliest start from now on where the service fits between this barber's bookings.
+  const opening = (b: number, len: number) => {
+    const busy = [...appts, ...placed].filter((i) => i.b === b).sort((x, y) => x.s - y.s);
+    const tries = [NOW, ...busy.map((i) => i.s + i.l).filter((t) => t >= NOW)].sort((x, y) => x - y);
+    for (const s of tries) {
+      if (s + len > END + 1e-9) break;
+      if (busy.every((i) => s + len <= i.s + 1e-9 || s >= i.s + i.l - 1e-9)) return { s, next: busy.find((i) => i.s >= s + len - 1e-9) };
+    }
+    return null;
+  };
+
+  const renderQueue = () => {
+    qEl.innerHTML = queue.length
+      ? queue.map((w, i) => `<li><b>${w.name}${i === 0 ? '<span>Next</span>' : ''}</b><small>${w.svc} · ${w.min} min · ${w.req === null ? 'Anyone' : names[w.req]}</small></li>`).join('')
+      : '<li class="cs__empty">Everyone is seated.</li>';
+    go.textContent = queue.length ? 'Seat next walk-in' : 'Reset demo';
+  };
+
+  go.addEventListener('click', () => {
+    if (!queue.length) {
+      queue = [...start];
+      placed = [];
+      cols.querySelectorAll('.cs__walk').forEach((n) => n.remove());
+      msg.textContent = 'Walk-ins are seated in the first opening that fits their service.';
+      return renderQueue();
+    }
+    const w = queue[0];
+    const len = w.min / 60;
+    const picks = (w.req === null ? [0, 1, 2] : [w.req])
+      .map((b) => ({ b, o: opening(b, len) }))
+      .filter((p) => p.o)
+      .sort((x, y) => x.o!.s - y.o!.s);
+    queue.shift();
+    if (!picks.length) {
+      msg.innerHTML = `No opening long enough for <b>${w.name}</b> today. They stay in the queue for the next free chair.`;
+      return renderQueue();
+    }
+    const { b, o } = picks[0];
+    placed.push({ b, s: o!.s, l: len, w });
+    const el = document.createElement('div');
+    el.className = `cs__walk is-in${len < 0.5 ? ' is-short' : ''}`;
+    el.style.cssText = `--c:${b};--s:${o!.s};--l:${len}`;
+    el.innerHTML = `<b>${w.name}</b><small>${w.svc}</small><em>WALK-IN</em>`;
+    cols.append(el);
+    const why = w.req === null ? `first barber with ${w.min} free minutes` : `the barber ${w.name.split(' ')[0]} asked for`;
+    msg.innerHTML = `<b>${w.name}</b> seated with <b>${names[b]}</b> at <b>${fmt(o!.s)}</b>, ${why}${o!.next ? `, before the ${fmt(o!.next.s)} booking` : ''}.`;
+    renderQueue();
+  });
+
+  renderQueue();
+</script>

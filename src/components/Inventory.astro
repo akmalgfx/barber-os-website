@@ -15,7 +15,7 @@ const labels = ['Home', 'Calendar', 'Checkout', 'Clients', 'Sales', 'Products', 
 <article class="feature feature--wide" id="inventory" data-reveal>
   <div class="feature__copy inv__copy">
     <div>
-      <p class="feature__tag">Inventory & Product Management</p>
+      <p class="pill feature__tag"><Icon name="box" size={15} /> Inventory & Product Management</p>
       <h2 class="h2">Know Your Stock Before It Runs Out</h2>
     </div>
     <p class="lede">Track every product in real time, sell from the dashboard and order stock from your suppliers. Barber-OS tells you the moment something runs low.</p>
@@ -137,7 +137,8 @@ const labels = ['Home', 'Calendar', 'Checkout', 'Clients', 'Sales', 'Products', 
   };
 
   root.querySelector('[data-scan]')!.addEventListener('click', () => {
-    const row = rows.find((r) => r.dataset.row === order[i++ % order.length])!;
+    const id = order[i++ % order.length];
+    const row = rows.find((r) => r.dataset.row === id)!;
     let stock = Number(row.dataset.stock);
     if (stock <= 0) return;
     stock -= 1;

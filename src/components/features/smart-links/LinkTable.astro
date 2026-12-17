@@ -1,0 +1,127 @@
+---
+// Compare your links: filter by barber, service or promotion and sort by visitors, bookings or conversion
+// to see which link drives the business. Sample links and numbers.
+import Icon from '../../ui/Icon.astro';
+
+const rows = [
+  { id: 'spring-special', name: 'Spring Special', kind: 'Promotion', v: 520, b: 96 },
+  { id: 'skin-fade', name: 'Skin Fade', kind: 'Service', v: 405, b: 88 },
+  { id: 'new-client', name: 'New Client Offer', kind: 'Promotion', v: 344, b: 69 },
+  { id: 'marcus', name: 'Marcus', kind: 'Barber', v: 312, b: 54 },
+  { id: 'dante', name: 'Dante', kind: 'Barber', v: 268, b: 41 },
+  { id: 'haircut-beard', name: 'Haircut & Beard', kind: 'Service', v: 230, b: 47 },
+  { id: 'eli', name: 'Eli', kind: 'Barber', v: 190, b: 19 },
+  { id: 'weekend-deal', name: 'Weekend Deal', kind: 'Promotion', v: 210, b: 23 },
+];
+const data = JSON.stringify(rows);
+const filters = ['All', 'Barber', 'Service', 'Promotion'];
+const cols = [{ k: 'v', t: 'Visitors' }, { k: 'b', t: 'Bookings' }, { k: 'rate', t: 'Conversion' }];
+---
+
+<div class="st" data-table data-json={data}>
+  <div class="app st__app" role="group" aria-label="Sample Smart Links comparison">
+    <div class="st__top">
+      <p class="st__h"><Icon name="link" size={15} />All Smart Links</p>
+      <div class="st__seg" role="tablist" aria-label="Link type">
+        {filters.map((f, i) => (
+          <button type="button" role="tab" aria-selected={String(i === 0)} data-st-f={f}>{f === 'All' ? 'All' : `${f}s`}</button>
+        ))}
+      </div>
+    </div>
+    <div class="st__table" role="table" aria-label="Links">
+      <div class="st__head" role="row">
+        <span role="columnheader">Link</span>
+        {cols.map((c) => (
+          <button type="button" role="columnheader" class="st__th" data-st-s={c.k} aria-sort={c.k === 'rate' ? 'descending' : 'none'}>{c.t}<Icon name="chevronDown" size={12} /></button>
+        ))}
+      </div>
+      <div class="st__rows" data-st-rows></div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Filter by type and sort the columns. Sample data.</p>
+
+<style is:global>
+  .st { container-type: inline-size; }
+  .st__app { padding: 14px; display: grid; gap: 12px; }
+  .st__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .st__h { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14px; }
+  .st__seg { display: inline-grid; grid-auto-flow: column; gap: 3px; padding: 3px; border-radius: 9px; background: #f1f2f3; }
+  .st__seg button { border: 0; background: none; height: 28px; padding: 0 10px; border-radius: 7px; font: inherit; font-size: 12px; font-weight: 500; color: #555; transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out); }
+  .st__seg button:active { transform: scale(0.97); }
+  .st__seg button[aria-selected='true'] { background: #fff; color: #111; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+  .st__head, .st__row { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr)); align-items: center; gap: 8px; }
+  .st__head { padding: 0 10px 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #777; border-bottom: 1px solid #eceef0; }
+  .st__th { display: inline-flex; align-items: center; gap: 3px; justify-content: flex-end; border: 0; background: none; padding: 4px 0; font: inherit; text-transform: inherit; letter-spacing: inherit; font-weight: inherit; color: inherit; border-radius: 5px; transition: color 150ms ease; }
+  .st__th svg { opacity: 0; transition: opacity 150ms ease, transform 200ms var(--ease-out); }
+  .st__th:not([aria-sort='none']) { color: var(--blue); }
+  .st__th:not([aria-sort='none']) svg { opacity: 1; }
+  .st__th[aria-sort='ascending'] svg { transform: rotate(180deg); }
+  .st__rows { display: grid; gap: 4px; padding-top: 6px; position: relative; }
+  .st__row { padding: 9px 10px; border-radius: 9px; font-size: 13px; background: #fff; }
+  .st__row > b, .st__row > span { text-align: right; }
+  .st__row .st__name { text-align: left; display: grid; gap: 1px; min-width: 0; }
+  .st__name b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st__name small { font-size: 11px; color: #777; }
+  .st__row.is-top { background: #f4f8ff; box-shadow: inset 0 0 0 1px #b7d1fb; }
+  .st__best { font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--blue); }
+  .st__row .is-key { color: var(--blue); font-weight: 650; }
+  @container (max-width: 420px) {
+    .st__head, .st__row { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 0.9fr)); gap: 4px; }
+    .st__row { font-size: 12px; padding: 9px 8px; }
+    .st__head { padding-left: 8px; padding-right: 8px; font-size: 10px; letter-spacing: 0.02em; }
+    .st__seg button { padding: 0 7px; font-size: 11.5px; }
+  }
+</style>
+
+<script>
+  type R = { id: string; name: string; kind: string; v: number; b: number };
+  document.querySelectorAll<HTMLElement>('[data-table]').forEach((root) => {
+    const all: R[] = JSON.parse(root.dataset.json!);
+    const host = root.querySelector<HTMLElement>('[data-st-rows]')!;
+    const ths = [...root.querySelectorAll<HTMLButtonElement>('[data-st-s]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let filter = 'All';
+    let key = 'rate';
+    let dir = -1;
+    const val = (r: R) => (key === 'rate' ? r.b / r.v : (r as any)[key]);
+
+    const render = () => {
+      const old = new Map([...host.children].map((el) => [(el as HTMLElement).dataset.id!, el.getBoundingClientRect().top]));
+      const rows = all.filter((r) => filter === 'All' || r.kind === filter).sort((a, b) => (val(a) - val(b)) * dir);
+      host.innerHTML = '';
+      rows.forEach((r, i) => {
+        const el = document.createElement('div');
+        el.className = 'st__row' + (i === 0 ? ' is-top' : '');
+        el.dataset.id = r.id;
+        el.setAttribute('role', 'row');
+        const k = (c: string) => (key === c ? ' class="is-key"' : '');
+        el.innerHTML = `<span class="st__name"><b>${r.name.replace('&', '&amp;')}</b><small>${r.kind}${i === 0 ? ' · <span class="st__best">Top link</span>' : ''}</small></span>` +
+          `<b${k('v')}>${r.v.toLocaleString('en-US')}</b><b${k('b')}>${r.b}</b><b${k('rate')}>${((r.b / r.v) * 100).toFixed(1)}%</b>`;
+        host.appendChild(el);
+      });
+      if (reduce) return;
+      // Rows slide from where they were (FLIP).
+      [...host.children].forEach((el) => {
+        const from = old.get((el as HTMLElement).dataset.id!);
+        if (from === undefined) { el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }); return; }
+        const dy = from - el.getBoundingClientRect().top;
+        if (Math.abs(dy) > 1) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+      });
+    };
+
+    ths.forEach((th) => th.addEventListener('click', () => {
+      const k = th.dataset.stS!;
+      dir = key === k ? -dir : -1;
+      key = k;
+      ths.forEach((x) => x.setAttribute('aria-sort', x === th ? (dir === -1 ? 'descending' : 'ascending') : 'none'));
+      render();
+    }));
+    root.querySelectorAll<HTMLButtonElement>('[data-st-f]').forEach((b) => b.addEventListener('click', () => {
+      filter = b.dataset.stF!;
+      root.querySelectorAll('[data-st-f]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      render();
+    }));
+    render();
+  });
+</script>

@@ -1,0 +1,140 @@
+---
+// Build Campaigns Your Way. The six email blocks from the campaign editor (Title, Image, Header,
+// Paragraph, Button and Offer, recreated from "Blast Campaign - Build Campaigns Your Way.png").
+// Add the ones you want and the email builds up. Sample placeholder text, as in the editor.
+import Icon from '../../ui/Icon.astro';
+
+const blocks = [
+  { id: 'title', name: 'Title', svg: '<path d="M4 20 12 4l8 16M7.5 14h9"/>' },
+  { id: 'image', name: 'Image', svg: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>' },
+  { id: 'header', name: 'Header', svg: '<path d="M6 4v16M18 4v16M6 12h12"/>' },
+  { id: 'paragraph', name: 'Paragraph', svg: '<path d="M4 6h16M4 12h16M4 18h10"/>' },
+  { id: 'button', name: 'Button', icon: 'link' },
+  { id: 'offer', name: 'Offer', icon: 'tag' },
+];
+const data = JSON.stringify({ start: ['title', 'paragraph', 'button'], total: blocks.length });
+---
+
+<div class="bb" data-bb data-json={data}>
+  <div class="bb__pal">
+    <p class="bb__lbl" id="bb-lbl">Add To Your Email</p>
+    <ul class="bb__list" role="group" aria-labelledby="bb-lbl">
+      {blocks.map((b) => (
+        <li>
+          <button type="button" aria-pressed="false" data-b={b.id}>
+            {b.svg ? <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={b.svg}></svg> : <Icon name={b.icon!} size={18} />}
+            <span>{b.name}</span>
+            <i class="bb__tick" aria-hidden="true"><Icon name="check" size={13} /></i>
+          </button>
+        </li>
+      ))}
+    </ul>
+    <p class="bb__count"><b class="num" data-n></b> of {blocks.length} blocks</p>
+  </div>
+
+  <div class="bb__mail" aria-live="polite">
+    <div class="bb__stack" data-stack></div>
+    <p class="bb__empty" data-empty hidden>Add a block to start your email.</p>
+    <p class="bb__foot">You’re receiving this email from Steel Edge Barbershop <u>Unsubscribe</u> to opt out of future communications.</p>
+  </div>
+</div>
+<p class="demo-note">Tap a block to add it to the email, tap again to remove it.</p>
+
+<style is:global>
+  .bb { --b-pri: #003242; container-type: inline-size; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: start; max-width: 560px; margin: 0 auto; font-size: 13px; line-height: 1.4; color: #101828; }
+  .bb__pal { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: #fff; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); }
+  .bb__lbl { font-size: 12px; font-weight: 700; }
+  .bb__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+  .bb__list button { position: relative; width: 100%; display: flex; align-items: center; gap: 9px; height: 38px; padding: 0 10px; border: 0; border-radius: 9px; background: #fff; color: #101828; font: inherit; font-size: 13px; text-align: left; box-shadow: inset 0 0 0 1px #d0d3d6; transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms var(--ease-out); }
+  .bb__list button:active { transform: scale(0.97); }
+  .bb__list button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .bb__list span { flex: 1; }
+  .bb__tick { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--b-pri); color: #fff; scale: 0.4; opacity: 0; transition: scale 220ms var(--ease-out), opacity 160ms ease; }
+  .bb__list [aria-pressed='true'] { background: #f5fbfe; box-shadow: inset 0 0 0 1.5px var(--b-pri); }
+  .bb__list [aria-pressed='true'] .bb__tick { scale: 1; opacity: 1; }
+  .bb__count { font-size: 11.5px; color: #6b7280; padding-top: 2px; }
+  .bb__count b { color: #101828; }
+
+  .bb__mail { background: #fff; border-radius: 14px; padding: 16px 12px 12px; display: grid; gap: 10px; text-align: center; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); min-height: 200px; align-content: start; }
+  .bb__stack { display: grid; gap: 10px; }
+  .bb__stack > * { animation: bb-in 300ms var(--ease-out) both; transform-origin: top center; }
+  .bb__stack > .is-out { animation: bb-out 160ms ease-in both; }
+  .bb__t { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 0; padding: 4px 6px; }
+  .bb__img { height: 96px; border-radius: 8px; display: grid; place-items: center; background: #f8f8f8; color: #1d2023; }
+  .bb__hd { font-size: 15px; font-weight: 700; margin: 0; }
+  .bb__p { font-size: 13px; margin: 0; padding: 0 8px; }
+  .bb__btn { justify-self: center; display: inline-grid; place-items: center; height: 32px; padding: 0 18px; border-radius: 7px; background: var(--b-pri); color: #fff; font-size: 12.5px; font-weight: 500; }
+  .bb__offer { display: grid; gap: 3px; padding: 16px 10px; border-radius: 9px; background: #f0fbff; color: var(--b-pri); }
+  .bb__offer b { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .bb__offer strong { font-size: 15px; font-weight: 700; }
+  .bb__offer small { font-size: 11px; }
+  .bb__empty { padding: 28px 0; color: #8a93a0; font-size: 12.5px; }
+  .bb__empty[hidden] { display: none; }
+  .bb__foot { margin-top: 4px; font-size: 10px; color: #6b7280; padding: 0 8px; }
+  @keyframes bb-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+  @keyframes bb-out { to { opacity: 0; transform: scale(0.97); } }
+  @media (hover: hover) and (pointer: fine) { .bb__list [aria-pressed='false']:hover { box-shadow: inset 0 0 0 1px #9aa0a5; } }
+  @media (prefers-reduced-motion: reduce) { .bb__stack > *, .bb__stack > .is-out { animation: none; } .bb__tick { transition: opacity 160ms ease; scale: 1; } }
+  @container (max-width: 420px) {
+    .bb { grid-template-columns: 1fr; }
+    .bb__list { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  document.querySelectorAll<HTMLElement>('[data-bb]').forEach((root) => {
+    const { start, total } = JSON.parse(root.dataset.json!) as { start: string[]; total: number };
+    const stack = root.querySelector<HTMLElement>('[data-stack]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const n = root.querySelector<HTMLElement>('[data-n]')!;
+    const on: string[] = [];
+    const image = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>';
+    const html: Record<string, string> = {
+      title: '<h3 class="bb__t">Your Title Here</h3>',
+      image: `<div class="bb__img" role="img" aria-label="Image placeholder">${image}</div>`,
+      header: '<h4 class="bb__hd">Your Header Here</h4>',
+      paragraph: '<p class="bb__p">Enter your campaign paragraph here</p>',
+      button: '<span class="bb__btn">Button</span>',
+      offer: '<div class="bb__offer"><b>Title</b><strong>Description</strong><small>Validity and eligibility criteria</small></div>',
+    };
+    const btn = (id: string) => root.querySelector<HTMLElement>(`[data-b="${id}"]`)!;
+
+    const sync = () => {
+      empty.hidden = on.length > 0;
+      n.textContent = String(on.length);
+      tick(n);
+    };
+    const add = (id: string, animate = true) => {
+      on.push(id);
+      const wrap = document.createElement('div');
+      wrap.innerHTML = html[id];
+      const el = wrap.firstElementChild as HTMLElement;
+      el.dataset.blk = id;
+      if (!animate) el.style.animation = 'none';
+      stack.append(el);
+      btn(id).setAttribute('aria-pressed', 'true');
+    };
+    const remove = (id: string) => {
+      on.splice(on.indexOf(id), 1);
+      btn(id).setAttribute('aria-pressed', 'false');
+      const el = stack.querySelector<HTMLElement>(`[data-blk="${id}"]`);
+      if (!el) return;
+      el.classList.add('is-out');
+      const done = () => el.remove();
+      el.addEventListener('animationend', done, { once: true });
+      setTimeout(done, 220);
+    };
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-b]');
+      if (!b) return;
+      const id = b.dataset.b!;
+      if (on.includes(id)) remove(id); else add(id);
+      sync();
+    });
+    start.forEach((id) => add(id, false));
+    n.textContent = String(on.length);
+    empty.hidden = true;
+    void total;
+  });
+</script>

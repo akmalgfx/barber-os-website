@@ -1,0 +1,185 @@
+---
+// Refunds from the Sales list: open a sale, pick what to refund, and the money goes back
+// the way it was paid. Sample sales.
+import Icon from '../../ui/Icon.astro';
+---
+
+<div class="rf" data-refunds>
+  <div class="app rf__app">
+    <div class="app__bar rf__bar"><span>Sales · Today</span><span class="app__icons"><Icon name="search" size={15} /><Icon name="filter" size={15} /></span></div>
+    <div class="rf__body">
+      <section class="rf__view" data-rf-view="list" aria-label="Today’s sales">
+        <ul class="rf__list" data-rf-list></ul>
+      </section>
+      <section class="rf__view" data-rf-view="sale" hidden aria-live="polite">
+        <div class="rf__head">
+          <button type="button" class="rf__back" data-rf-back aria-label="Back to sales"><Icon name="chevronLeft" size={16} /></button>
+          <span><b data-rf-title></b><small data-rf-sub></small></span>
+          <span class="rf__pill" data-rf-pill></span>
+        </div>
+        <p class="rf__lbl">Choose what to refund</p>
+        <ul class="rf__items" data-rf-items></ul>
+        <div class="rf__total"><span>Refund (incl. tax)</span><b class="num" data-rf-amt></b></div>
+        <button type="button" class="app-btn rf__go" data-rf-go></button>
+        <p class="rf__done" data-rf-done hidden></p>
+      </section>
+    </div>
+  </div>
+  <div hidden>
+    <template data-i="chev"><Icon name="chevronRight" size={14} /></template>
+    <template data-i="check"><Icon name="check" size={14} /></template>
+  </div>
+</div>
+<p class="demo-note">Open a sale and refund all of it or just one item. Sample data.</p>
+
+<style is:global>
+  .rf__app { position: relative; }
+  .rf__bar { font-weight: 600; font-size: 12.5px; }
+  .rf__body { position: relative; min-height: 372px; }
+  .rf__view { padding: 12px; display: grid; gap: 10px; align-content: start; animation: rf-in 0.26s var(--ease-out) both; }
+  .rf__view[hidden] { display: none; }
+  .rf__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .rf__row {
+    width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto auto 14px; align-items: center; gap: 10px;
+    padding: 10px 12px; border: 0; border-radius: 8px; background: #fff; color: #111; text-align: left;
+    box-shadow: inset 0 0 0 1px #e8eaec; transition: box-shadow 150ms ease, transform 160ms var(--ease-out);
+  }
+  .rf__row:active { transform: scale(0.985); }
+  @media (hover: hover) and (pointer: fine) { .rf__row:hover { box-shadow: inset 0 0 0 1px #9aa0a5; } }
+  .rf__row > span:first-child { display: grid; min-width: 0; }
+  .rf__row b { font-weight: 500; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rf__row small { font-size: 11.5px; color: #6b7176; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rf__row .num { font-size: 13px; font-weight: 600; }
+  .rf__row > svg { color: #9aa0a5; }
+  .rf__pill { font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; background: #e7f6ee; color: #137a45; }
+  .rf__pill--refunded { background: #fdecec; color: #b42318; }
+  .rf__pill--partial { background: #fff4e5; color: #9a5b00; }
+
+  .rf__head { display: flex; align-items: center; gap: 10px; }
+  .rf__head > span:nth-child(2) { display: grid; min-width: 0; flex: 1; }
+  .rf__head b { font-weight: 600; font-size: 13.5px; }
+  .rf__head small { font-size: 11.5px; color: #6b7176; }
+  .rf__back { width: 28px; height: 28px; border-radius: 50%; border: 0; background: #f0f1f2; color: #111; display: grid; place-items: center; padding: 0; flex: none; transition: background-color 150ms ease; }
+  @media (hover: hover) and (pointer: fine) { .rf__back:hover { background: #e2e4e6; } }
+  .rf__lbl { font-size: 11.5px; font-weight: 600; color: #4b5257; }
+  .rf__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .rf__items label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px #e8eaec; font-size: 13px; cursor: pointer; transition: box-shadow 150ms ease, background-color 150ms ease; }
+  .rf__items label:has(input:checked) { box-shadow: inset 0 0 0 1.5px var(--app-pos); background: #f3faf7; }
+  .rf__items label.is-off { opacity: 0.55; cursor: default; box-shadow: inset 0 0 0 1px #e8eaec; background: none; }
+  .rf__items input { width: 16px; height: 16px; accent-color: var(--app-pos); margin: 0; }
+  .rf__items small { display: block; font-size: 11px; color: #6b7176; }
+  .rf__total { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px; border-radius: 8px; background: #f4f6f5; font-size: 12.5px; color: #34414a; }
+  .rf__total b { font-size: 18px; color: #111; display: inline-block; }
+  .rf__go { background: #b42318; height: 38px; }
+  .rf__done { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #e7f6ee; color: #0f5f37; font-size: 12.5px; animation: rf-in 0.3s var(--ease-out) both; }
+  .rf__done[hidden] { display: none; }
+
+  @media (max-width: 520px) {
+    .rf__row { grid-template-columns: minmax(0, 1fr) auto 14px; grid-template-areas: 'a b d' 'a c d'; row-gap: 4px; }
+    .rf__row > span:first-child { grid-area: a; }
+    .rf__row .num { grid-area: b; justify-self: end; }
+    .rf__row .rf__pill { grid-area: c; justify-self: end; }
+    .rf__row > svg { grid-area: d; }
+  }
+
+  @keyframes rf-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type Item = { name: string; price: number; by?: string; refunded?: boolean };
+  type Sale = { id: number; who: string; time: string; pay: string; items: Item[] };
+
+  const sales: Sale[] = [
+    { id: 123470, who: 'Jamal Ali', time: '2:10 PM', pay: 'Credit •••• 4821', items: [{ name: 'Men’s Long Haircut', price: 35, by: 'Zahra' }, { name: 'Beard Trim', price: 20, by: 'Zahra' }] },
+    { id: 123469, who: 'Priya Raman', time: '1:25 PM', pay: 'Interac •••• 1093', items: [{ name: 'Skin Fade', price: 45, by: 'Tyrone' }, { name: 'Agiva Beard Oil', price: 25 }] },
+    { id: 123468, who: 'Walk-in', time: '12:40 PM', pay: 'Cash', items: [{ name: 'Gentleman’s Haircut', price: 35, by: 'Charles' }] },
+    { id: 123467, who: 'Leo Martin', time: '11:05 AM', pay: 'Credit •••• 7710', items: [{ name: 'Hanz De Fuko Pomade', price: 25, refunded: true }] },
+  ];
+  const TAX = 0.05;
+  const root = document.querySelector<HTMLElement>('[data-refunds]')!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const views = root.querySelectorAll<HTMLElement>('[data-rf-view]');
+  const icon = (n: string) => (root.querySelector(`template[data-i="${n}"]`) as HTMLTemplateElement).innerHTML;
+  const money = (n: number) => `$${n.toFixed(2)}`;
+  const withTax = (n: number) => Math.round(n * (1 + TAX) * 100) / 100;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  let open: Sale | null = null;
+
+  const state = (s: Sale) => {
+    const r = s.items.filter((i) => i.refunded).length;
+    return r === 0 ? ['Paid', ''] : r === s.items.length ? ['Refunded', 'refunded'] : ['Partly refunded', 'partial'];
+  };
+  const show = (name: string) => views.forEach((v) => (v.hidden = v.dataset.rfView !== name));
+
+  const list = () => {
+    $('[data-rf-list]').innerHTML = sales
+      .map((s) => {
+        const [label, cls] = state(s);
+        const total = withTax(s.items.reduce((a, i) => a + i.price, 0));
+        return `<li><button type="button" class="rf__row" data-sale="${s.id}">
+          <span><b>#${s.id} · ${esc(s.who)}</b><small>${s.time} · ${esc(s.pay)}</small></span>
+          <span class="num">${money(total)}</span><span class="rf__pill ${cls ? `rf__pill--${cls}` : ''}">${label}</span>${icon('chev')}</button></li>`;
+      })
+      .join('');
+  };
+
+  const amount = () => {
+    if (!open) return 0;
+    const picked = [...root.querySelectorAll<HTMLInputElement>('[data-rf-item]:checked')].map((c) => open!.items[Number(c.dataset.rfItem)].price);
+    return withTax(picked.reduce((a, p) => a + p, 0));
+  };
+
+  const updateAmt = () => {
+    const a = amount();
+    const el = $('[data-rf-amt]');
+    if (el.textContent !== money(a)) { el.textContent = money(a); tick(el); }
+    const go = $<HTMLButtonElement>('[data-rf-go]');
+    const to = open!.pay === 'Cash' ? 'in cash' : `to ${open!.pay}`;
+    go.textContent = a ? `Refund ${money(a)} ${to}` : 'Pick an item to refund';
+    go.disabled = a === 0;
+    go.hidden = open!.items.every((i) => i.refunded);
+  };
+
+  const detail = (s: Sale) => {
+    open = s;
+    const [label, cls] = state(s);
+    $('[data-rf-title]').textContent = `Sale #${s.id}`;
+    $('[data-rf-sub]').textContent = `${s.who} · ${s.time} · ${s.pay}`;
+    const pill = $('[data-rf-pill]');
+    pill.textContent = label;
+    pill.className = `rf__pill ${cls ? `rf__pill--${cls}` : ''}`;
+    $('[data-rf-items]').innerHTML = s.items
+      .map((i, n) => `<li><label class="${i.refunded ? 'is-off' : ''}"><input type="checkbox" data-rf-item="${n}" ${i.refunded ? 'disabled' : 'checked'} />
+        <span>${esc(i.name)}<small>${i.refunded ? 'Refunded' : i.by ? `with ${esc(i.by)}` : 'Retail'}</small></span><span class="num">${money(i.price)}</span></label></li>`)
+      .join('');
+    $('[data-rf-done]').hidden = true;
+    show('sale');
+    updateAmt();
+  };
+
+  $('[data-rf-list]').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sale]');
+    if (!b) return;
+    detail(sales.find((s) => String(s.id) === b.dataset.sale)!);
+    $<HTMLButtonElement>('[data-rf-back]').focus({ preventScroll: true });
+  });
+  $('[data-rf-items]').addEventListener('change', updateAmt);
+  $('[data-rf-back]').addEventListener('click', () => {
+    const id = open?.id;
+    open = null; list(); show('list');
+    root.querySelector<HTMLButtonElement>(`[data-sale="${id}"]`)?.focus({ preventScroll: true });
+  });
+  $('[data-rf-go]').addEventListener('click', () => {
+    if (!open) return;
+    const a = amount();
+    root.querySelectorAll<HTMLInputElement>('[data-rf-item]:checked').forEach((c) => (open!.items[Number(c.dataset.rfItem)].refunded = true));
+    const s = open;
+    detail(s);
+    const done = $('[data-rf-done]');
+    done.innerHTML = `${icon('check')}${money(a)} ${s.pay === 'Cash' ? 'refunded in cash' : `refunded to ${esc(s.pay)}`}.`;
+    done.hidden = false;
+  });
+
+  list();
+</script>

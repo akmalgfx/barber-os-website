@@ -1,0 +1,266 @@
+---
+// The same POS on a laptop, a tablet or a phone, recreated from "POS ALL DEVICE.png".
+// Switch devices and the checkout keeps the same sale. Sample shop and prices.
+import Icon from '../../ui/Icon.astro';
+
+const devices = [
+  { id: 'laptop', label: 'Laptop', icon: 'laptop' },
+  { id: 'tablet', label: 'Tablet', icon: 'tablet' },
+  { id: 'phone', label: 'Phone', icon: 'phone' },
+];
+const tiles = [
+  { name: 'Hot Towel Shave', price: 37, kind: 'service' },
+  { name: 'Buzz Cut', price: 35, kind: 'service' },
+  { name: 'Skin Fade', price: 45, kind: 'service' },
+  { name: 'Milk Lathering Shampoo', price: 83, kind: 'product' },
+  { name: 'Rosemary Hair Oil', price: 67, kind: 'product' },
+  { name: 'Beard Trim', price: 20, kind: 'service' },
+];
+const rail = [['home', 'Home'], ['calendar', 'Calendar'], ['bag', 'Checkout'], ['clients', 'Clients'], ['tag', 'Sales'], ['box', 'Products']];
+const bottom = [['home', 'Home'], ['calendar', 'Calendar'], ['bag', 'Checkout'], ['clients', 'Clients'], ['tag', 'Sales']];
+---
+
+<div class="dv" data-devices data-dev="tablet">
+  <div class="dv__seg" role="radiogroup" aria-label="Device">
+    {devices.map((d) => (
+      <button type="button" role="radio" aria-checked={d.id === 'tablet' ? 'true' : 'false'} data-dv={d.id}><Icon name={d.icon} size={15} />{d.label}</button>
+    ))}
+  </div>
+
+  <div class="dv__stage" data-dv-stage>
+    <div class="dv__fit" data-dv-fit>
+      <div class="dv__dev">
+        <div class="dv__screen">
+          <div class="dv__bar">
+            <span class="dv__bar-shop">Steel Edge Barbershop</span>
+            <span class="dv__bar-mark"><img src="/img/bos-mark-light.png" alt="" /></span>
+            <span class="dv__bar-phone"><Icon name="close" size={13} />Check out</span>
+            <span class="app__icons"><Icon name="wifi" size={13} /><Icon name="bell" size={13} /></span>
+          </div>
+          <div class="dv__ui">
+            <nav class="dv__rail" aria-hidden="true">
+              {rail.map(([i, l]) => <span class:list={{ on: l === 'Checkout' }}><Icon name={i} size={14} />{l}</span>)}
+            </nav>
+            <div class="dv__tiles">
+              <div class="dv__tabs"><span class="on">Quick Sale</span><span>Appointments</span><span>Products</span><span>Services</span></div>
+              <div class="dv__grid">
+                {tiles.map((t) => (
+                  <button type="button" class:list={['dv__tile', `dv__tile--${t.kind}`]} data-name={t.name} data-price={t.price} data-kind={t.kind}>
+                    <Icon name={t.kind === 'service' ? 'scissors' : 'box'} size={12} /><b>{t.name}</b><small>${t.price.toFixed(2)}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div class="dv__cart">
+              <div class="dv__client"><span class="dv__ico"><Icon name="user" size={12} /></span><span><b>Choose a client</b><small>Leave empty for walk-in</small></span></div>
+              <ul class="dv__lines" data-dv-lines aria-live="polite"></ul>
+              <button type="button" class="dv__additem" data-dv-additem><Icon name="plus" size={12} />Add item</button>
+              <dl class="dv__sum">
+                <div><dt>Subtotal</dt><dd class="num" data-dv-sub></dd></div>
+                <div><dt>Tax</dt><dd class="num" data-dv-tax></dd></div>
+                <div class="dv__total"><dt>Total</dt><dd class="num" data-dv-total></dd></div>
+              </dl>
+              <div class="dv__acts">
+                <button type="button" class="dv__btn dv__btn--line" data-dv-clear><span class="dv__clear-l">Clear All</span><span class="dv__more-l">More actions</span></button>
+                <button type="button" class="dv__btn" data-dv-go>Checkout</button>
+              </div>
+            </div>
+          </div>
+          <nav class="dv__bottom" aria-hidden="true">
+            {bottom.map(([i, l]) => <span class:list={{ on: l === 'Checkout' }}><Icon name={i} size={12} />{l}</span>)}
+          </nav>
+        </div>
+        <span class="dv__base" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Switch devices: it’s the same POS and the same sale. Sample prices.</p>
+
+<style is:global>
+  .dv { display: grid; gap: 14px; justify-items: center; }
+  .dv__seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / 0.7); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
+  .dv__seg button {
+    display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 0; border-radius: 999px;
+    background: none; color: var(--ink-2); font-size: 13px; font-weight: 500; transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+  }
+  .dv__seg button[aria-checked='true'] { background: #fff; color: var(--ink); box-shadow: 0 2px 8px -3px rgb(0 0 0 / 0.25); }
+  @media (hover: hover) and (pointer: fine) { .dv__seg button:hover { color: var(--ink); } }
+
+  .dv__stage { width: 100%; position: relative; }
+  .dv__fit { position: absolute; left: 50%; top: 0; width: 880px; height: 480px; transform-origin: top center; display: grid; place-items: start center; transition: transform 0.5s var(--ease-out); }
+  .dv__stage { transition: height 0.5s var(--ease-out); }
+  .dv__dev {
+    --w: 600px; --h: 410px; --bezel: 12px; --r: 26px;
+    position: relative; width: var(--w); height: var(--h); padding: var(--bezel); border-radius: var(--r);
+    background: #16181b; box-shadow: 0 30px 50px -30px rgb(10 20 30 / 0.55), inset 0 0 0 1.5px #3a3d42;
+    transition: width 0.5s var(--ease-out), height 0.5s var(--ease-out), padding 0.5s var(--ease-out), border-radius 0.5s var(--ease-out), margin 0.5s var(--ease-out);
+  }
+  .dv[data-dev='laptop'] .dv__dev { --w: 720px; --h: 430px; --bezel: 10px; --r: 16px; margin-top: 0; }
+  .dv[data-dev='tablet'] .dv__dev { margin-top: 20px; }
+  .dv[data-dev='phone'] .dv__dev { --w: 240px; --h: 462px; --bezel: 9px; --r: 38px; }
+  .dv__base {
+    position: absolute; left: 50%; top: 100%; width: 860px; height: 14px; transform: translateX(-50%) scaleX(0); opacity: 0;
+    border-radius: 0 0 14px 14px; background: linear-gradient(#d4d6d9, #a9adb2); box-shadow: 0 10px 18px -10px rgb(0 0 0 / 0.5);
+    transition: transform 0.5s var(--ease-out), opacity 0.3s ease;
+  }
+  .dv[data-dev='laptop'] .dv__base { transform: translateX(-50%) scaleX(1); opacity: 1; }
+
+  .dv__screen { position: relative; width: 100%; height: 100%; border-radius: calc(var(--r) - var(--bezel)); background: #fff; overflow: hidden; display: flex; flex-direction: column; font-size: 11px; color: #111; transition: border-radius 0.5s var(--ease-out); }
+  .dv__screen.is-swap .dv__ui, .dv__screen.is-swap .dv__bottom { opacity: 0; }
+  .dv__ui, .dv__bottom { transition: opacity 0.18s ease; }
+
+  .dv__bar { height: 30px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; background: var(--app-pos); color: #fff; font-weight: 600; font-size: 11px; }
+  .dv__bar .app__icons { gap: 10px; }
+  .dv__bar-mark, .dv__bar-phone { display: none; }
+  .dv__bar-mark img { height: 12px; width: auto; display: block; }
+  .dv[data-dev='laptop'] .dv__bar { background: var(--app); }
+  .dv[data-dev='laptop'] .dv__bar-shop { display: none; }
+  .dv[data-dev='laptop'] .dv__bar-mark { display: block; }
+  .dv[data-dev='phone'] .dv__bar { background: #fff; color: #111; height: 40px; padding-top: 10px; border-bottom: 1px solid #eceeef; }
+  .dv[data-dev='phone'] .dv__bar-shop, .dv[data-dev='phone'] .dv__bar .app__icons { display: none; }
+  .dv[data-dev='phone'] .dv__bar-phone { display: flex; align-items: center; gap: 8px; }
+
+  .dv__ui { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .dv[data-dev='laptop'] .dv__ui { grid-template-columns: 60px minmax(0, 1.5fr) minmax(0, 1fr); }
+  .dv[data-dev='phone'] .dv__ui { grid-template-columns: 1fr; }
+  .dv__rail { display: none; }
+  .dv[data-dev='laptop'] .dv__rail { display: grid; align-content: start; gap: 4px; padding: 8px 4px; border-right: 1px solid #eceeef; }
+  .dv__rail span { display: grid; justify-items: center; gap: 2px; padding: 5px 0; border-radius: 6px; font-size: 8.5px; color: #4b5257; }
+  .dv__rail span.on { background: var(--app-mint); color: #111; }
+
+  .dv__tiles { min-width: 0; border-right: 1px solid #eceeef; display: flex; flex-direction: column; }
+  .dv[data-dev='phone'] .dv__tiles { display: none; }
+  .dv__tabs { display: flex; gap: 2px; padding: 0 6px; border-bottom: 1px solid #eceeef; overflow: hidden; flex: none; }
+  .dv__tabs span { padding: 8px 6px; color: #6b7176; white-space: nowrap; font-size: 10.5px; }
+  .dv__tabs span.on { color: #111; font-weight: 600; box-shadow: inset 0 -2px 0 #111; }
+  .dv__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; align-content: start; }
+  .dv[data-dev='laptop'] .dv__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dv__tile {
+    position: relative; display: grid; gap: 2px; text-align: left; padding: 7px 7px 7px 11px; min-height: 58px; align-content: start;
+    border: 0; border-radius: 5px; background: #fff; color: #111; box-shadow: inset 0 0 0 1px #e3e5e7; overflow: hidden;
+    transition: box-shadow 150ms ease, transform 160ms var(--ease-out);
+  }
+  .dv__tile::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tile-service); }
+  .dv__tile--product::before { background: var(--tile-product); }
+  .dv__tile b { font-weight: 500; font-size: 11px; line-height: 1.2; }
+  .dv__tile small { font-size: 9.5px; color: #6b7176; }
+  .dv__tile:active { transform: scale(0.96); }
+  @media (hover: hover) and (pointer: fine) { .dv__tile:hover { box-shadow: inset 0 0 0 1px #9aa0a5; } }
+
+  .dv__cart { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+  .dv__client { display: flex; align-items: center; gap: 7px; padding: 7px; border-radius: 6px; box-shadow: inset 0 0 0 1px #e3e5e7; flex: none; }
+  .dv__client > span:last-child { display: grid; }
+  .dv__client b { font-weight: 500; font-size: 10.5px; }
+  .dv__client small { font-size: 9px; color: #6b7176; }
+  .dv__ico { width: 22px; height: 22px; border-radius: 50%; background: #eef6f9; color: var(--app); display: grid; place-items: center; flex: none; }
+  .dv__lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; align-content: start; overflow-y: auto; min-height: 0; scrollbar-width: none; }
+  .dv__lines li { display: flex; justify-content: space-between; gap: 6px; font-size: 10.5px; animation: rg-line 0.3s var(--ease-out) both; }
+  .dv__lines small { display: block; font-size: 8.5px; color: #6b7176; }
+  .dv__additem { display: none; align-self: start; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border: 0; border-radius: 5px; background: #fff; color: #111; font-size: 10px; box-shadow: inset 0 0 0 1px #dcdfe1; }
+  .dv[data-dev='phone'] .dv__additem { display: inline-flex; }
+  .dv__sum { margin: auto 0 0; display: grid; gap: 3px; font-size: 10px; color: #4b5257; flex: none; }
+  .dv__sum div { display: flex; justify-content: space-between; }
+  .dv__sum dd { margin: 0; }
+  .dv__total { padding-top: 5px; margin-top: 2px; border-top: 1px solid #eceeef; color: #111; font-size: 12.5px; font-weight: 700; }
+  .dv__total dd { display: inline-block; }
+  .dv__acts { display: grid; grid-template-columns: auto 1fr; gap: 6px; flex: none; }
+  .dv[data-dev='phone'] .dv__acts { grid-template-columns: 1fr 1fr; padding-bottom: 6px; }
+  .dv__btn { height: 28px; padding: 0 10px; border: 0; border-radius: 5px; background: var(--app-pos); color: #fff; font-size: 10.5px; font-weight: 500; transition: transform 160ms var(--ease-out), background-color 200ms ease; }
+  .dv__btn:active { transform: scale(0.97); }
+  .dv__btn.is-paid { background: #16a34a; }
+  .dv__btn--line { background: #fff; color: #111; box-shadow: inset 0 0 0 1px #d6d8da; }
+  .dv__more-l { display: none; }
+  .dv[data-dev='phone'] .dv__more-l { display: inline; }
+  .dv[data-dev='phone'] .dv__clear-l { display: none; }
+
+  .dv__bottom { display: flex; flex: none; border-top: 1px solid #eceeef; padding: 4px 6px; }
+  .dv[data-dev='laptop'] .dv__bottom, .dv[data-dev='phone'] .dv__bottom { display: none; }
+  .dv__bottom span { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 5px 0; border-radius: 5px; font-size: 9.5px; color: #34414a; }
+  .dv__bottom span.on { background: var(--app-mint); color: #111; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dv__dev, .dv__base, .dv__screen, .dv__fit, .dv__stage { transition: none; }
+  }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  const root = document.querySelector<HTMLElement>('[data-devices]')!;
+  const stage = root.querySelector<HTMLElement>('[data-dv-stage]')!;
+  const fit = root.querySelector<HTMLElement>('[data-dv-fit]')!;
+  const screen = root.querySelector<HTMLElement>('.dv__screen')!;
+  const linesEl = root.querySelector<HTMLElement>('[data-dv-lines]')!;
+  const go = root.querySelector<HTMLButtonElement>('[data-dv-go]')!;
+  const tiles = [...root.querySelectorAll<HTMLButtonElement>('.dv__tile')];
+  const money = (n: number) => `$${n.toFixed(2)}`;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  type Line = { name: string; price: number; kind: string };
+  const starter = (): Line[] => [
+    { name: 'Hot Towel Shave', price: 37, kind: 'service' },
+    { name: 'Milk Lathering Shampoo', price: 83, kind: 'product' },
+  ];
+  let lines = starter();
+  let next = 1;
+
+  const render = () => {
+    linesEl.innerHTML = lines
+      .map((l) => `<li><span>${esc(l.name)}<small>${l.kind === 'service' ? 'with Tyrone Anderson' : 'Retail'}</small></span><span class="num">${money(l.price)}</span></li>`)
+      .join('');
+    const sub = lines.reduce((a, l) => a + l.price, 0);
+    const tax = Math.round(sub * 5) / 100;
+    root.querySelector('[data-dv-sub]')!.textContent = money(sub);
+    root.querySelector('[data-dv-tax]')!.textContent = money(tax);
+    const t = root.querySelector<HTMLElement>('[data-dv-total]')!;
+    if (t.textContent !== money(sub + tax)) { t.textContent = money(sub + tax); tick(t); }
+    go.disabled = lines.length === 0;
+    linesEl.scrollTop = linesEl.scrollHeight;
+  };
+
+  const add = (b: HTMLButtonElement) => {
+    lines.push({ name: b.dataset.name!, price: Number(b.dataset.price), kind: b.dataset.kind! });
+    if (lines.length > 6) lines.shift();
+    render();
+  };
+  tiles.forEach((b) => b.addEventListener('click', () => add(b)));
+  root.querySelector('[data-dv-additem]')!.addEventListener('click', () => { add(tiles[next % tiles.length]); next++; });
+  root.querySelector('[data-dv-clear]')!.addEventListener('click', () => { if (root.dataset.dev !== 'phone') { lines = []; render(); } });
+  go.addEventListener('click', () => {
+    if (go.classList.contains('is-paid')) return;
+    go.textContent = 'Paid';
+    go.classList.add('is-paid');
+    setTimeout(() => { go.textContent = 'Checkout'; go.classList.remove('is-paid'); lines = starter(); render(); }, 1400);
+  });
+
+  // Swap devices: fade the screen, resize the frame, fade back in.
+  const radios = [...root.querySelectorAll<HTMLButtonElement>('[data-dv]')];
+  const pick = (id: string) => {
+    if (root.dataset.dev === id) return;
+    radios.forEach((r) => r.setAttribute('aria-checked', String(r.dataset.dv === id)));
+    screen.classList.add('is-swap');
+    setTimeout(() => { root.dataset.dev = id; fitScene(); requestAnimationFrame(() => screen.classList.remove('is-swap')); }, 180);
+  };
+  radios.forEach((r) => r.addEventListener('click', () => pick(r.dataset.dv!)));
+  root.querySelector('.dv__seg')!.addEventListener('keydown', (e) => {
+    const k = (e as KeyboardEvent).key;
+    if (k !== 'ArrowRight' && k !== 'ArrowLeft') return;
+    const i = radios.findIndex((r) => r.getAttribute('aria-checked') === 'true');
+    const n = radios[(i + (k === 'ArrowRight' ? 1 : radios.length - 1)) % radios.length];
+    pick(n.dataset.dv!); n.focus();
+  });
+
+  // Scale the fixed-size device scene to the card.
+  // Each device scales to fit on its own, so the phone stays full size on a phone.
+  const need: Record<string, [number, number]> = { laptop: [880, 470], tablet: [630, 450], phone: [260, 480] };
+  const fitScene = () => {
+    const [w, h] = need[root.dataset.dev!];
+    const s = Math.min(1, stage.clientWidth / w);
+    fit.style.width = `${w}px`;
+    fit.style.transform = `translateX(-50%) scale(${s})`;
+    stage.style.height = `${h * s}px`;
+  };
+  new ResizeObserver(fitScene).observe(stage);
+  fitScene();
+  render();
+</script>

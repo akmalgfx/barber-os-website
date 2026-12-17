@@ -1,0 +1,180 @@
+---
+// Hero demo: the client's Clip AI chat (recreated from "Clip AI client.png") beside the shop's
+// calendar. When a client reschedules in the chat, their appointment moves on the calendar.
+// Sample client, services and times.
+import Icon from '../../ui/Icon.astro';
+import '../clip-comm/clip-chat.css';
+
+const HOURS = [8, 9, 10, 11, 12, 1, 2, 3, 4];
+const others = [
+  { at: '10:00', len: 30, who: 'Marcus T.', what: 'Buzz Cut' },
+  { at: '12:00', len: 30, who: 'Sam K.', what: 'Beard Trim' },
+  { at: '15:00', len: 45, who: 'Dev P.', what: 'Classic Cut' },
+];
+const data = JSON.stringify({ start: '10:30', len: 30 });
+---
+
+<div class="cc" data-clip-chat data-json={data}>
+  <div class="cc__grid">
+    <div class="cc__win app" aria-label="Clip AI chat">
+      <div class="cx">
+        <div class="cx__head">
+          <span class="cx__bot"><Icon name="bot" size={20} /></span>
+          <span><b>Clip AI</b><small>Shop Assistant</small></span>
+          <Icon name="close" size={18} />
+        </div>
+        <ol class="cx__log" data-log aria-live="polite"></ol>
+        <div class="cx__foot" data-chips></div>
+      </div>
+    </div>
+
+    <section class="cc__cal app" aria-label="Shop calendar">
+      <header class="app__bar">
+        <img src="/img/bos-mark-light.png" alt="" width="40" height="40" class="cc__mark" />
+        <b class="cc__bar">Calendar</b>
+        <span class="app__icons" aria-hidden="true"><Icon name="bell" size={16} /></span>
+      </header>
+      <div class="cc__day">
+        <b data-date></b><span>Steel Edge Barbershop</span>
+      </div>
+      <div class="cc__grid-wrap">
+        <div class="cc__hours" aria-hidden="true">
+          {HOURS.map((h) => <div class="cc__hr"><span>{h}{h >= 8 && h < 12 ? ' AM' : ' PM'}</span></div>)}
+        </div>
+        <div class="cc__col" data-col>
+          {others.map((o) => <div class="cc__blk" data-at={o.at} data-len={o.len}><b>{o.who}</b><span>{o.what}</span></div>)}
+          <div class="cc__blk cc__blk--me" data-me data-at="10:30" data-len="30"><b>Jordan Lee</b><span>Skin Fade</span></div>
+        </div>
+      </div>
+      <div class="cc__toast is-off" data-toast role="status" aria-live="polite">
+        <span class="cc__tmark"><img src="/img/bos-mark-light.png" alt="" width="40" height="40" /></span>
+        <p><b>Barber-OS</b><span data-toast-text></span></p>
+      </div>
+    </section>
+  </div>
+  <p class="demo-note">Tap a message to chat with Clip. Sample client, services and times.</p>
+</div>
+
+<style is:global>
+  .cc { container-type: inline-size; }
+  .cc__grid { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 380px); justify-content: center; gap: clamp(16px, 3vw, 32px); align-items: stretch; }
+  .cc__win { height: 540px; border-radius: 16px; }
+  .cc__cal { position: relative; height: 540px; display: grid; grid-template-rows: auto auto minmax(0, 1fr); border-radius: 16px; }
+  .cc__bar { font-size: 14px; font-weight: 600; margin-right: auto; margin-left: 10px; }
+  .cc__cal .app__bar { justify-content: flex-start; }
+  .cc__cal .app__bar .app__icons { margin-left: 0; }
+  .cc__mark { height: 16px; width: auto; }
+  .cc__day { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #eef0f2; }
+  .cc__day b { font-size: 14px; }
+  .cc__day span { font-size: 11.5px; color: #6a7282; }
+  .cc__grid-wrap { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); overflow: hidden; }
+  .cc__hours { display: grid; grid-template-rows: repeat(9, 1fr); }
+  .cc__hr { position: relative; border-top: 1px solid #eef0f2; font-size: 10.5px; color: #8a93a0; padding: 3px 0 0 12px; }
+  .cc__hr:first-child { border-top-color: transparent; }
+  .cc__col { position: relative; border-left: 1px solid #eef0f2; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(100% / 9 - 1px), #eef0f2 calc(100% / 9 - 1px), #eef0f2 calc(100% / 9)); }
+  .cc__blk { position: absolute; left: 6px; right: 8px; padding: 3px 8px; border-radius: 6px; background: #eef1f4; box-shadow: inset 3px 0 0 #b4bcc6; font-size: 11px; line-height: 1.25; overflow: hidden; display: flex; gap: 6px; align-items: baseline; white-space: nowrap; }
+  .cc__blk b { font-weight: 600; }
+  .cc__blk span { color: #4a5565; overflow: hidden; text-overflow: ellipsis; }
+  .cc__blk--me { background: var(--appt); box-shadow: inset 3px 0 0 var(--appt-edge); z-index: 1; transition: top 520ms var(--ease-in-out), box-shadow 300ms ease; }
+  .cc__blk--me.is-flash { animation: cc-flash 900ms var(--ease-out); }
+  @keyframes cc-flash { 0% { box-shadow: inset 3px 0 0 var(--appt-edge), 0 0 0 0 rgb(30 159 208 / 0.55); } 100% { box-shadow: inset 3px 0 0 var(--appt-edge), 0 0 0 10px rgb(30 159 208 / 0); } }
+  .cc__toast { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 12px; padding: 11px 13px; border-radius: 18px; background: rgb(32 33 36 / 0.94); color: #fff; box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.5); transition: opacity 240ms ease, translate 320ms var(--ease-out); z-index: 3; }
+  .cc__toast.is-off { opacity: 0; translate: 0 10px; visibility: hidden; transition: opacity 200ms ease, translate 200ms ease, visibility 0s 200ms; }
+  .cc__tmark { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none; background: linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+  .cc__tmark img { height: 14px; width: auto; }
+  .cc__toast p { display: grid; min-width: 0; font-size: 12.5px; line-height: 1.35; }
+  .cc__toast p b { font-size: 12px; color: rgb(255 255 255 / 0.6); font-weight: 500; }
+  @container (max-width: 860px) {
+    .cc__grid { grid-template-columns: minmax(0, 420px); }
+    .cc__cal { height: 460px; }
+  }
+  @media (max-width: 480px) { .cc__win { height: 520px; } }
+  @media (prefers-reduced-motion: reduce) { .cc__blk--me, .cc__toast { transition: none; } .cc__blk--me.is-flash { animation: none; } }
+</style>
+
+<script>
+  import { chatLog, wait } from './chat';
+
+  const HOUR = 100 / 9; // percent of the column per hour (8 AM to 5 PM)
+  const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const to24 = (s: string) => { // "01:30 PM" -> "13:30"
+    const [t, ap] = s.split(' '); let [h, m] = t.split(':').map(Number);
+    if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0;
+    return `${h}:${String(m).padStart(2, '0')}`;
+  };
+  const pretty = (s: string) => s.replace(/^0/, '');
+
+  document.querySelectorAll<HTMLElement>('[data-clip-chat]').forEach((root) => {
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const log = $('[data-log]');
+    const chips = $('[data-chips]');
+    const me = $('[data-me]');
+    const toast = $('[data-toast]');
+    const { add, say, slots } = chatLog(log);
+    let busy = false;
+    let toastTimer = 0;
+
+    // Next Tuesday
+    const d = new Date(); d.setDate(d.getDate() + ((2 - d.getDay() + 7) % 7 || 7));
+    $('[data-date]').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+
+    const place = (el: HTMLElement, at: string, len: number) => {
+      el.style.top = `calc(${((toMin(at) - 8 * 60) / 60) * HOUR}% + 1px)`;
+      el.style.height = `calc(${(len / 60) * HOUR}% - 2px)`;
+    };
+    root.querySelectorAll<HTMLElement>('.cc__blk').forEach((b) => place(b, b.dataset.at!, Number(b.dataset.len)));
+
+    const moveTo = (slot: string) => {
+      place(me, to24(slot), 30);
+      me.classList.remove('is-flash'); void me.offsetWidth; me.classList.add('is-flash');
+      $('[data-toast-text]').textContent = `Jordan Lee moved their appointment to ${pretty(slot)}.`;
+      toast.classList.remove('is-off');
+      clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.add('is-off'), 4200);
+    };
+
+    const turns = [
+      { ask: 'I want to reschedule to Tuesday' },
+      { ask: 'Do you take walk-ins?', reply: 'Yes, when there’s a gap in the schedule. Tyrone has one open at 11:15 today. Want me to hold it?' },
+      { ask: 'How much is a fade?', reply: 'A skin fade is $40 and takes about 30 minutes.' },
+    ];
+
+    const run = async (turn: (typeof turns)[number], btn: HTMLButtonElement) => {
+      if (busy) return;
+      busy = true;
+      chips.querySelectorAll('button').forEach((b) => (b.disabled = true));
+      add('me', turn.ask);
+      if (turn.reply) {
+        await say(turn.reply);
+      } else {
+        await say('Sure! To what time?');
+        await new Promise<void>((resolve) => {
+          slots(['08:00 AM', '09:00 AM', '09:30 AM', '11:30 AM', '02:30 PM', '04:00 PM'], async (s) => {
+            add('me', s);
+            moveTo(s);
+            await say(`Perfect! Your appointment is confirmed for Tuesday at ${pretty(s)}. Click the button below to view your complete appointment details.`);
+            const cta = add('cta', '<button type="button">View appointment details</button>');
+            cta.querySelector('button')!.addEventListener('click', () => {
+              me.classList.remove('is-flash'); void me.offsetWidth; me.classList.add('is-flash');
+              $('.cc__cal').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            });
+            resolve();
+          });
+        });
+      }
+      busy = false;
+      chips.querySelectorAll('button').forEach((b) => (b.disabled = false));
+    };
+
+    log.innerHTML = '';
+    add('bot', 'Hi! I’m Clip, your shop assistant. How can I help you?');
+    turns.forEach((t) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = t.ask;
+      b.addEventListener('click', () => run(t, b));
+      chips.append(b);
+    });
+    wait(0);
+  });
+</script>

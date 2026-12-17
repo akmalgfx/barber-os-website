@@ -1,0 +1,121 @@
+---
+// A client buys a digital gift card and shares it instantly. Pick an amount, buy, then share the card
+// or copy its code. Sample shop and code; the sharing is simulated.
+import Icon from '../../ui/Icon.astro';
+
+const amounts = [50, 100, 150, 200];
+---
+
+<div class="gc" data-clientgift>
+  <div class="gc__phone">
+    <span class="gc__island" aria-hidden="true"></span>
+    <div class="gc__screen">
+      <p class="gc__top">Gift Cards</p>
+
+      <div class="gc__card" data-gc-card>
+        <span class="gc__edge" aria-hidden="true"></span>
+        <span class="gc__shop"><Icon name="scissors" size={14} />Steel Edge Barbershop</span>
+        <b class="gc__amt num" data-gc-amt>$100</b>
+        <small class="gc__code" data-gc-code>Digital gift card</small>
+      </div>
+
+      <section data-gc-buy>
+        <p class="gc__lbl">Choose An Amount</p>
+        <div class="gc__chips" role="radiogroup" aria-label="Amount">
+          {amounts.map((a, i) => <button type="button" role="radio" aria-checked={String(i === 1)} class="gc__chip" data-gc-pick={a}>${a}</button>)}
+        </div>
+        <button type="button" class="gc__cta" data-gc-go>Buy Gift Card <span class="num" data-gc-btn>$100</span></button>
+      </section>
+
+      <section data-gc-share hidden>
+        <p class="gc__ok"><span><Icon name="check" size={13} /></span>Purchased. Share it now.</p>
+        <div class="gc__acts">
+          <button type="button" class="gc__cta" data-gc-send><Icon name="share" size={15} />Share</button>
+          <button type="button" class="gc__cta gc__cta--ghost" data-gc-copy><Icon name="copy" size={15} /><span>Copy Code</span></button>
+        </div>
+        <button type="button" class="gc__again" data-gc-again>Buy another</button>
+      </section>
+      <p class="gc__toast" data-gc-toast hidden></p>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Choose an amount, buy it and share the card. Sample shop and code.</p>
+
+<style is:global>
+  .gc { container-type: inline-size; display: grid; justify-items: center; }
+  .gc__phone { position: relative; width: 272px; height: 520px; border-radius: 42px; padding: 11px; background: linear-gradient(145deg, #d9dadd, #8f9094); box-shadow: 0 30px 50px -28px rgb(0 0 0 / 0.5), inset 0 0 0 1.5px #b9bac0; }
+  .gc__phone::before { content: ''; position: absolute; inset: 5px; border-radius: 38px; background: #0b0b0c; }
+  .gc__island { position: absolute; z-index: 3; top: 20px; left: 50%; translate: -50% 0; width: 76px; height: 21px; border-radius: 999px; background: #000; }
+  .gc__screen { position: relative; width: 100%; height: 100%; border-radius: 32px; overflow: hidden; background: #f6f7f8; padding: 54px 16px 20px; display: grid; gap: 16px; align-content: start; font-size: 12.5px; color: #111; }
+  .gc__top { font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+  .gc__card { position: relative; border-radius: 16px; padding: 16px 16px 14px 24px; min-height: 142px; display: grid; align-content: space-between; gap: 6px; color: #fff; overflow: hidden; background: linear-gradient(160deg, #003242, #001e28); box-shadow: 0 18px 28px -18px rgb(0 30 40 / 0.7); transition: transform 320ms var(--ease-out); }
+  .gc__edge { position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: #6fd6bd; }
+  .gc__shop { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; opacity: 0.85; }
+  .gc__amt { font-size: 38px; font-weight: 650; letter-spacing: -0.03em; line-height: 1; display: inline-block; justify-self: start; }
+  .gc__code { font-size: 12px; letter-spacing: 0.04em; opacity: 0.8; }
+  .gc.is-bought .gc__code { font-weight: 600; letter-spacing: 0.12em; opacity: 1; }
+  .gc.is-bought .gc__card { animation: gc-lift 520ms var(--ease-out) both; }
+  @keyframes gc-lift { 40% { transform: translateY(-6px) scale(1.02); } }
+  .gc__lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #777; margin-bottom: 8px; }
+  .gc__screen > section { animation: gc-in 260ms var(--ease-out) both; display: grid; gap: 0; }
+  .gc__screen > section[hidden] { display: none; }
+  @keyframes gc-in { from { opacity: 0; transform: translateY(8px); } }
+  .gc__chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+  .gc__chip { height: 40px; border: 0; border-radius: 10px; background: #fff; font: inherit; font-weight: 600; color: #111; box-shadow: inset 0 0 0 1px #e1e3e6; transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-out); }
+  .gc__chip:active { transform: scale(0.96); }
+  .gc__chip[aria-checked='true'] { background: var(--app); color: #fff; box-shadow: none; }
+  .gc__cta { height: 44px; border: 0; border-radius: 12px; background: var(--app); color: #fff; font: inherit; font-weight: 600; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; transition: transform 160ms var(--ease-out), background-color 150ms ease; }
+  .gc__cta:active { transform: scale(0.97); }
+  .gc__cta--ghost { background: #fff; color: #111; box-shadow: inset 0 0 0 1px #d6d8da; }
+  .gc__cta--ghost.is-done { background: #16a34a; color: #fff; box-shadow: none; }
+  .gc__btn .num, [data-gc-btn] { display: inline-block; }
+  .gc__ok { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 12px; }
+  .gc__ok span { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #16a34a; color: #fff; }
+  .gc__acts { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+  .gc__again { margin-top: 12px; justify-self: center; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--blue); padding: 4px 8px; border-radius: 6px; }
+  .gc__toast { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; padding: 7px 14px; border-radius: 999px; background: #111; color: #fff; font-size: 12px; white-space: nowrap; animation: gc-in 240ms var(--ease-out) both; }
+  .gc__toast[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .gc__screen > section, .gc__toast, .gc.is-bought .gc__card { animation: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const code = () => Array.from({ length: 10 }, () => CH[Math.floor(Math.random() * CH.length)]).join('');
+  document.querySelectorAll<HTMLElement>('[data-clientgift]').forEach((root) => {
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const buy = q('[data-gc-buy]'), share = q('[data-gc-share]'), toast = q('[data-gc-toast]');
+    const amtEl = q('[data-gc-amt]'), btn = q('[data-gc-btn]'), codeEl = q('[data-gc-code]');
+    const copy = q('[data-gc-copy]');
+    let amt = 100, cur = '', tt: number | undefined, ct: number | undefined;
+
+    const say = (msg: string) => {
+      toast.textContent = msg; toast.hidden = false;
+      toast.style.animation = 'none'; void toast.offsetWidth; toast.style.animation = '';
+      clearTimeout(tt); tt = window.setTimeout(() => (toast.hidden = true), 1800);
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-gc-pick]').forEach((b) => b.addEventListener('click', () => {
+      amt = Number(b.dataset.gcPick);
+      root.querySelectorAll('[data-gc-pick]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      amtEl.textContent = btn.textContent = `$${amt}`;
+      tick(amtEl); tick(btn);
+    }));
+    q('[data-gc-go]').addEventListener('click', () => {
+      cur = code();
+      codeEl.textContent = cur;
+      root.classList.add('is-bought');
+      buy.hidden = true; share.hidden = false;
+    });
+    q('[data-gc-send]').addEventListener('click', () => say('Gift card shared'));
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(cur); } catch { /* clipboard blocked: still show the state */ }
+      copy.classList.add('is-done'); copy.querySelector('span')!.textContent = 'Copied';
+      clearTimeout(ct); ct = window.setTimeout(() => { copy.classList.remove('is-done'); copy.querySelector('span')!.textContent = 'Copy Code'; }, 1800);
+    });
+    q('[data-gc-again]').addEventListener('click', () => {
+      root.classList.remove('is-bought');
+      codeEl.textContent = 'Digital gift card';
+      share.hidden = true; buy.hidden = false; toast.hidden = true;
+    });
+  });
+</script>

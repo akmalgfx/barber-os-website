@@ -1,0 +1,101 @@
+---
+// When the shop is busiest, as a day-by-hour grid. Switch between appointments and sales, or tap any
+// hour. Sample data; sales are appointments at a $38 average ticket.
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const full = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const hours = ['10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM', '5 PM', '6 PM'];
+const grid = [
+  [2, 3, 3, 4, 5, 7],
+  [3, 4, 4, 5, 6, 8],
+  [4, 4, 5, 5, 6, 7],
+  [2, 3, 3, 4, 5, 7],
+  [3, 3, 4, 5, 6, 8],
+  [4, 5, 5, 6, 7, 9],
+  [5, 6, 6, 7, 8, 6],
+  [4, 5, 6, 7, 8, 4],
+  [2, 3, 4, 5, 6, 2],
+];
+---
+
+<div class="bt app" data-busy data-json={JSON.stringify({ days: full, hours, grid, ticket: 38 })}>
+  <div class="bt__top">
+    <p class="bt__title">Busiest Times</p>
+    <div class="bt__seg" role="radiogroup" aria-label="Measure">
+      <button type="button" role="radio" aria-checked="true" data-m="appts">Appointments</button>
+      <button type="button" role="radio" aria-checked="false" data-m="sales">Sales</button>
+    </div>
+  </div>
+  <div class="bt__grid" data-grid>
+    <span></span>
+    {days.map((d) => <b class="bt__day">{d}</b>)}
+    {hours.map((h, r) => (
+      <>
+        <span class="bt__hr">{h}</span>
+        {days.map((_, c) => <button type="button" class="bt__cell" data-r={r} data-c={c} aria-label={`${full[c]} ${h}`}><span></span></button>)}
+      </>
+    ))}
+  </div>
+  <p class="bt__read" aria-live="polite"><b data-read-v></b><span data-read-t></span></p>
+</div>
+<p class="demo-note">Tap an hour, or switch to sales. Sample data.</p>
+
+<style is:global>
+  .bt { max-width: 440px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; font-size: 12.5px; }
+  .bt__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .bt__title { font-size: 14.5px; font-weight: 700; }
+  .bt__seg { display: grid; grid-template-columns: repeat(2, auto); padding: 3px; border-radius: 9px; background: #f1f3f5; }
+  .bt__seg button { height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: #4b5257; font: inherit; font-size: 12px; font-weight: 500; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out); }
+  .bt__seg button:active { transform: scale(0.97); }
+  .bt__seg [aria-checked='true'] { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+  .bt__seg button:focus-visible, .bt__cell:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .bt__grid { display: grid; grid-template-columns: 40px repeat(6, minmax(0, 1fr)); gap: 4px; align-items: center; }
+  .bt__day { text-align: center; font-size: 11px; font-weight: 600; color: #6b7280; padding-bottom: 2px; }
+  .bt__hr { font-size: 10.5px; color: #8a93a0; white-space: nowrap; }
+  .bt__cell { position: relative; height: 28px; padding: 0; border: 0; border-radius: 6px; background: #eef3f6; cursor: pointer; overflow: hidden; transition: transform 160ms var(--ease-out), box-shadow 150ms ease; }
+  .bt__cell span { position: absolute; inset: 0; border-radius: inherit; background: var(--app); opacity: var(--o, 0.1); transition: opacity 400ms var(--ease-out); }
+  .bt__cell:active { transform: scale(0.94); }
+  .bt__cell.is-sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue); z-index: 1; }
+  .bt__read { display: grid; gap: 1px; padding: 10px 12px; border-radius: 10px; background: var(--app-mint); color: #0b3d36; }
+  .bt__read b { font-size: 18px; }
+  .bt__read span { font-size: 12px; }
+  @media (hover: hover) and (pointer: fine) { .bt__cell:hover { box-shadow: 0 0 0 2px #fff, 0 0 0 3px #9ab; } .bt__cell.is-sel:hover { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue); } }
+  @media (prefers-reduced-motion: reduce) { .bt__cell span { transition: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  document.querySelectorAll<HTMLElement>('[data-busy]').forEach((root) => {
+    const { days, hours, grid, ticket } = JSON.parse(root.dataset.json!) as { days: string[]; hours: string[]; grid: number[][]; ticket: number };
+    const cells = [...root.querySelectorAll<HTMLButtonElement>('.bt__cell')];
+    const rv = root.querySelector<HTMLElement>('[data-read-v]')!;
+    const rt = root.querySelector<HTMLElement>('[data-read-t]')!;
+    const segs = [...root.querySelectorAll<HTMLButtonElement>('[data-m]')];
+    const max = Math.max(...grid.flat());
+    let mode: 'appts' | 'sales' = 'appts';
+    let sel: [number, number] = [5, 5];
+    const unit = (n: number) => (mode === 'appts' ? n : n * ticket);
+    const fmt = (n: number) => (mode === 'appts' ? `${n} appointments` : `$${n}`);
+    // The busiest cell is the default pick, and the answer when the measure changes.
+    let best: [number, number] = [0, 0];
+    grid.forEach((row, r) => row.forEach((v, c) => { if (v > grid[best[0]][best[1]]) best = [r, c]; }));
+    sel = best;
+
+    const paint = () => {
+      cells.forEach((el) => {
+        const r = Number(el.dataset.r), c = Number(el.dataset.c);
+        el.style.setProperty('--o', String(0.1 + (grid[r][c] / max) * 0.9));
+        el.classList.toggle('is-sel', r === sel[0] && c === sel[1]);
+      });
+      const [r, c] = sel;
+      rv.textContent = fmt(unit(grid[r][c]));
+      rt.textContent = `${days[c]}, ${hours[r]}${r === best[0] && c === best[1] ? ' (your busiest slot)' : ''}`;
+    };
+    cells.forEach((el) => el.addEventListener('click', () => { sel = [Number(el.dataset.r), Number(el.dataset.c)]; paint(); tick(rv); }));
+    segs.forEach((b) => b.addEventListener('click', () => {
+      mode = b.dataset.m as 'appts' | 'sales';
+      segs.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      paint(); tick(rv);
+    }));
+    paint();
+  });
+</script>

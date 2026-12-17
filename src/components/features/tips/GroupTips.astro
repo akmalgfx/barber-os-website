@@ -1,0 +1,235 @@
+---
+// A group checkout in the Barber-OS POS: three barbers, three services, one tip. Choose how the tip
+// is split (by service duration, by service cost or evenly) and watch every barber's share update.
+// Styled after the POS (Register) in the light app theme. Sample barbers, services and prices.
+import Icon from '../../ui/Icon.astro';
+
+const lines = [
+  { id: 'tyrone', name: 'Tyrone Anderson', hue: 150, service: 'Skin Fade', mins: 45, price: 45 },
+  { id: 'michael', name: 'Michael Davis', hue: 200, service: 'Beard Trim', mins: 20, price: 20 },
+  { id: 'zahra', name: 'Zahra Khalid', hue: 330, service: 'Kids Cut', mins: 30, price: 25 },
+];
+const methods = [
+  { id: 'duration', label: 'By Service Duration' },
+  { id: 'cost', label: 'By Service Cost' },
+  { id: 'even', label: 'Evenly' },
+];
+const tips = [15, 20, 25];
+const data = JSON.stringify({ lines });
+---
+
+<div class="gt-wrap"><div class="gt" data-grouptips data-json={data}>
+  <div class="app gt__sale" role="group" aria-label="Sample group checkout">
+    <div class="app__bar gt__bar"><span>Group checkout</span><span class="gt__chip">3 barbers</span></div>
+    <div class="gt__pad">
+      <ul class="gt__lines">
+        {lines.map((l) => (
+          <li data-line={l.id}>
+            <span class="gt__av" style={`--h:${l.hue}`}>{l.name.split(' ').map((w) => w[0]).join('')}</span>
+            <span class="gt__sv"><b>{l.service}</b><small>{l.name}</small></span>
+            <span class="gt__dur" role="group" aria-label={`Duration for ${l.service}`}>
+              <button type="button" aria-label="Five minutes less" data-dur={`${l.id}:-5`}><Icon name="minus" size={12} /></button>
+              <output class="num" data-mins={l.id}></output>
+              <button type="button" aria-label="Five minutes more" data-dur={`${l.id}:5`}><Icon name="plus" size={12} /></button>
+            </span>
+            <b class="num gt__price">${l.price.toFixed(2)}</b>
+          </li>
+        ))}
+      </ul>
+
+      <div class="gt__tiphead"><b id="gt-tip">Tip</b><span class="num" data-tip-amt></span></div>
+      <div class="gt__tips" role="radiogroup" aria-labelledby="gt-tip">
+        {tips.map((t) => <button type="button" role="radio" aria-checked={String(t === 20)} data-tip={t}>{t}%</button>)}
+        <button type="button" role="radio" aria-checked="false" data-tip="custom">Custom</button>
+      </div>
+      <label class="gt__custom" data-custom hidden>
+        <span>Custom tip</span>
+        <span class="gt__money">$<input type="number" inputmode="decimal" min="0" max="200" step="1" value="25" data-custom-in aria-label="Custom tip in dollars" /></span>
+      </label>
+      <dl class="gt__sum">
+        <div><dt>Subtotal</dt><dd class="num" data-sub></dd></div>
+        <div><dt>Tip</dt><dd class="num" data-tip-line></dd></div>
+        <div class="gt__total"><dt>Total</dt><dd class="num" data-total></dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="app gt__split" aria-live="polite">
+    <div class="gt__pad">
+      <p class="gt__k"><Icon name="split" size={15} />Split the tip</p>
+      <div class="gt__seg" role="radiogroup" aria-label="How to split the tip">
+        {methods.map((m, i) => <button type="button" role="radio" aria-checked={String(i === 0)} data-method={m.id}>{m.label}</button>)}
+      </div>
+      <p class="gt__why" data-why></p>
+      <ul class="gt__shares">
+        {lines.map((l) => (
+          <li data-share={l.id}>
+            <span class="gt__av" style={`--h:${l.hue}`}>{l.name.split(' ').map((w) => w[0]).join('')}</span>
+            <span class="gt__nm"><b>{l.name}</b><small class="num" data-pct></small></span>
+            <b class="num gt__amt" data-amt></b>
+            <i class="gt__meter" aria-hidden="true"><i data-meter></i></i>
+          </li>
+        ))}
+      </ul>
+      <p class="gt__chk"><Icon name="check" size={14} /><span data-check></span></p>
+    </div>
+  </div>
+</div></div>
+<p class="demo-note">Change the tip, the split or a service’s time. Sample barbers, services and prices.</p>
+
+<style is:global>
+  .gt-wrap { container-type: inline-size; }
+  .gt { --g-ink: #101828; --g-ink2: #4a5565; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .gt__bar { background: var(--app-pos); font-size: 13px; font-weight: 500; }
+  .gt__chip { font-size: 11px; padding: 2px 9px; border-radius: 999px; background: rgb(255 255 255 / 0.16); }
+  .gt__pad { padding: 14px 16px 16px; display: grid; gap: 10px; align-content: start; }
+  .gt__split { display: grid; }
+  .gt__lines { list-style: none; margin: 0; padding: 0; display: grid; }
+  .gt__lines li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 56px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid #f0f1f2; }
+  .gt__av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: hsl(var(--h) 70% 93%); color: hsl(var(--h) 45% 32%); font-size: 10.5px; font-weight: 700; }
+  .gt__sv { display: grid; min-width: 0; }
+  .gt__sv b { font-weight: 600; font-size: 12.5px; }
+  .gt__sv small { font-size: 11px; color: #6b7176; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gt__price { text-align: right; font-size: 12.5px; font-weight: 600; }
+  .gt__dur { display: inline-flex; align-items: center; gap: 3px; }
+  .gt__dur button { width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; background: #f0f1f2; display: grid; place-items: center; transition: background-color 150ms ease, transform 160ms var(--ease-out), opacity 150ms ease; }
+  .gt__dur button:active { transform: scale(0.9); }
+  .gt__dur button:disabled { opacity: 0.35; transform: none; }
+  .gt__dur button:focus-visible, .gt__tips button:focus-visible, .gt__seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .gt__dur button:not(:disabled):hover { background: #e2e4e6; } }
+  .gt__dur output { min-width: 5.2ch; text-align: center; font-size: 12px; font-weight: 500; }
+
+  .gt__tiphead { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
+  .gt__tiphead b { font-size: 13px; }
+  .gt__tiphead span { font-size: 12px; color: var(--g-ink2); }
+  .gt__tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); gap: 5px; }
+  .gt__tips button { height: 34px; border: 0; border-radius: 8px; background: #fff; color: var(--g-ink); font: inherit; font-size: 12px; box-shadow: inset 0 0 0 1px #e2e2e2; transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms var(--ease-out); }
+  .gt__tips button:active { transform: scale(0.95); }
+  .gt__tips [aria-checked='true'] { background: #eef1f4; box-shadow: inset 0 0 0 1.5px var(--app); font-weight: 600; }
+  @media (hover: hover) and (pointer: fine) { .gt__tips [aria-checked='false']:hover { box-shadow: inset 0 0 0 1px #9aa0a5; } }
+  .gt__custom { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--g-ink2); }
+  .gt__custom[hidden] { display: none; }
+  .gt__money { display: flex; align-items: center; gap: 2px; height: 34px; padding: 0 10px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--app); color: var(--g-ink); font-weight: 600; }
+  .gt__money input { width: 54px; border: 0; padding: 0; font: inherit; color: inherit; background: none; outline: none; }
+  .gt__sum { margin: 0; padding: 10px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px #e2e2e2; display: grid; gap: 5px; }
+  .gt__sum div { display: flex; justify-content: space-between; color: var(--g-ink2); font-size: 12.5px; }
+  .gt__sum dd { margin: 0; color: var(--g-ink); }
+  .gt__sum .gt__total { padding-top: 6px; border-top: 1px solid #eef0f2; font-weight: 700; font-size: 14px; color: var(--g-ink); }
+
+  .gt__k { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; }
+  .gt__k svg { color: var(--ok); }
+  .gt__seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: 9px; background: #eef0f2; }
+  .gt__seg button { min-height: 34px; padding: 4px 6px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 11.5px; line-height: 1.2; color: #34414a; transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, transform 160ms var(--ease-out); }
+  .gt__seg button:active { transform: scale(0.96); }
+  .gt__seg [aria-checked='true'] { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.14); }
+  .gt__why { font-size: 12px; color: var(--g-ink2); min-height: 2.8em; }
+  .gt__shares { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .gt__shares li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 6px 0; }
+  .gt__nm { display: grid; }
+  .gt__nm b { font-weight: 500; font-size: 12.5px; }
+  .gt__nm small { font-size: 11px; color: #6b7176; }
+  .gt__amt { font-size: 17px; color: #137a45; display: inline-block; letter-spacing: -0.01em; }
+  .gt__meter { grid-column: 1 / -1; margin-top: 7px; height: 6px; border-radius: 999px; background: #eef0f2; overflow: hidden; }
+  .gt__meter i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--ok); transform-origin: left; transition: transform 420ms var(--ease-out); }
+  .gt__chk { display: flex; align-items: center; gap: 7px; padding: 8px 10px; border-radius: 8px; background: var(--ok-soft); color: #137a45; font-size: 12px; font-weight: 600; }
+  .gt__chk svg { flex: none; }
+
+  @container (max-width: 700px) { .gt { grid-template-columns: 1fr; } }
+  @container (max-width: 420px) {
+    .gt__lines li { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .gt__dur { grid-column: 2; grid-row: 2; }
+    .gt__price { grid-column: 3; grid-row: 1 / span 2; }
+    .gt__av { grid-row: 1 / span 2; }
+    .gt__pad { padding: 12px; }
+    .gt__seg button { font-size: 11px; padding: 4px 3px; }
+  }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type Line = { id: string; name: string; service: string; mins: number; price: number };
+  const root = document.querySelector<HTMLElement>('[data-grouptips]')!;
+  const { lines } = JSON.parse(root.dataset.json!) as { lines: Line[] };
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const money = (n: number) => `$${n.toFixed(2)}`;
+  const customBox = $('[data-custom]');
+  const customIn = $<HTMLInputElement>('[data-custom-in]');
+  const why: Record<string, string> = {
+    duration: 'Each barber’s share follows how long their service took.',
+    cost: 'Each barber’s share follows what their service cost.',
+    even: 'Every barber on the checkout gets the same share.',
+  };
+  let pick: number | 'custom' = 20;
+  let method = 'duration';
+  let first = true;
+
+  // Split in cents, handing out any leftover cent to the biggest remainders so shares add up exactly.
+  const split = (tipCents: number, weights: number[]) => {
+    const sum = weights.reduce((a, b) => a + b, 0) || 1;
+    const raw = weights.map((w) => (tipCents * w) / sum);
+    const out = raw.map(Math.floor);
+    let left = tipCents - out.reduce((a, b) => a + b, 0);
+    raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left-- > 0) out[i]++; });
+    return out;
+  };
+
+  const render = () => {
+    const sub = lines.reduce((a, l) => a + l.price, 0);
+    const custom = Math.max(0, Math.min(200, Number(customIn.value) || 0));
+    const tipCents = Math.round((pick === 'custom' ? custom : (sub * pick) / 100) * 100);
+    const tip = tipCents / 100;
+    customBox.hidden = pick !== 'custom';
+    $('[data-tip-amt]').textContent = pick === 'custom' ? money(tip) : `${money(tip)} (${pick}%)`;
+    $('[data-sub]').textContent = money(sub);
+    $('[data-tip-line]').textContent = money(tip);
+    $('[data-total]').textContent = money(sub + tip);
+    $('[data-why]').textContent = why[method];
+
+    const w = lines.map((l) => (method === 'duration' ? l.mins : method === 'cost' ? l.price : 1));
+    const shares = split(tipCents, w);
+    const sum = w.reduce((a, b) => a + b, 0) || 1;
+    lines.forEach((l, i) => {
+      const li = $(`[data-share="${l.id}"]`);
+      const amt = li.querySelector<HTMLElement>('[data-amt]')!;
+      const t = money(shares[i] / 100);
+      if (amt.textContent !== t) { amt.textContent = t; if (!first) tick(amt); }
+      li.querySelector<HTMLElement>('[data-pct]')!.textContent = `${Math.round((w[i] / sum) * 100)}% of the tip`;
+      li.querySelector<HTMLElement>('[data-meter]')!.style.transform = `scaleX(${w[i] / sum})`;
+      const o = $<HTMLOutputElement>(`[data-mins="${l.id}"]`);
+      o.textContent = `${l.mins} min`;
+      root.querySelectorAll<HTMLButtonElement>(`[data-dur^="${l.id}:"]`).forEach((b) => (b.disabled = l.mins + Number(b.dataset.dur!.split(':')[1]) < 5 || l.mins + Number(b.dataset.dur!.split(':')[1]) > 120));
+    });
+    $('[data-check]').textContent = `${money(shares.reduce((a, b) => a + b, 0) / 100)} split between ${lines.length} barbers, to the cent`;
+    first = false;
+  };
+
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const tipBtn = t.closest<HTMLElement>('[data-tip]');
+    if (tipBtn) {
+      root.querySelectorAll('[data-tip]').forEach((x) => x.setAttribute('aria-checked', String(x === tipBtn)));
+      pick = tipBtn.dataset.tip === 'custom' ? 'custom' : Number(tipBtn.dataset.tip);
+      render();
+      tick($('[data-total]'));
+      if (pick === 'custom') customIn.focus({ preventScroll: true });
+      return;
+    }
+    const m = t.closest<HTMLElement>('[data-method]');
+    if (m) {
+      method = m.dataset.method!;
+      root.querySelectorAll('[data-method]').forEach((x) => x.setAttribute('aria-checked', String(x === m)));
+      render();
+      return;
+    }
+    const d = t.closest<HTMLButtonElement>('[data-dur]');
+    if (d && !d.disabled) {
+      const [id, delta] = d.dataset.dur!.split(':');
+      const l = lines.find((x) => x.id === id)!;
+      l.mins = Math.max(5, Math.min(120, l.mins + Number(delta)));
+      render();
+      tick($(`[data-mins="${id}"]`));
+    }
+  });
+  customIn.addEventListener('input', render);
+  render();
+</script>

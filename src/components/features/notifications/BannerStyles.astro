@@ -1,0 +1,25 @@
+---
+// Shared look of the push banner (see banner.ts). Rendered by every notifications demo; Astro emits it once.
+---
+<style is:global>
+  .nt-ban { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 22px; background: rgb(38 38 40 / 0.94); color: #f2f2f4; box-shadow: 0 12px 30px -14px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.06); font-size: 12.5px; line-height: 1.35; }
+  .nt-ban__tile { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex: none; background: linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+  .nt-ban__tile img { height: 15px; width: auto; }
+  .nt-ban p { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; min-width: 0; margin: 0; }
+  .nt-ban b { font-weight: 600; }
+  .nt-ban small { color: rgb(255 255 255 / 0.5); font-size: 11px; align-self: center; }
+  .nt-ban__msg { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 7px; color: #e8e8ec; }
+  .nt-ban__em { flex: none; width: 18px; height: 18px; margin-top: 0; border-radius: 5px; display: grid; place-items: center; color: #fff; }
+  .nt-ban__em--new { background: #ff453a; }
+  .nt-ban__em--cancel { background: #ff453a; }
+  .nt-ban__em--low { background: #ffc20a; color: #2f2300; }
+  .nt-ban.is-in { animation: nt-in 420ms var(--ease-out) both; }
+  .nt-ban.is-out { animation: nt-out 220ms var(--ease-out) both; }
+  @keyframes nt-in { from { opacity: 0; transform: translateY(-14px) scale(0.96); } }
+  @keyframes nt-out { to { opacity: 0; transform: translateY(-10px) scale(0.98); } }
+  @media (prefers-reduced-motion: reduce) {
+    .nt-ban.is-in { animation: nt-fade 200ms ease both; }
+    .nt-ban.is-out { animation: nt-fade 160ms ease reverse both; }
+    @keyframes nt-fade { from { opacity: 0; } }
+  }
+</style>

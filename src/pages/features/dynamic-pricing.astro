@@ -1,0 +1,61 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import PriceWindows from '../../components/features/dynamic-pricing/PriceWindows.astro';
+import DayTimeline from '../../components/features/dynamic-pricing/DayTimeline.astro';
+import SlotPrices from '../../components/features/dynamic-pricing/SlotPrices.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include Dynamic Pricing?', 'Dynamic Pricing is on the Solo and Elite plans. It isn’t part of the free Online Booking plan.'],
+  ['How do I set a price for a certain time?', 'Pick a service, pick when, and set the price. A window can sit above or below your normal rate, adjusted by a dollar amount or a percentage.'],
+  ['What happens outside the windows I set?', 'The service goes back to its normal price on its own, so there’s nothing to switch off when a window ends.'],
+  ['Do I have to rebuild my service menu?', 'No. You can change a price whenever you want and it applies from that point forward. There’s no editing it back after the weekend.'],
+  ['How do clients see the price?', 'Clients see the price on each slot while they’re picking a time, with an arrow showing whether it’s above or below your normal rate. The price on the slot is the price they pay.'],
+  ['Can I raise prices as well as lower them?', 'Yes. A busy Saturday afternoon can sit higher than the same cut on a Tuesday morning, and a quiet window can sit lower to fill the chair.'],
+];
+---
+
+<FeaturePage
+  slug="dynamic-pricing"
+  title="Dynamic Pricing for Barbershops | Barber-OS"
+  description="Set a different price for any day or time. Clients see the price on every slot as they book. Included on the Solo and Elite plans."
+  heading="Set A Different Price For Any Day Or Time"
+  lede="Pick a service, pick when, set the price. Saturday at 2pm can sit higher than the same cut on a Tuesday morning, and outside your windows the service goes back to its normal price on its own."
+  note="On the Solo and Elite plans."
+  faq={faq}
+  ctaHeading="Price Every Hour Your Way"
+>
+  <PriceWindows slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="clock" size={15} /> Price Windows</p>
+      <h2 class="h2">Set A Price For Any Day Or Time</h2>
+      <p class="lede">Choose a service, choose when, and set the price. Change it whenever you want and it applies from that point forward, with no rebuilding your service menu and no editing it back after the weekend.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Any service, any day, any time window</li>
+        <li><Icon name="check" />Go above or below your rate by a dollar amount or a percentage</li>
+        <li><Icon name="check" />Back to the normal price outside your windows</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <DayTimeline />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="calendarPlay" size={15} /> Online Booking</p>
+      <h2 class="h2">Clients Book At The Price You Set</h2>
+      <p class="lede">Clients see the price on each slot while they’re picking a time, with an arrow showing whether it’s above or below your normal rate. The price on the slot is the price they pay.</p>
+      <ul class="checks">
+        <li><Icon name="check" />A price on every slot, no surprises at checkout</li>
+        <li><Icon name="check" />An arrow for above or below your normal rate</li>
+        <li><Icon name="check" />Pick any service and see its price on every slot</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <SlotPrices />
+    </div>
+  </article>
+</FeaturePage>

@@ -1,0 +1,21 @@
+---
+// Shell for the Activity Timeline card. Behaviour lives in ./ui.ts, mounted by the parent demo.
+import Icon from '../../ui/Icon.astro';
+import ClientUI from './ClientUI.astro';
+---
+<ClientUI />
+<section class="cl-card cl-tl" data-cl-tl>
+  <div class="cl-tl__head">
+    <h3 class="cl-h">Activity Timeline</h3>
+    <span class="cl-select">
+      <select aria-label="Filter activity" data-filter>
+        <option value="all">All activities</option>
+        <option value="appt">Appointments</option>
+        <option value="buy">Purchases</option>
+      </select>
+      <Icon name="chevronDown" size={14} />
+    </span>
+  </div>
+  <div class="cl-tl__body" data-list></div>
+  <p class="cl-toast" role="status" data-toast></p>
+</section>

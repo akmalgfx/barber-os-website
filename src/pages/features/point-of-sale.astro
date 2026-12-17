@@ -1,0 +1,109 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import AppBand from '../../components/AppBand.astro';
+import Register from '../../components/features/pos/Register.astro';
+import CashDrawer from '../../components/features/pos/CashDrawer.astro';
+import Devices from '../../components/features/pos/Devices.astro';
+import { APPS } from '../../data/site';
+import { allHardware, money } from '../../data/hardware';
+
+const faq: [string, string][] = [
+  ['Which plans include the POS?', 'The Point Of Sale and the POS app are included on the Solo and Elite plans, along with in-store product sales.'],
+  ['What devices can I run it on?', 'A laptop, an iPad, an Android tablet or a phone. The Barber-OS POS app is on the App Store and Google Play.'],
+  ['Do I need to buy hardware?', 'No. Start with what you own and add hardware when the shop needs it. Card terminals start at $299, and cash drawers, receipt printers and barcode scanners are $79 each.'],
+  ['What does it cost to take a card?', '2.2% + $0.20 per credit card payment and $0.20 per Interac payment. High-volume shops can contact us for custom pricing.'],
+  ['Can I sell products at checkout?', 'Yes. Add products to any sale. With a barcode scanner, scan a product to sell it and the stock count updates with it.'],
+];
+
+const kit = ['s1f2', 'cash-drawer', 'receipt-printer', 'barcode-scanner'].map((id) => allHardware.find((h) => h.id === id)!);
+---
+
+<FeaturePage
+  slug="point-of-sale"
+  title="Barbershop POS System | Barber-OS"
+  description="A barbershop POS for services, products and gift cards. Take terminal, cash or split payments on a laptop, tablet or phone. On Solo and Elite."
+  heading="Check Out Every Client In Seconds"
+  lede="Services, products, gift cards and today’s appointments in one sale. Take card, cash, gift card or a split, then send the receipt and get back to the chair."
+  note="Included on the Solo and Elite plans."
+  faq={faq}
+  ctaHeading="Get Paid Before They Leave The Chair"
+>
+  <Register slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="cash" size={15} /> Cash Tracking</p>
+      <h2 class="h2">Keep Track Of Every Dollar</h2>
+      <p class="lede">Every cash sale and pay-out is logged against the drawer, so at close you know exactly what should be in it.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Change worked out at checkout</li>
+        <li><Icon name="check" />Pay-outs logged with who took them</li>
+        <li><Icon name="check" />Count at close and see if it’s over or short</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <CashDrawer />
+    </div>
+  </article>
+
+  <article class="feature feature--wide" data-reveal>
+    <div class="feature__copy feature__copy--split">
+      <div>
+        <p class="pill feature__tag"><Icon name="terminal" size={15} /> Any Device</p>
+        <h2 class="h2">One POS On Every Device</h2>
+      </div>
+      <p class="lede">Run the Barber-OS POS on a laptop, an iPad, an Android tablet or a phone. Start with what you already own and add hardware when the shop needs it.</p>
+    </div>
+    <div class="feature__stage">
+      <Devices />
+    </div>
+  </article>
+
+  <Fragment slot="extra">
+    <section class="pos-kit" aria-labelledby="pos-kit-h">
+      <div class="wrap">
+        <div class="pos-kit__head" data-reveal>
+          <h2 class="h3" id="pos-kit-h">Add Hardware When You’re Ready</h2>
+          <a class="link" href="/pos-hardware">See all POS hardware <Icon name="arrowRight" size={16} /></a>
+        </div>
+        <ul class="pos-kit__grid" data-reveal>
+          {kit.map((h) => (
+            <li>
+              <a class="glass pos-kit__card" href={`/pos-hardware#${h.id === 's1f2' ? 'terminals' : 'countertop'}`}>
+                <img src={h.imgs[0].src} alt={h.imgs[0].alt} width="320" height="240" loading="lazy" decoding="async" />
+                <span class="pos-kit__name">{h.name}</span>
+                <span class="pos-kit__price">{money(h.price)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <AppBand
+      title="Get The Barber-OS POS App"
+      text="Check clients out from an iPad, an Android tablet or a phone. Included on the Solo and Elite plans."
+      mark="/img/apps/mark-pos.png"
+      app="Barber-OS POS"
+      links={APPS.pos}
+      accent="19 163 74"
+    />
+  </Fragment>
+</FeaturePage>
+
+<style>
+  .pos-kit { padding-top: clamp(8px, 2vw, 24px); padding-bottom: clamp(24px, 4vw, 48px); }
+  .pos-kit__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .pos-kit__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .pos-kit__card {
+    display: grid; gap: 4px; padding: 10px 10px 14px; height: 100%; color: var(--ink); text-decoration: none;
+    transition: transform 220ms var(--ease-out), box-shadow 220ms ease;
+  }
+  .pos-kit__card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; margin-bottom: 8px; background: #fff; border-radius: 12px; }
+  .pos-kit__name, .pos-kit__price { padding: 0 4px; }
+  .pos-kit__name { font-weight: 600; font-size: 0.975rem; letter-spacing: -0.01em; }
+  .pos-kit__price { color: var(--ink-2); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  @media (hover: hover) and (pointer: fine) { .pos-kit__card:hover { transform: translateY(-3px); } }
+  @media (max-width: 860px) { .pos-kit__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

@@ -1,0 +1,165 @@
+---
+// Cash drawer for the day: every cash sale and pay-out logged against the drawer,
+// then a count at close that shows if the drawer is over, short or balanced. Sample data.
+import Icon from '../../ui/Icon.astro';
+
+const FLOAT = 150;
+const moves = [
+  { t: '10:12 AM', label: 'Gentleman’s Haircut', sub: 'Sale #123452', amt: 36.75 },
+  { t: '11:40 AM', label: 'Buzz Cut + Agiva Paste', sub: 'Sale #123455', amt: 63.0 },
+  { t: '12:15 PM', label: 'Paid out: shop supplies', sub: 'Tyrone Anderson', amt: -18.4 },
+  { t: '1:05 PM', label: 'Skin Fade', sub: 'Sale #123459', amt: 47.25 },
+  { t: '2:30 PM', label: 'Beard Trim', sub: 'Sale #123461', amt: 21.0 },
+];
+const expected = Math.round((FLOAT + moves.reduce((a, m) => a + m.amt, 0)) * 100) / 100;
+// Starts one $20 short, so a single tap balances it.
+const denoms = [
+  { v: 50, n: 2, label: '$50' },
+  { v: 20, n: 5, label: '$20' },
+  { v: 10, n: 4, label: '$10' },
+  { v: 5, n: 5, label: '$5' },
+  { v: 2, n: 5, label: '$2' },
+  { v: 1, n: 4, label: '$1' },
+  { v: 0.1, n: 6, label: '10¢' },
+];
+const money = (n: number) => `${n < 0 ? '−' : ''}$${Math.abs(n).toFixed(2)}`;
+---
+
+<div class="dr-wrap"><div class="dr" data-drawer data-expected={expected}>
+  <div class="app dr__log">
+    <div class="dr__h">
+      <span class="dr__ico"><Icon name="cash" size={16} /></span>
+      <span><b>Cash drawer</b><small>Opened 9:00 AM · Front desk</small></span>
+      <span class="dr__live">Open</span>
+    </div>
+    <ul class="dr__moves">
+      <li class="dr__float"><span><b>Opening float</b><small>9:00 AM</small></span><span class="num">{money(FLOAT)}</span></li>
+      {moves.map((m) => (
+        <li><span><b>{m.label}</b><small>{m.t} · {m.sub}</small></span><span class:list={['num', { 'is-out': m.amt < 0 }]}>{m.amt > 0 ? '+' : ''}{money(m.amt)}</span></li>
+      ))}
+    </ul>
+    <div class="dr__exp"><span>Expected in drawer</span><b class="num">{money(expected)}</b></div>
+  </div>
+
+  <div class="app dr__count">
+    <p class="dr__ch">Count the drawer</p>
+    <ul class="dr__denoms">
+      {denoms.map((d) => (
+        <li>
+          <span class="dr__d">{d.label}</span>
+          <span class="dr__step" role="group" aria-label={`${d.label} count`}>
+            <button type="button" aria-label={`One fewer ${d.label}`} data-dr-step="-1" data-v={d.v}><Icon name="minus" size={13} /></button>
+            <output class="num" data-dr-n={d.v}>{d.n}</output>
+            <button type="button" aria-label={`One more ${d.label}`} data-dr-step="1" data-v={d.v}><Icon name="plus" size={13} /></button>
+          </span>
+          <span class="num dr__sub" data-dr-sub={d.v}>{money(d.v * d.n)}</span>
+        </li>
+      ))}
+    </ul>
+    <div class="dr__res">
+      <div><span>Counted</span><b class="num" data-dr-counted></b></div>
+      <p class="dr__diff" data-dr-diff aria-live="polite"></p>
+    </div>
+    <button type="button" class="app-btn dr__close" data-dr-close>Close drawer</button>
+  </div>
+</div></div>
+<p class="demo-note">Count the drawer to see if it’s over, short or balanced. Sample data.</p>
+
+<style is:global>
+  .dr-wrap { container-type: inline-size; }
+  .dr { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .dr__log, .dr__count { padding: 14px; display: grid; gap: 10px; }
+  .dr__h { display: flex; align-items: center; gap: 10px; }
+  .dr__h > span:nth-child(2) { display: grid; }
+  .dr__h b { font-weight: 600; font-size: 13.5px; }
+  .dr__h small { font-size: 11.5px; color: #5f6b72; }
+  .dr__ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--app-mint); color: var(--app-pos); flex: none; }
+  .dr__live { margin-left: auto; font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #e7f6ee; color: #137a45; transition: background-color 200ms ease, color 200ms ease; }
+  .dr.is-closed .dr__live { background: #eef0f2; color: #4b5257; }
+  .dr__moves { list-style: none; margin: 0; padding: 0; display: grid; }
+  .dr__moves li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid #f0f1f2; }
+  .dr__moves li > span:first-child { display: grid; min-width: 0; }
+  .dr__moves b { font-weight: 500; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dr__moves small { font-size: 11px; color: #6b7176; }
+  .dr__moves .num { font-size: 12.5px; color: #137a45; white-space: nowrap; }
+  .dr__moves .num.is-out { color: #b42318; }
+  .dr__moves .dr__float .num { color: #111; }
+  .dr__exp { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px; border-radius: 8px; background: #f4f6f5; font-size: 12.5px; color: #34414a; }
+  .dr__exp b { font-size: 17px; color: #111; }
+
+  .dr__ch { font-weight: 600; font-size: 13.5px; }
+  .dr__denoms { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .dr__denoms li { display: grid; grid-template-columns: 44px auto 1fr; align-items: center; gap: 10px; }
+  .dr__d { font-size: 12.5px; font-weight: 600; color: #34414a; }
+  .dr__step { display: inline-flex; align-items: center; gap: 4px; }
+  .dr__step button { width: 26px; height: 26px; border-radius: 50%; border: 0; padding: 0; background: #f0f1f2; color: #111; display: grid; place-items: center; transition: background-color 150ms ease, transform 160ms var(--ease-out); }
+  .dr__step button:active { transform: scale(0.9); }
+  .dr__step button:disabled { opacity: 0.35; transform: none; }
+  @media (hover: hover) and (pointer: fine) { .dr__step button:not(:disabled):hover { background: #e2e4e6; } }
+  .dr__step output { min-width: 2ch; text-align: center; font-size: 13px; font-weight: 600; }
+  .dr__sub { justify-self: end; font-size: 12px; color: #4b5257; }
+  .dr__res { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid #eceeef; }
+  .dr__res div { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; color: #34414a; }
+  .dr__res b { font-size: 17px; color: #111; display: inline-block; }
+  .dr__diff { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; transition: background-color 200ms ease, color 200ms ease; }
+  .dr__diff.is-short { background: #fdecec; color: #b42318; }
+  .dr__diff.is-over { background: #fff4e5; color: #9a5b00; }
+  .dr__diff.is-even { background: #e7f6ee; color: #137a45; }
+  .dr__close { background: var(--app-pos); height: 36px; }
+
+  @container (max-width: 480px) { .dr { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  const root = document.querySelector<HTMLElement>('[data-drawer]')!;
+  const expected = Number(root.dataset.expected);
+  const counted = root.querySelector<HTMLElement>('[data-dr-counted]')!;
+  const diff = root.querySelector<HTMLElement>('[data-dr-diff]')!;
+  const close = root.querySelector<HTMLButtonElement>('[data-dr-close]')!;
+  const money = (n: number) => `$${Math.abs(n).toFixed(2)}`;
+  const outs = [...root.querySelectorAll<HTMLOutputElement>('[data-dr-n]')];
+
+  const update = () => {
+    let sum = 0;
+    outs.forEach((o) => {
+      const v = Number(o.dataset.drN);
+      const n = Number(o.textContent);
+      sum += v * n;
+      root.querySelector(`[data-dr-sub="${o.dataset.drN}"]`)!.textContent = money(v * n);
+      root.querySelector<HTMLButtonElement>(`[data-dr-step="-1"][data-v="${o.dataset.drN}"]`)!.disabled = n === 0 || root.classList.contains('is-closed');
+      root.querySelector<HTMLButtonElement>(`[data-dr-step="1"][data-v="${o.dataset.drN}"]`)!.disabled = root.classList.contains('is-closed');
+    });
+    sum = Math.round(sum * 100) / 100;
+    if (counted.textContent !== money(sum)) { counted.textContent = money(sum); tick(counted); }
+    const d = Math.round((sum - expected) * 100) / 100;
+    diff.className = 'dr__diff ' + (d === 0 ? 'is-even' : d < 0 ? 'is-short' : 'is-over');
+    diff.textContent = d === 0 ? 'Balanced. The drawer matches every sale.' : `${money(d)} ${d < 0 ? 'short' : 'over'}`;
+    return d;
+  };
+
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-dr-step]');
+    if (!b) return;
+    const o = root.querySelector<HTMLOutputElement>(`[data-dr-n="${b.dataset.v}"]`)!;
+    o.textContent = String(Math.max(0, Number(o.textContent) + Number(b.dataset.drStep)));
+    update();
+  });
+
+  close.addEventListener('click', () => {
+    if (root.classList.contains('is-closed')) {
+      root.classList.remove('is-closed');
+      root.querySelector('.dr__live')!.textContent = 'Open';
+      close.textContent = 'Close drawer';
+      update();
+      return;
+    }
+    root.classList.add('is-closed');
+    root.querySelector('.dr__live')!.textContent = 'Closed';
+    close.textContent = 'Reopen drawer';
+    const d = update();
+    diff.textContent = d === 0 ? 'Drawer closed and balanced.' : `Drawer closed ${money(d)} ${d < 0 ? 'short' : 'over'}.`;
+  });
+
+  update();
+</script>

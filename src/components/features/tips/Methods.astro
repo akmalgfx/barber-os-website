@@ -1,0 +1,136 @@
+---
+// The three ways Barber-OS splits a group checkout's tip: by service duration, by service cost or
+// evenly. One sample checkout, one tip, three methods side by side. Sample barbers and prices.
+import Icon from '../../ui/Icon.astro';
+
+const lines = [
+  { id: 'tyrone', name: 'Tyrone', hue: 150, service: 'Skin Fade', mins: 60, price: 45 },
+  { id: 'michael', name: 'Michael', hue: 200, service: 'Hot Towel Shave', mins: 20, price: 40 },
+  { id: 'zahra', name: 'Zahra', hue: 330, service: 'Beard Trim', mins: 20, price: 20 },
+];
+const methods = [
+  { id: 'duration', icon: 'clock', label: 'Service Duration', text: 'Whoever spent longer in the chair earns more of the tip.' },
+  { id: 'cost', icon: 'tag', label: 'Service Cost', text: 'Bigger tickets earn bigger shares.' },
+  { id: 'even', icon: 'split', label: 'Evenly', text: 'Every barber gets the same share.' },
+];
+---
+
+<div class="tm-wrap"><div class="app tm" data-methods data-json={JSON.stringify({ lines })}>
+  <ul class="tm__lines" aria-label="Group checkout">
+    {lines.map((l) => (
+      <li><span class="tm__av" style={`--h:${l.hue}`}>{l.name[0]}</span><span class="tm__sv"><b>{l.service}</b><small>{l.name}</small></span><small class="num">{l.mins} min</small><b class="num">${l.price.toFixed(2)}</b></li>
+    ))}
+  </ul>
+
+  <label class="tm__tip">
+    <span class="tm__lbl">Tip on this checkout <output class="num" data-tip-out></output></span>
+    <input type="range" min="5" max="60" step="1" value="20" data-tip />
+  </label>
+
+  <div class="tm__opts" role="radiogroup" aria-label="Split method">
+    {methods.map((m, i) => (
+      <button type="button" role="radio" aria-checked={String(i === 0)} data-m={m.id}>
+        <span class="tm__ico"><Icon name={m.icon} size={17} /></span>
+        <b>{m.label}</b>
+        <small>{m.text}</small>
+      </button>
+    ))}
+  </div>
+
+  <ul class="tm__shares" aria-live="polite">
+    {lines.map((l) => (
+      <li data-share={l.id}>
+        <span class="tm__av" style={`--h:${l.hue}`}>{l.name[0]}</span>
+        <span class="tm__track" aria-hidden="true"><i data-bar></i></span>
+        <b class="num" data-amt></b>
+      </li>
+    ))}
+  </ul>
+</div></div>
+<p class="demo-note">Pick a method to see how the same tip is split. Sample checkout.</p>
+
+<style is:global>
+  .tm-wrap { container-type: inline-size; }
+  .tm { padding: 16px; display: grid; gap: 14px; }
+  .tm__lines { list-style: none; margin: 0; padding: 0; display: grid; }
+  .tm__lines li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 62px; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f1f2; font-size: 12.5px; }
+  .tm__lines li > b { text-align: right; font-weight: 600; }
+  .tm__lines small { color: #6b7176; font-size: 11.5px; }
+  .tm__sv { display: grid; min-width: 0; }
+  .tm__sv b { font-weight: 600; }
+  .tm__av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; background: hsl(var(--h) 70% 93%); color: hsl(var(--h) 45% 32%); font-size: 11px; font-weight: 700; }
+  .tm__tip { display: grid; gap: 8px; }
+  .tm__lbl { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: #34414a; }
+  .tm__lbl output { color: #111; font-size: 14px; }
+  .tm input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px; outline-offset: 6px; background: linear-gradient(to right, var(--app-pos) var(--p, 50%), #e3e5e7 var(--p, 50%)); }
+  .tm input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25), inset 0 0 0 1px rgb(0 0 0 / 0.06); cursor: grab; transition: transform 160ms var(--ease-out); }
+  .tm input[type='range']:active::-webkit-slider-thumb { transform: scale(1.12); cursor: grabbing; }
+  .tm input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); }
+
+  .tm__opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tm__opts button { display: grid; justify-items: start; align-content: start; gap: 4px; padding: 12px; border: 0; border-radius: 12px; background: #fff; text-align: left; font: inherit; color: #111; box-shadow: inset 0 0 0 1px #e2e2e2; transition: background-color 200ms ease, box-shadow 200ms ease, transform 160ms var(--ease-out); }
+  .tm__opts button:active { transform: scale(0.97); }
+  .tm__opts button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .tm__opts b { font-size: 12.5px; font-weight: 600; }
+  .tm__opts small { font-size: 11px; line-height: 1.35; color: #5f6b72; }
+  .tm__ico { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #eef0f2; color: #34414a; margin-bottom: 4px; transition: background-color 200ms ease, color 200ms ease; }
+  .tm__opts [aria-checked='true'] { background: var(--app-mint); box-shadow: inset 0 0 0 1.5px var(--app); }
+  .tm__opts [aria-checked='true'] .tm__ico { background: var(--app); color: #fff; }
+  @media (hover: hover) and (pointer: fine) { .tm__opts [aria-checked='false']:hover { box-shadow: inset 0 0 0 1px #9aa0a5; } }
+
+  .tm__shares { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .tm__shares li { display: grid; grid-template-columns: auto minmax(0, 1fr) 64px; align-items: center; gap: 10px; }
+  .tm__shares b { text-align: right; font-size: 14px; color: #137a45; display: inline-block; }
+  .tm__track { height: 10px; border-radius: 999px; background: #eef0f2; overflow: hidden; }
+  .tm__track i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--ok); transform-origin: left; transition: transform 420ms var(--ease-out); }
+
+  @container (max-width: 460px) {
+    .tm__opts { grid-template-columns: 1fr; }
+    .tm__opts button { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; }
+    .tm__ico { grid-row: span 2; margin: 0; }
+  }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  const root = document.querySelector<HTMLElement>('[data-methods]')!;
+  const { lines } = JSON.parse(root.dataset.json!) as { lines: { id: string; mins: number; price: number }[] };
+  const tipIn = root.querySelector<HTMLInputElement>('[data-tip]')!;
+  const out = root.querySelector<HTMLElement>('[data-tip-out]')!;
+  let method = 'duration';
+  let init = false;
+
+  const split = (cents: number, w: number[]) => {
+    const sum = w.reduce((a, b) => a + b, 0) || 1;
+    const raw = w.map((x) => (cents * x) / sum);
+    const o = raw.map(Math.floor);
+    let left = cents - o.reduce((a, b) => a + b, 0);
+    raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left-- > 0) o[i]++; });
+    return o;
+  };
+  const render = () => {
+    const tip = Number(tipIn.value);
+    tipIn.style.setProperty('--p', `${((tip - Number(tipIn.min)) / (Number(tipIn.max) - Number(tipIn.min))) * 100}%`);
+    out.textContent = `$${tip.toFixed(2)}`;
+    const w = lines.map((l) => (method === 'duration' ? l.mins : method === 'cost' ? l.price : 1));
+    const sum = w.reduce((a, b) => a + b, 0);
+    const shares = split(tip * 100, w);
+    lines.forEach((l, i) => {
+      const li = root.querySelector(`[data-share="${l.id}"]`)!;
+      const a = li.querySelector<HTMLElement>('[data-amt]')!;
+      const t = `$${(shares[i] / 100).toFixed(2)}`;
+      if (a.textContent !== t) { a.textContent = t; if (init) tick(a); }
+      li.querySelector<HTMLElement>('[data-bar]')!.style.transform = `scaleX(${w[i] / sum})`;
+    });
+  };
+  tipIn.addEventListener('input', render);
+  root.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) =>
+    b.addEventListener('click', () => {
+      method = b.dataset.m!;
+      root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      render();
+    })
+  );
+  render();
+  init = true;
+</script>

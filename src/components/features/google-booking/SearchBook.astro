@@ -1,0 +1,311 @@
+---
+// Book from Google search, start to finish. Left: the shop's Business Profile on a phone, with the
+// Book online button (recreated from "GOOGLE BOOK NOW.png"); tapping it opens the booking sheet over
+// the results, so the client never leaves the search page. Right: the Barber-OS calendar, where the
+// new appointment lands, with the "New Appointment" push (from "APP NOTIFICATION - New Appointment.png").
+// Sample shop, barbers, clients and prices.
+import Icon from '../../ui/Icon.astro';
+import ProfileCard from './ProfileCard.astro';
+---
+
+<div class="gs" data-gsearch>
+  <div class="gs__stage">
+    <div class="gs__phone">
+      <div class="gs__screen">
+        <span class="gs__island" aria-hidden="true"></span>
+        <div class="gs__page">
+          <p class="gs__search"><Icon name="search" size={15} />barber near me</p>
+          <ProfileCard>
+            <button slot="cta" type="button" class="gc__book" data-gs-open><Icon name="calendar" size={18} />Book online</button>
+          </ProfileCard>
+        </div>
+        <div class="gs__scrim" data-gs-scrim></div>
+        <section class="gs__sheet" role="dialog" aria-label="Book online" data-gs-sheet inert>
+          <span class="gs__grab" aria-hidden="true"></span>
+          <header class="gs__head">
+            <button type="button" class="gs__ico" data-gs-back aria-label="Back"><Icon name="chevronLeft" size={14} /></button>
+            <span class="gs__dots" data-gs-dots aria-hidden="true"><i>1</i><i>2</i><i>3</i></span>
+            <button type="button" class="gs__ico" data-gs-close aria-label="Close"><Icon name="close" size={14} /></button>
+          </header>
+          <div class="gs__body" data-gs-body aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="gs__side">
+      <div class="gs__slot" aria-live="polite">
+        <div class="gs__toast is-off" data-gs-toast>
+          <span class="gs__tile"><img src="/img/bos-mark-light.png" alt="" width="40" height="40" /></span>
+          <p><b>Barber-OS</b><small>Just now</small><span><Icon name="calendar" size={14} />New Appointment has been booked at Steel Edge Barbershop.</span></p>
+        </div>
+      </div>
+      <div class="app gs__app">
+        <div class="app__bar">
+          <span class="gs__tile gs__tile--sm"><img src="/img/bos-mark-light.png" alt="" width="40" height="40" /></span>
+          <span class="app__icons"><Icon name="chat" /><Icon name="bell" /><Icon name="help" /></span>
+        </div>
+        <div class="gs__day">
+          <p class="gs__dayh"><b data-gs-dayname>Today</b><small data-gs-daydate></small></p>
+          <ul class="gs__rows" data-gs-rows></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Tap Book online and make a booking. It lands in the calendar. Sample shop and data.</p>
+
+<style is:global>
+  .gs { --g-ink: #101828; --g-ink2: #4a5565; --g-line: #e2e2e2; --g-pri: #003242; container-type: inline-size; }
+  .gs__stage {
+    display: grid; grid-template-columns: 290px minmax(0, 380px); justify-content: center; align-items: center; gap: clamp(20px, 5cqi, 56px);
+    padding: clamp(20px, 4cqi, 48px); border-radius: 24px;
+    background: radial-gradient(110% 90% at 50% 0%, rgb(18 109 251 / 0.07), transparent 70%), rgb(240 243 248 / 0.7);
+    box-shadow: inset 0 0 0 1px var(--line-2, #e6e8ec);
+  }
+
+  .gs__phone { padding: 9px; border-radius: 46px; background: linear-gradient(150deg, #3a3b3f, #121214); box-shadow: var(--shadow-ui), inset 0 0 0 1.5px #55575c; }
+  .gs__screen { position: relative; height: 560px; border-radius: 38px; overflow: hidden; background: #171717; color: var(--g-ink); font-size: 12.5px; line-height: 1.35; }
+  .gs__island { position: absolute; z-index: 4; top: 9px; left: 50%; translate: -50% 0; width: 82px; height: 23px; border-radius: 14px; background: #000; }
+  .gs__page { height: 100%; padding: 48px 10px 0; display: grid; gap: 12px; align-content: start; }
+  .gs__search { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 14px; border-radius: 999px; background: #303134; color: #e8eaed; font-size: 13.5px; }
+  .gs__search svg { color: #9aa0a6; }
+
+  .gs__scrim { position: absolute; z-index: 2; inset: 0; background: rgb(0 0 0 / 0.55); opacity: 0; pointer-events: none; transition: opacity 260ms ease; }
+  .gs.is-open .gs__scrim { opacity: 1; pointer-events: auto; }
+  .gs__sheet {
+    position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 372px; padding: 8px 14px 18px; border-radius: 22px 22px 0 0; background: #fff;
+    display: grid; grid-template-rows: auto auto 1fr; gap: 4px; box-shadow: 0 -10px 30px -12px rgb(0 0 0 / 0.5);
+    translate: 0 102%; transition: translate 320ms var(--ease-out); overflow: hidden;
+  }
+  .gs.is-open .gs__sheet { translate: 0 0; }
+  .gs__grab { justify-self: center; width: 36px; height: 4px; border-radius: 4px; background: #d9dce1; margin-bottom: 4px; }
+  .gs__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .gs__ico { width: 28px; height: 28px; border: 0; border-radius: 8px; display: grid; place-items: center; background: #fff; color: var(--g-ink); box-shadow: inset 0 0 0 1px var(--g-line); transition: transform 160ms var(--ease-out), opacity 160ms ease; }
+  .gs__ico:active { transform: scale(0.94); }
+  .gs[data-step='1'] [data-gs-back], .gs[data-step='4'] [data-gs-back] { opacity: 0; pointer-events: none; }
+  .gs__dots { display: flex; gap: 6px; }
+  .gs__dots i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 9.5px; font-weight: 700; background: #eef0f2; color: var(--g-ink2); transition: background-color 200ms ease, color 200ms ease; }
+  .gs__dots i.is-done { background: #c1ecf9; color: var(--g-pri); }
+  .gs__dots i.is-now { background: var(--g-pri); color: #fff; }
+  .gs__body { position: relative; min-height: 0; overflow: hidden; }
+  .gs__pane { height: 100%; display: grid; gap: 7px; align-content: start; animation: gs-fwd 300ms var(--ease-out) both; }
+  .gs__pane.is-done { align-content: center; gap: 12px; }
+  .gs__pane.is-back { animation-name: gs-back; }
+  @keyframes gs-fwd { from { opacity: 0; transform: translateX(22px); } }
+  @keyframes gs-back { from { opacity: 0; transform: translateX(-22px); } }
+  .gs__h { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; margin-top: 4px; }
+
+  .gs__svc { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1px 8px; padding: 10px 12px; border: 0; border-radius: 12px; background: #fff; color: inherit; font: inherit; text-align: left; box-shadow: inset 0 0 0 1px var(--g-line); transition: box-shadow 150ms ease, transform 160ms var(--ease-out); }
+  .gs__svc b { font-weight: 700; }
+  .gs__svc small { grid-column: 1; font-size: 11px; color: var(--g-ink2); }
+  .gs__svc span { grid-row: 1 / 3; grid-column: 2; font-weight: 700; }
+  .gs__svc:active, .gs__time:active, .gs__dayb:active { transform: scale(0.97); }
+  .gs__days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .gs__dayb { display: grid; justify-items: center; gap: 0; padding: 7px 4px; border: 0; border-radius: 10px; background: #fff; color: inherit; font: inherit; box-shadow: inset 0 0 0 1px var(--g-line); transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out); }
+  .gs__dayb small { font-size: 10.5px; opacity: 0.75; }
+  .gs__dayb b { font-size: 15px; }
+  .gs__dayb[aria-pressed='true'] { background: var(--g-pri); color: #fff; box-shadow: none; }
+  .gs__times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .gs__time { height: 34px; border: 0; border-radius: 8px; background: #fff; color: inherit; font: inherit; font-size: 12.5px; box-shadow: inset 0 0 0 1px #9aa0a5; transition: box-shadow 150ms ease, transform 160ms var(--ease-out); }
+  .gs__none { grid-column: 1 / -1; color: var(--g-ink2); font-size: 12px; padding: 8px 0; }
+  .gs__sum { display: grid; gap: 7px; padding: 12px; border-radius: 12px; background: #f9fafb; box-shadow: inset 0 0 0 1px var(--g-line); }
+  .gs__sum p { display: flex; justify-content: space-between; gap: 8px; }
+  .gs__sum p span { color: var(--g-ink2); }
+  .gs__sum p:last-child { padding-top: 7px; border-top: 1px solid #eceef1; font-size: 14px; }
+  .gs__cta { height: 42px; border: 0; border-radius: 999px; background: var(--g-pri); color: #fff; font: inherit; font-weight: 700; font-size: 13.5px; transition: transform 160ms var(--ease-out); }
+  .gs__cta:active { transform: scale(0.97); }
+  .gs__tick { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #19b39c; color: #fff; justify-self: center; margin-top: 6px; animation: gs-pop 420ms var(--ease-out) both; }
+  @keyframes gs-pop { from { transform: scale(0.6); opacity: 0; } }
+  .gs__done { text-align: center; display: grid; gap: 3px; }
+  .gs__done b { font-size: 16px; }
+  .gs__done span { color: var(--g-ink2); }
+  .gs__again { height: 38px; border: 0; border-radius: 999px; background: #fff; color: var(--g-ink); font: inherit; font-weight: 600; box-shadow: inset 0 0 0 1px var(--g-line); transition: transform 160ms var(--ease-out); }
+  .gs__again:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .gs__svc:hover { box-shadow: inset 0 0 0 1.5px var(--g-pri); }
+    .gs__time:hover { box-shadow: inset 0 0 0 1.5px #111; }
+    .gs__dayb[aria-pressed='false']:hover { background: #f2f4f6; }
+  }
+
+  /* Barber-OS side */
+  .gs__side { display: grid; gap: 10px; min-width: 0; }
+  .gs__slot { height: 70px; display: grid; align-items: end; }
+  .gs__toast { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 20px; background: rgb(32 33 36 / 0.95); color: #fff; box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.5); transition: opacity 260ms ease, translate 340ms var(--ease-out); }
+  .gs__toast.is-off { opacity: 0; translate: 0 -10px; visibility: hidden; transition: opacity 200ms ease, translate 260ms var(--ease-out), visibility 0s 260ms; }
+  .gs__tile { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex: none; background: linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+  .gs__tile img { height: 15px; width: auto; }
+  .gs__tile--sm { width: 28px; height: 28px; border-radius: 8px; }
+  .gs__tile--sm img { height: 12px; }
+  .gs__toast p { flex: 1; display: grid; grid-template-columns: 1fr auto; column-gap: 8px; min-width: 0; font-size: 12.5px; }
+  .gs__toast small { color: rgb(255 255 255 / 0.55); font-size: 11px; }
+  .gs__toast p span { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 6px; line-height: 1.35; }
+  .gs__toast p span svg { flex: none; margin-top: 1px; color: #ff7a6b; }
+  .gs__app { font-size: 12.5px; }
+  .gs__day { padding: 12px 14px 14px; display: grid; gap: 10px; }
+  .gs__dayh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .gs__dayh b { font-size: 14px; }
+  .gs__dayh small { color: #6b7280; font-size: 11.5px; }
+  .gs__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .gs__r { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: stretch; gap: 10px; min-height: 40px; }
+  .gs__r time { font-size: 11.5px; color: #6b7280; padding-top: 11px; }
+  .gs__r > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; min-width: 0; }
+  .gs__r.is-open > div { color: #9aa0a6; box-shadow: inset 0 0 0 1px #eceef1; border-radius: 8px; font-size: 11.5px; }
+  .gs__r.is-booked > div { background: var(--appt); box-shadow: inset 3px 0 0 var(--appt-edge); }
+  .gs__r.is-new > div { background: #d6f3e7; box-shadow: inset 3px 0 0 #19b39c; animation: gs-land 700ms var(--ease-out) both; }
+  @keyframes gs-land { from { opacity: 0; transform: translateY(-6px) scale(0.98); background: #fff; } 60% { background: #b6ecd6; } }
+  .gs__r span { display: grid; min-width: 0; }
+  .gs__r b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gs__r small { font-size: 11px; color: #3d6272; }
+  .gs__r em { font-style: normal; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #19b39c; color: #fff; }
+
+  @container (max-width: 760px) {
+    .gs__stage { grid-template-columns: minmax(0, 290px); }
+    .gs__side { width: min(290px, 100%); justify-self: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gs__sheet, .gs__scrim, .gs__toast { transition: opacity 150ms ease; }
+    .gs__pane, .gs__tick, .gs__r.is-new > div { animation: none; }
+  }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type Svc = { id: string; name: string; mins: number; price: number };
+  const svcs: Svc[] = [
+    { id: 'fade', name: 'Skin Fade', mins: 45, price: 40 },
+    { id: 'cut', name: 'Classic Haircut', mins: 35, price: 30 },
+    { id: 'beard', name: 'Beard Trim', mins: 20, price: 20 },
+  ];
+  const times = ['10:00 AM', '11:00 AM', '12:00 PM', '1:00 PM', '2:00 PM', '3:00 PM'];
+  // Pre-booked slots per day (index into `times`)
+  const busy: Record<number, Record<number, [string, string]>> = {
+    0: { 0: ['Marcus T.', 'Classic Haircut'], 2: ['Devon R.', 'Beard Trim'], 4: ['Ali K.', 'Skin Fade'] },
+    1: { 1: ['Sam P.', 'Skin Fade'], 3: ['Chris L.', 'Classic Haircut'], 4: ['Noah B.', 'Beard Trim'] },
+    2: { 0: ['Eli W.', 'Skin Fade'], 1: ['Omar H.', 'Skin Fade'], 2: ['Luca M.', 'Classic Haircut'], 3: ['Ben S.', 'Beard Trim'] },
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-gsearch]').forEach((root) => {
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const body = $('[data-gs-body]');
+    const sheet = $('[data-gs-sheet]');
+    const rows = $('[data-gs-rows]');
+    const toast = $('[data-gs-toast]');
+    const money = (n: number) => `$${n.toFixed(2)}`;
+    const today = new Date();
+    const days = [0, 1, 2].map((i) => {
+      const d = new Date(today);
+      d.setDate(d.getDate() + i);
+      return {
+        short: i === 0 ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' }),
+        long: d.toLocaleDateString('en-US', { weekday: 'long' }),
+        date: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        num: String(d.getDate()),
+      };
+    });
+
+    let step = 0;
+    let day = 0;
+    let svc: Svc | null = null;
+    let slot = -1;
+    let booked: { day: number; slot: number; svc: Svc } | null = null;
+    let timer = 0;
+    let back = false;
+
+    const openIdx = (d: number) => times.map((_, i) => i).filter((i) => !busy[d][i] && !(booked && booked.day === d && booked.slot === i));
+
+    const renderSide = (landed = false) => {
+      $('[data-gs-dayname]').textContent = days[day].long;
+      $('[data-gs-daydate]').textContent = days[day].date;
+      rows.innerHTML = times
+        .map((t, i) => {
+          const b = busy[day][i];
+          if (b) return `<li class="gs__r is-booked"><time>${t}</time><div><span><b>${b[0]}</b><small>${b[1]}</small></span></div></li>`;
+          if (booked && booked.day === day && booked.slot === i)
+            return `<li class="gs__r is-new${landed ? '' : ''}"><time>${t}</time><div><span><b>Jordan K.</b><small>${booked.svc.name}</small></span><em>New</em></div></li>`;
+          return `<li class="gs__r is-open"><time>${t}</time><div>Open</div></li>`;
+        })
+        .join('');
+    };
+
+    const dots = () => {
+      root.querySelectorAll<HTMLElement>('[data-gs-dots] i').forEach((d, i) => {
+        d.classList.toggle('is-now', step === i + 1);
+        d.classList.toggle('is-done', step > i + 1);
+      });
+    };
+
+    const render = () => {
+      root.dataset.step = String(step);
+      dots();
+      const pane = (html: string) => `<div class="gs__pane${back ? ' is-back' : ''}${step === 4 ? ' is-done' : ''}">${html}</div>`;
+      if (step === 1) {
+        body.innerHTML = pane(`<p class="gs__h">Select Service</p>` + svcs.map((s) => `<button type="button" class="gs__svc" data-svc="${s.id}"><b>${s.name}</b><small>${s.mins} min</small><span class="num">${money(s.price)}</span></button>`).join(''));
+      } else if (step === 2) {
+        const open = openIdx(day);
+        body.innerHTML = pane(
+          `<p class="gs__h">Select Time</p><div class="gs__days">` +
+            days.map((d, i) => `<button type="button" class="gs__dayb" data-day="${i}" aria-pressed="${i === day}"><small>${d.short}</small><b>${d.num}</b></button>`).join('') +
+            `</div><div class="gs__times">` +
+            (open.length ? open.map((i) => `<button type="button" class="gs__time" data-slot="${i}">${times[i]}</button>`).join('') : `<p class="gs__none">No times left on this day.</p>`) +
+            `</div>`
+        );
+      } else if (step === 3) {
+        body.innerHTML = pane(
+          `<p class="gs__h">Review</p><div class="gs__sum"><p><span>Service</span><b>${svc!.name}</b></p><p><span>When</span><b>${days[day].long}, ${times[slot]}</b></p><p><span>Total</span><b class="num">${money(svc!.price)}</b></p></div><button type="button" class="gs__cta" data-confirm>Confirm Booking</button>`
+        );
+      } else if (step === 4) {
+        body.innerHTML = pane(
+          `<span class="gs__tick"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="gs__done"><b>You’re Booked</b><span>${svc!.name}, ${days[day].short === 'Today' ? 'today' : days[day].long} at ${times[slot]}</span></div><button type="button" class="gs__again" data-again>Start Over</button>`
+        );
+      }
+      back = false;
+    };
+
+    const setOpen = (on: boolean) => {
+      root.classList.toggle('is-open', on);
+      (sheet as HTMLElement & { inert: boolean }).inert = !on;
+    };
+    const reset = () => {
+      clearTimeout(timer);
+      step = 0; day = 0; svc = null; slot = -1; booked = null;
+      toast.classList.add('is-off');
+      setOpen(false);
+      renderSide();
+    };
+
+    const go = (n: number, isBack = false) => { back = isBack; step = n; render(); };
+
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('[data-gs-open]')) { if (step === 0) { go(1); setOpen(true); } return; }
+      if (t.closest('[data-gs-close]') || t.closest('[data-gs-scrim]')) {
+        if (step === 4) { reset(); return; }
+        step = 0; setOpen(false); return;
+      }
+      if (t.closest('[data-gs-back]')) { if (step > 1 && step < 4) go(step - 1, true); return; }
+      const s = t.closest<HTMLElement>('[data-svc]');
+      if (s) { svc = svcs.find((x) => x.id === s.dataset.svc)!; go(2); return; }
+      const d = t.closest<HTMLElement>('[data-day]');
+      if (d) { day = Number(d.dataset.day); renderSide(); go(2); return; }
+      const sl = t.closest<HTMLElement>('[data-slot]');
+      if (sl) { slot = Number(sl.dataset.slot); go(3); return; }
+      if (t.closest('[data-confirm]')) {
+        booked = { day, slot, svc: svc! };
+        renderSide(true);
+        go(4);
+        toast.classList.remove('is-off');
+        tick(toast);
+        clearTimeout(timer);
+        timer = window.setTimeout(() => toast.classList.add('is-off'), 5200);
+        return;
+      }
+      if (t.closest('[data-again]')) reset();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && step > 0 && root.contains(document.activeElement)) { step === 4 ? reset() : ((step = 0), setOpen(false)); }
+    });
+
+    renderSide();
+  });
+</script>

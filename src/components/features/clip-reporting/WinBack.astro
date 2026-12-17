@@ -1,0 +1,133 @@
+---
+// The lapsed-client list Clip hands you, with a win-back plan. Choose how long a client has been away,
+// untick anyone you'd rather leave out, and the plan and the value at stake update.
+// Sample clients, visit values and plan wording.
+import Icon from '../../ui/Icon.astro';
+
+const clients = [
+  { n: 'Marcus T.', d: 94, v: 40 },
+  { n: 'Devon R.', d: 81, v: 30 },
+  { n: 'Ali K.', d: 77, v: 40 },
+  { n: 'Sam P.', d: 68, v: 55 },
+  { n: 'Chris L.', d: 63, v: 40 },
+  { n: 'Noah B.', d: 52, v: 30 },
+  { n: 'Eli W.', d: 44, v: 40 },
+  { n: 'Omar H.', d: 38, v: 20 },
+];
+---
+
+<div class="wb" data-winback data-json={JSON.stringify(clients)}>
+  <div class="wb__card app">
+    <header class="wb__head">
+      <span class="wb__bot"><Icon name="bot" size={18} /></span>
+      <span><b>Clip AI</b><small>Business Coach</small></span>
+    </header>
+    <div class="wb__body">
+      <div class="wb__top">
+        <p id="wb-lbl">Haven’t rebooked in</p>
+        <div class="wb__seg" role="radiogroup" aria-labelledby="wb-lbl">
+          {[30, 60, 90].map((d) => <button type="button" role="radio" aria-checked={String(d === 60)} data-days={d}>{d} days</button>)}
+        </div>
+      </div>
+      <ul class="wb__list" data-list></ul>
+      <div class="wb__plan">
+        <p class="wb__ph"><Icon name="chatSpark" size={15} />Win-Back Plan</p>
+        <p class="wb__pt" data-plan aria-live="polite"></p>
+        <div class="wb__val"><span>Visits to win back</span><b class="num" data-val></b></div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Change how long they’ve been away and untick clients. Sample data.</p>
+
+<style is:global>
+  .wb { max-width: 440px; margin: 0 auto; container-type: inline-size; }
+  .wb__card { font-size: 13px; }
+  .wb__head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #001f4d; color: #fff; }
+  .wb__head b { display: block; font-size: 15px; font-weight: 650; line-height: 1.15; }
+  .wb__head small { font-size: 12px; opacity: 0.9; }
+  .wb__bot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #001f4d; }
+  .wb__body { display: grid; gap: 12px; padding: 14px; }
+  .wb__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .wb__top p { font-weight: 650; font-size: 14px; }
+  .wb__seg { display: grid; grid-template-columns: repeat(3, auto); padding: 3px; border-radius: 9px; background: #f1f3f5; }
+  .wb__seg button { height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: #4b5257; font: inherit; font-size: 12.5px; font-weight: 500; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out); }
+  .wb__seg button:active { transform: scale(0.97); }
+  .wb__seg [aria-checked='true'] { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+  .wb__seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .wb__list { list-style: none; margin: 0; padding: 0; display: grid; border-radius: 10px; box-shadow: inset 0 0 0 1px #e8e8e8; min-height: 118px; align-content: start; overflow: hidden; }
+  .wb__row { animation: wb-in 260ms var(--ease-out) both; }
+  .wb__row label { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; border-top: 1px solid #f0f1f3; transition: background-color 150ms ease; }
+  .wb__row:first-child label { border-top: 0; }
+  .wb__row input { position: absolute; opacity: 0; pointer-events: none; }
+  .wb__box { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; color: #fff; box-shadow: inset 0 0 0 1.5px #b9bec2; transition: background-color 150ms ease, box-shadow 150ms ease; }
+  .wb__box svg { opacity: 0; transform: scale(0.6); transition: opacity 150ms ease, transform 200ms var(--ease-out); }
+  .wb__row input:checked + .wb__box { background: var(--app); box-shadow: none; }
+  .wb__row input:checked + .wb__box svg { opacity: 1; transform: none; }
+  .wb__row input:focus-visible + .wb__box { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .wb__row span:nth-child(3) { display: grid; }
+  .wb__row b { font-weight: 600; }
+  .wb__row small { color: #6b7280; font-size: 11.5px; }
+  .wb__row em { font-style: normal; font-size: 12px; font-weight: 600; color: #4a5565; }
+  .wb__row input:not(:checked) ~ span { opacity: 0.45; }
+  @keyframes wb-in { from { opacity: 0; transform: translateY(-4px); } }
+  .wb__plan { display: grid; gap: 6px; padding: 12px; border-radius: 10px; background: var(--app-mint); color: #0b3d36; }
+  .wb__ph { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+  .wb__pt { font-size: 12.5px; line-height: 1.5; min-height: 3em; }
+  .wb__val { display: flex; align-items: baseline; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgb(11 61 54 / 0.15); }
+  .wb__val b { font-size: 20px; }
+  @media (hover: hover) and (pointer: fine) { .wb__row label:hover { background: #f8fafb; } }
+  @media (prefers-reduced-motion: reduce) { .wb__row { animation: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type C = { n: string; d: number; v: number };
+  document.querySelectorAll<HTMLElement>('[data-winback]').forEach((root) => {
+    const all = JSON.parse(root.dataset.json!) as C[];
+    const list = root.querySelector<HTMLElement>('[data-list]')!;
+    const plan = root.querySelector<HTMLElement>('[data-plan]')!;
+    const val = root.querySelector<HTMLElement>('[data-val]')!;
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-days]')];
+    const off = new Set<string>();
+    let days = 60;
+    let last = -1;
+
+    const summary = () => {
+      const on = all.filter((c) => c.d >= days && !off.has(c.n));
+      const total = on.reduce((s, c) => s + c.v, 0);
+      if (!on.length) plan.textContent = 'Tick at least one client to build a plan.';
+      else if (on.length === 1) plan.textContent = `Reach out to ${on[0].n.split(' ')[0]} this week, then check back in two weeks to see if they’ve rebooked.`;
+      else {
+        const rest = on.slice(2).map((c) => c.n.split(' ')[0]);
+        const first = on.slice(0, 2).map((c) => c.n.split(' ')[0]).join(' and ');
+        plan.textContent = `Start with ${first}, who’ve been away the longest.${rest.length ? ` Reach out to ${rest.length > 1 ? `${rest.slice(0, -1).join(', ')} and ${rest[rest.length - 1]}` : rest[0]} this week.` : ''} Check back in two weeks to see who has rebooked.`;
+      }
+      val.textContent = `$${total}`;
+      if (total !== last && last !== -1) tick(val);
+      last = total;
+    };
+
+    const render = () => {
+      const rows = all.filter((c) => c.d >= days);
+      list.innerHTML = rows
+        .map((c, i) => `<li class="wb__row" style="animation-delay:${i * 30}ms"><label><input type="checkbox" data-c="${c.n}" ${off.has(c.n) ? '' : 'checked'}><span class="wb__box" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>${c.n}</b><small>Last visit ${c.d} days ago</small></span><em>$${c.v}</em></label></li>`)
+        .join('');
+      summary();
+    };
+
+    btns.forEach((b) =>
+      b.addEventListener('click', () => {
+        days = Number(b.dataset.days);
+        btns.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+        render();
+      })
+    );
+    list.addEventListener('change', (e) => {
+      const i = e.target as HTMLInputElement;
+      i.checked ? off.delete(i.dataset.c!) : off.add(i.dataset.c!);
+      summary();
+    });
+    render();
+  });
+</script>

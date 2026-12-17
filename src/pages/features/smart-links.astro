@@ -1,0 +1,60 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import LinkBuilder from '../../components/features/smart-links/LinkBuilder.astro';
+import Funnel from '../../components/features/smart-links/Funnel.astro';
+import LinkTable from '../../components/features/smart-links/LinkTable.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include Smart Links?', 'Smart Links are included in the Solo plan ($29/month) and the Elite plan ($89/month), both with a 7-day free trial. They aren’t part of the free Online Booking plan.'],
+  ['What can I make a link for?', 'You can generate unique links for individual barbers, services or special promotions.'],
+  ['What does a Smart Link track?', 'Each link tracks clicks, bookings and engagement, so you can see what drives your business forward. You’ll see Conversion Rate, Total Link Visitors, Total Confirmed Booking and Abandoned “Checkouts” for every link.'],
+  ['What is the Conversion Rate?', 'It’s the percentage of visitors to a link who confirmed a booking.'],
+  ['What counts as an abandoned checkout?', 'A visitor who started booking through the link but didn’t finish. Abandoned “Checkouts” shows that as a percentage of the link’s visitors.'],
+];
+---
+
+<FeaturePage
+  slug="smart-links"
+  title="Smart Links for Barbershops | Barber-OS"
+  description="Create personalized booking links for barbers, services and promotions, with built-in analytics for clicks, bookings and engagement."
+  heading="Create Personalized Links With Built-In Analytics"
+  lede="Generate unique links for individual barbers, services or special promotions. With Barber-OS Smart Links, you can track clicks, bookings and engagement, giving you clear insights into what drives your business forward."
+  note="Smart Links are included in the Solo and Elite plans."
+  faq={faq}
+  ctaHeading="Know Which Links Fill Your Chairs"
+>
+  <LinkBuilder slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="chartSpark" size={15} /> Built-In Analytics</p>
+      <h2 class="h2">Four Numbers For Every Link</h2>
+      <p class="lede">Every Smart Link comes with its own analytics. See how many people open it, how many book, and how many leave before they finish.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Conversion Rate: visitors who confirmed a booking</li>
+        <li><Icon name="check" />Total Link Visitors and Total Confirmed Booking</li>
+        <li><Icon name="check" />Abandoned “Checkouts”: visitors who started but didn’t finish</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Funnel />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="link" size={15} /> Personalized</p>
+      <h2 class="h2">A Link For Every Barber, Service And Promotion</h2>
+      <p class="lede">Give each barber, service and special promotion its own link, then compare them side by side to see which ones bring in bookings.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Unique links for barbers, services or promotions</li>
+        <li><Icon name="check" />Track clicks, bookings and engagement</li>
+        <li><Icon name="check" />See what drives your business forward</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <LinkTable />
+    </div>
+  </article>
+</FeaturePage>

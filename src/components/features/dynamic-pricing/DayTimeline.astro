@@ -1,0 +1,178 @@
+---
+// One day of Dynamic Pricing as a price line. Drag the time to see which price applies, and how the
+// service returns to its normal price on its own once a window ends. Sample windows and prices.
+import Icon from '../../ui/Icon.astro';
+
+const services = [
+  { id: 'fade', name: 'Skin Fade', price: 40 },
+  { id: 'cut', name: 'Classic Haircut', price: 30 },
+  { id: 'beard', name: 'Beard Trim', price: 20 },
+];
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const full = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+// day: 0 = Monday. Minutes from midnight. dir: -1 lower, 1 raise.
+const windows = [
+  { day: 0, from: 540, to: 720, dir: -1, unit: 'amt', val: 5 },
+  { day: 0, from: 840, to: 900, dir: -1, unit: 'amt', val: 3 },
+  { day: 1, from: 1080, to: 1260, dir: 1, unit: 'pct', val: 10 },
+  { day: 5, from: 660, to: 900, dir: 1, unit: 'pct', val: 15 },
+];
+const data = JSON.stringify({ services, windows, full });
+---
+
+<div class="dt" data-dt data-json={data}>
+  <div class="dt__top">
+    <div class="dt__chips" role="radiogroup" aria-label="Service" data-svc>
+      {services.map((s, i) => <button type="button" role="radio" aria-checked={String(i === 0)} data-id={s.id}>{s.name}</button>)}
+    </div>
+    <div class="dt__days" role="radiogroup" aria-label="Day" data-days>
+      {days.map((d, i) => <button type="button" role="radio" aria-checked={String(i === 5)} data-d={i} aria-label={full[i]}>{d}</button>)}
+    </div>
+  </div>
+
+  <div class="dt__chart" data-chart>
+    <div class="dt__plot">
+      <div class="dt__wins" data-wins></div>
+      <svg class="dt__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <line class="dt__base" x1="0" x2="100" y1="50" y2="50" />
+        <path class="dt__line" data-line d="" />
+      </svg>
+      <i class="dt__cur" data-cur></i>
+      <i class="dt__dot" data-dot></i>
+      <input class="dt__range" type="range" min="540" max="1230" step="30" value="840" aria-label="Time of day" data-range />
+    </div>
+    <p class="dt__axis" aria-hidden="true"><span>9 AM</span><span>12 PM</span><span>3 PM</span><span>6 PM</span><span>9 PM</span></p>
+  </div>
+
+  <div class="dt__out" data-out aria-live="polite">
+    <span class="dt__when"><Icon name="clock" size={15} /><b data-when></b></span>
+    <span class="dt__price num" data-price></span>
+    <span class="dt__why" data-why></span>
+  </div>
+</div>
+<p class="demo-note">Drag the time to see the price clients get. Sample windows and prices.</p>
+
+<style is:global>
+  .dt { --t-ink: #101828; --t-ink2: #4a5565; --t-pri: #003242; display: grid; gap: 14px; max-width: 560px; margin: 0 auto; padding: 16px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); color: var(--t-ink); font-size: 13px; line-height: 1.4; container-type: inline-size; }
+  .dt__top { display: grid; gap: 10px; }
+  .dt__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dt__chips button { height: 32px; padding: 0 13px; border: 0; border-radius: 999px; background: #fff; color: var(--t-ink); font: inherit; font-size: 12.5px; box-shadow: inset 0 0 0 1px #d5d8dc; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms var(--ease-out); }
+  .dt__chips button:active, .dt__days button:active { transform: scale(0.97); }
+  .dt__chips [aria-checked='true'] { background: var(--t-pri); color: #fff; box-shadow: none; }
+  .dt__days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 3px; border-radius: 10px; background: #eef1f3; }
+  .dt__days button { height: 32px; border: 0; border-radius: 8px; background: none; color: #4b5257; font: inherit; font-size: 12.5px; font-weight: 500; position: relative; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out); }
+  .dt__days [aria-checked='true'] { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+  .dt__days button.has::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #1e9fd0; }
+  .dt__chips button:focus-visible, .dt__days button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .dt__plot { position: relative; height: 132px; margin: 8px 0 0; border-radius: 10px; background: #fafbfc; box-shadow: inset 0 0 0 1px #e8ebee; }
+  .dt__wins { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+  .dt__win { position: absolute; top: 0; bottom: 0; background: rgb(193 236 249 / 0.55); box-shadow: inset 1px 0 0 rgb(30 159 208 / 0.45), inset -1px 0 0 rgb(30 159 208 / 0.45); transition: opacity 240ms ease; animation: dt-in 320ms var(--ease-out) both; }
+  .dt__win span { position: absolute; top: 6px; left: 50%; translate: -50% 0; display: inline-flex; align-items: center; gap: 2px; padding: 1px 7px; border-radius: 7px; font-size: 11.5px; font-weight: 700; background: #fff; white-space: nowrap; }
+  .dt__win--lo span { color: #e11d2e; box-shadow: inset 0 0 0 1px #fbd3d6; }
+  .dt__win--hi span { color: #0f9d1c; box-shadow: inset 0 0 0 1px #c6ebcb; }
+  .dt__win svg { width: 10px; height: 10px; }
+  .dt__win--hi svg { rotate: 180deg; }
+  .dt__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .dt__base { stroke: #b9c0ca; stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+  .dt__line { fill: none; stroke: var(--t-pri); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: d 360ms var(--ease-out); }
+  .dt__cur { position: absolute; top: 0; bottom: 0; width: 1px; background: rgb(0 50 66 / 0.35); pointer-events: none; transition: left 140ms var(--ease-out); }
+  .dt__dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.3), inset 0 0 0 4.5px var(--t-pri); pointer-events: none; transition: left 140ms var(--ease-out), top 240ms var(--ease-out); }
+  .dt__range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+  .dt:has(.dt__range:focus-visible) .dt__dot { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .dt__axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 10.5px; color: #8a93a0; }
+
+  .dt__out { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 12px 14px; border-radius: 12px; background: #f4f6f8; transition: background-color 220ms ease; }
+  .dt__out.is-lo { background: #ecf8f0; }
+  .dt__out.is-hi { background: #fff4f2; }
+  .dt__when { display: flex; align-items: center; gap: 7px; color: var(--t-ink2); }
+  .dt__when b { font-weight: 600; color: var(--t-ink); }
+  .dt__price { grid-row: span 2; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; text-align: right; }
+  .dt__why { font-size: 12px; color: var(--t-ink2); }
+  .dt__out.is-lo .dt__price { color: #0f9d1c; }
+  .dt__out.is-hi .dt__price { color: #e11d2e; }
+  @keyframes dt-in { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .dt__win { animation: none; } .dt__line, .dt__dot, .dt__cur { transition: none; } }
+  @container (max-width: 360px) { .dt__out { grid-template-columns: 1fr; } .dt__price { grid-row: auto; text-align: left; } .dt__chips button { padding: 0 10px; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type Win = { day: number; from: number; to: number; dir: -1 | 1; unit: 'amt' | 'pct'; val: number };
+  document.querySelectorAll<HTMLElement>('[data-dt]').forEach((root) => {
+    const cfg = JSON.parse(root.dataset.json!) as { services: { id: string; name: string; price: number }[]; windows: Win[]; full: string[] };
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const money = (n: number) => `$${n.toFixed(2)}`;
+    const fmt = (m: number) => { const h = Math.floor(m / 60); return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+    const S = 540, E = 1260, SPAN = E - S;
+    const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
+    const range = $<HTMLInputElement>('[data-range]');
+    const out = $('[data-out]');
+    let svc = cfg.services[0];
+    let day = 5;
+    let last = '';
+
+    const adjust = (w: Win, base: number) => Math.max(0, Math.round((base + w.dir * (w.unit === 'amt' ? w.val : (base * w.val) / 100)) * 100) / 100);
+    const winAt = (t: number) => cfg.windows.find((w) => w.day === day && w.from <= t && t < w.to);
+    const priceAt = (t: number) => { const w = winAt(t); return w ? adjust(w, svc.price) : svc.price; };
+    const x = (t: number) => ((t - S) / SPAN) * 100;
+    const y = (p: number) => Math.max(4, Math.min(96, 50 - ((p - svc.price) / (svc.price * 0.5)) * 50));
+
+    const drawLine = () => {
+      let d = `M0 ${y(priceAt(S))}`;
+      let prev = priceAt(S);
+      for (let t = S + 30; t <= E; t += 30) {
+        const p = t < E ? priceAt(t) : prev;
+        if (p !== prev) d += ` H${x(t)} V${y(p)}`;
+        prev = p;
+      }
+      d += ' H100';
+      $('[data-line]').setAttribute('d', d);
+    };
+
+    const drawWins = () => {
+      $('[data-wins]').innerHTML = cfg.windows.filter((w) => w.day === day).map((w) => `
+        <i class="dt__win dt__win--${w.dir < 0 ? 'lo' : 'hi'}" style="left:${x(w.from)}%;width:${x(w.to) - x(w.from)}%"><span>${arrow}<b class="num">${w.unit === 'amt' ? '$' + w.val : w.val + '%'}</b></span></i>`).join('');
+      root.querySelectorAll<HTMLElement>('[data-d]').forEach((b) => b.classList.toggle('has', cfg.windows.some((w) => w.day === Number(b.dataset.d))));
+    };
+
+    const render = (animate = false) => {
+      const t = Number(range.value);
+      const w = winAt(t);
+      const p = priceAt(t);
+      const px = x(t);
+      $('[data-cur]').style.left = `${px}%`;
+      const dot = $('[data-dot]');
+      dot.style.left = `${px}%`;
+      dot.style.top = `${y(p)}%`;
+      $('[data-when]').textContent = `${cfg.full[day]}, ${fmt(t)}`;
+      const price = $('[data-price]');
+      price.textContent = money(p);
+      out.classList.toggle('is-lo', !!w && w.dir < 0);
+      out.classList.toggle('is-hi', !!w && w.dir > 0);
+      $('[data-why]').textContent = w
+        ? `${w.dir < 0 ? 'Lower' : 'Higher'} than the normal ${money(svc.price)}, until ${fmt(w.to)}.`
+        : cfg.windows.some((x2) => x2.day === day) ? `Outside the windows, so ${svc.name} is back at its normal price.` : `No windows on ${cfg.full[day]}, so it stays at the normal price.`;
+      const key = `${svc.id}${p}`;
+      if (animate && key !== last) tick(price);
+      last = key;
+    };
+
+    range.addEventListener('input', () => render(true));
+    $('[data-svc]').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
+      if (!b) return;
+      svc = cfg.services.find((s) => s.id === b.dataset.id)!;
+      root.querySelectorAll('[data-id]').forEach((n) => n.setAttribute('aria-checked', String(n === b)));
+      drawLine(); render(true);
+    });
+    $('[data-days]').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-d]');
+      if (!b) return;
+      day = Number(b.dataset.d);
+      root.querySelectorAll('[data-d]').forEach((n) => n.setAttribute('aria-checked', String(n === b)));
+      drawWins(); drawLine(); render(true);
+    });
+    drawWins(); drawLine(); render();
+  });
+</script>

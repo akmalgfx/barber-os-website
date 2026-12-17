@@ -1,0 +1,78 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import BookingPage from '../../components/features/booking/BookingPage.astro';
+import AddOns from '../../components/features/booking/AddOns.astro';
+import ShareLink from '../../components/features/booking/ShareLink.astro';
+import BookingStats from '../../components/features/booking/BookingStats.astro';
+
+const faq: [string, string][] = [
+  ['Is online booking really free?', 'Yes. The Online Booking plan is free forever and includes online booking and your calendar, client management, appointment reminders and a branded landing page.'],
+  ['Can clients choose their barber?', 'Yes. Clients can pick a barber or book with anyone for the most availability, then choose a time that works.'],
+  ['What is a barber profile?', 'Clients tap a barber’s name on your booking page to open their profile, with an About section, the languages they speak and links to their own socials. Barber profiles are on the Solo and Elite plans.'],
+  ['How do add-on services work?', 'When a client continues from choosing a service, Barber-OS offers quick extras like a hair wash or beard line-up at a lower price than booking them on their own, so they can add them in a tap. Add-ons, bundles and group bookings are on the Solo and Elite plans.'],
+  ['Where can I share my booking link?', 'Anywhere clients find you: Instagram, Facebook, TikTok or your Google Business page. New and existing clients can book with you straight away.'],
+  ['Can clients book from Google Search and Maps?', 'Yes, with Google Booking on the Solo and Elite plans, clients can book from your Google listing.'],
+];
+---
+
+<FeaturePage
+  slug="online-booking"
+  title="Online Booking for Barbershops | Barber-OS"
+  description="A barbershop booking page clients actually finish, with barber profiles, add-ons and one link for Instagram, TikTok and Google. Free forever."
+  heading="Booking Made Simple For You And Your Clients"
+  lede="Clients see your availability, choose their barber and confirm in a few taps. No phone calls, no back-and-forth."
+  note="Free forever on the Online Booking plan."
+  faq={faq}
+  ctaHeading="Open Your Booking Page Today"
+>
+  <BookingPage slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="plusCircle" size={15} /> Add-On Services</p>
+      <h2 class="h2">Increase Revenue With Add‑On Services</h2>
+      <p class="lede">Turn every appointment into an opportunity. Before clients pick a time, Barber-OS offers quick extras at a lower price, so the average ticket goes up without any extra effort.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Hair washes, line-ups and other quick extras</li>
+        <li><Icon name="check" />Offered at a discount, added in one tap</li>
+        <li><Icon name="check" />On the Solo and Elite plans</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <AddOns />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="link" size={15} /> Shareable Link</p>
+      <h2 class="h2">One Link For Every Place Clients Find You</h2>
+      <p class="lede">Post your booking link on Instagram, Facebook, TikTok or your Google Business page, so new and existing clients can book with you instantly.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Your own booking link</li>
+        <li><Icon name="check" />Works in any bio, post or profile</li>
+        <li><Icon name="check" />Every booking lands on your calendar</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <ShareLink />
+    </div>
+  </article>
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="chartSpark" size={15} /> Booking Analytics</p>
+      <h2 class="h2">See How Your Booking Page Performs</h2>
+      <p class="lede">Track how many people visit your page, how many book and when they book, so you know which hours to staff.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Visitors, bookings and conversion rate</li>
+        <li><Icon name="check" />Appointments by hour or day</li>
+        <li><Icon name="check" />Last week or last month</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <BookingStats />
+    </div>
+  </article>
+</FeaturePage>

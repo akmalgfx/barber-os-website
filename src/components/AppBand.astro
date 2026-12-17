@@ -1,0 +1,54 @@
+---
+// A slim glass band: app icon, title, one line, and App Store / Google Play buttons.
+// Used on feature pages that point to one of the Barber-OS apps.
+interface Props {
+  title: string;
+  text: string;
+  mark: string;
+  links: { ios: string; android: string };
+  /** App name for the store buttons' accessible labels. */
+  app: string;
+  /** Space-separated RGB channels for the icon's glow. */
+  accent?: string;
+}
+const { title, text, mark, links, app, accent = '18 109 251' } = Astro.props;
+---
+
+<section class="app-band">
+  <div class="wrap">
+    <div class="glass app-band__box" data-reveal style={`--accent:${accent}`}>
+      <span class="app-band__mark"><img src={mark} alt="" width="199" height="135" /></span>
+      <div class="app-band__copy">
+        <h2 class="h3">{title}</h2>
+        <p>{text}</p>
+      </div>
+      <div class="stores app-band__stores">
+        <a class="store" href={links.ios} rel="noopener" aria-label={`${app} on the App Store`}>
+          <img src="/img/apps/apple.png" alt="" width="96" height="96" class="store__apple" /><span><small>Download on the</small>App Store</span>
+        </a>
+        <a class="store" href={links.android} rel="noopener" aria-label={`${app} on Google Play`}>
+          <img src="/img/apps/play.png" alt="" width="96" height="96" /><span><small>Get it on</small>Google Play</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .app-band__box { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(16px, 3vw, 32px); padding: clamp(20px, 3vw, 32px); }
+  /* Same dark tile as the app cards on /app-download */
+  .app-band__mark {
+    width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center;
+    background: linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 10px 22px -12px rgb(var(--accent) / 0.7);
+  }
+  .app-band__mark img { width: auto; height: 25px; }
+  .app-band__copy { display: grid; gap: 6px; }
+  .app-band__copy p { color: var(--ink-2); font-size: 0.975rem; }
+  .app-band__stores { grid-template-columns: repeat(2, 168px); }
+  @media (max-width: 960px) {
+    .app-band__box { grid-template-columns: auto minmax(0, 1fr); }
+    .app-band__stores { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 420px) { .app-band__stores { grid-template-columns: 1fr; } }
+</style>

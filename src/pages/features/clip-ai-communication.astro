@@ -1,0 +1,61 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import ClipChat from '../../components/features/clip-comm/ClipChat.astro';
+import Intents from '../../components/features/clip-comm/Intents.astro';
+import TextThread from '../../components/features/clip-comm/TextThread.astro';
+
+const faq: [string, string][] = [
+  ['What is Clip AI Communication?', 'It’s Clip AI working your front desk. A client chatbot handles bookings, reschedules and common questions, and text responses keep client conversations moving, 24/7.'],
+  ['What does Clip AI Communication cost?', 'It’s an add-on for the Solo and Elite plans at $89 per month.'],
+  ['What can the client chatbot do?', 'It automates bookings, reschedules and common client questions, so routine front-desk tasks are handled for you around the clock.'],
+  ['Does Clip AI reply to client texts?', 'Yes. It answers questions, confirms appointments and manages reschedules by text in real time, so no lead goes cold while you’re behind the chair.'],
+  ['How do I know a reply came from Clip AI?', 'Replies from the assistant are labelled “Sent by AI Assistant” in the conversation, so you can always tell them apart from messages sent by you or your team.'],
+  ['Does Clip AI answer phone calls?', 'Clip AI Voice is designed to answer incoming calls automatically so you don’t miss a lead while you’re at the chair. Talk to our team for its current availability.'],
+];
+---
+
+<FeaturePage
+  slug="clip-ai-communication"
+  title="Clip AI Communication for Barbershops | Barber-OS"
+  description="Clip AI books, reschedules and answers client questions by chat and text, 24/7, so you can focus on the chair. An add-on for the Solo and Elite plans."
+  heading="A Front Desk That Never Clocks Out"
+  lede="From booking clients to boosting revenue, Clip AI handles the busy work so you can focus on the craft."
+  note="Add-on for the Solo and Elite plans, $89 per month."
+  faq={faq}
+  ctaHeading="Put Your Front Desk On Autopilot"
+>
+  <ClipChat slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="bot" size={15} /> Client Chatbot</p>
+      <h2 class="h2">Bookings And Questions, Handled</h2>
+      <p class="lede">Automate bookings, reschedules and common client questions instantly. Routine front-desk tasks are taken care of, so your shop stays smooth and available 24/7 while you focus on the chair.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Books and reschedules appointments by chat</li>
+        <li><Icon name="check" />Answers common client questions instantly</li>
+        <li><Icon name="check" />Available around the clock</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Intents />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="chat" size={15} /> Text Responses</p>
+      <h2 class="h2">Texts Answered While You Cut</h2>
+      <p class="lede">Clip AI handles client texting automatically, answering questions, confirming appointments and managing reschedules in real time. Every conversation keeps moving, so no lead goes cold while you’re behind the chair.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Answers questions and confirms appointments</li>
+        <li><Icon name="check" />Manages reschedules in real time</li>
+        <li><Icon name="check" />Every AI reply is labelled in the conversation</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <TextThread />
+    </div>
+  </article>
+</FeaturePage>

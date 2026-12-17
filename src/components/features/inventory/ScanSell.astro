@@ -1,0 +1,210 @@
+---
+// Scan to sell, and reward the barber who sold it: products on the shelf, a barcode scan adds
+// them to the sale, and completing it adds the product commission to the barber who sold it.
+// Sample products, barbers and commission rate.
+import Icon from '../../ui/Icon.astro';
+
+const RATE = 10;
+const shelf = [
+  { id: 'hanz-claymation', name: 'Hanz De Fuko Claymation 2oz', price: 19.99, code: '0850012345678' },
+  { id: 'agiva-dust', name: 'Agiva Styling Hair Powder Wax Strong Black 02 20g', price: 19.99, code: '6291108740029' },
+  { id: 'immortal-tobacco', name: 'Immortal NYC Tobacco Perfumed Matte Pomade 100ML', price: 19.99, code: '0850004567891' },
+];
+const barbers = [
+  { id: 'tyrone', name: 'Tyrone Anderson', hue: 150 },
+  { id: 'michael', name: 'Michael Davis', hue: 200 },
+  { id: 'zahra', name: 'Zahra Khalid', hue: 330 },
+];
+// A barcode drawn from the digits: each digit sets the width of a bar and the gap after it.
+const bars = (code: string) => {
+  let x = 4;
+  const out: { x: number; w: number }[] = [];
+  [...'101', ...code, ...'101'].forEach((c, i) => {
+    const d = c === '1' && i < 3 ? 1 : Number(c);
+    const w = 1 + (d % 3);
+    out.push({ x, w });
+    x += w + 1 + ((d + i) % 2);
+  });
+  return { bars: out, width: x + 4 };
+};
+const data = JSON.stringify({ rate: RATE, shelf: shelf.map(({ id, name, price }) => ({ id, name, price })), barbers: barbers.map(({ id, name }) => ({ id, name })) });
+---
+
+<div class="sc-wrap"><div class="sc" data-sale data-json={data}>
+  <div class="app sc__shelf">
+    <p class="sc__h"><b>Retail shelf</b><small>Scan a product to add it to the sale</small></p>
+    <ul class="sc__items">
+      {shelf.map((p) => {
+        const b = bars(p.code);
+        return (
+          <li data-prod={p.id}>
+            <img src={`/img/products/${p.id}.webp`} alt="" width="160" height="155" loading="lazy" />
+            <span class="sc__name"><b>{p.name}</b><span class="num">${p.price.toFixed(2)}</span></span>
+            <span class="sc__code" aria-hidden="true">
+              <svg viewBox={`0 0 ${b.width} 30`} preserveAspectRatio="none">{b.bars.map((r) => <rect x={r.x} y="0" width={r.w} height="30" />)}</svg>
+              <i class="sc__laser"></i>
+            </span>
+            <button type="button" class="app-btn app-btn--line" data-add={p.id}>Scan</button>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+
+  <div class="app sc__sale">
+    <p class="sc__h"><b>Sale</b><small>Sold by</small></p>
+    <div class="sc__who" role="radiogroup" aria-label="Sold by">
+      {barbers.map((b, i) => (
+        <button type="button" role="radio" aria-checked={String(i === 0)} data-who={b.id}><span class="sc__av" style={`--h:${b.hue}`}>{b.name.split(' ').map((w) => w[0]).join('')}</span>{b.name.split(' ')[0]}</button>
+      ))}
+    </div>
+    <ul class="sc__lines" data-lines aria-live="polite"></ul>
+    <p class="sc__empty" data-empty>Nothing scanned yet.</p>
+    <div class="sc__tot"><span>Sale total</span><b class="num" data-total>$0.00</b></div>
+    <button type="button" class="app-btn" data-done disabled>Complete sale</button>
+  </div>
+
+  <div class="app sc__board">
+    <p class="sc__h"><b>Product commission</b><small>{RATE}% on product sales (sample)</small></p>
+    <ul class="sc__rank">
+      {barbers.map((b) => (
+        <li data-rank={b.id}>
+          <span class="sc__av" style={`--h:${b.hue}`}>{b.name.split(' ').map((w) => w[0]).join('')}</span>
+          <span class="sc__rn"><b>{b.name}</b><small class="num"><span data-sales>$0.00</span> in product sales</small></span>
+          <b class="num sc__earn" data-earn>$0.00</b>
+          <i class="sc__meter" aria-hidden="true"><i data-meter></i></i>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div></div>
+<p class="demo-note">Scan products, choose who sold them and complete the sale. Sample products, barbers and rate.</p>
+
+<style is:global>
+  .sc-wrap { container-type: inline-size; }
+  .sc { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .sc__shelf { grid-row: span 2; }
+  .sc__shelf, .sc__sale, .sc__board { padding: 14px; display: grid; gap: 10px; align-content: start; }
+  .sc__h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .sc__h b { font-size: 13.5px; font-weight: 600; }
+  .sc__h small { font-size: 11.5px; color: #5f6b72; }
+  .sc__items { list-style: none; margin: 0; padding: 0; display: grid; }
+  .sc__items li { display: grid; grid-template-columns: 46px minmax(0, 1fr) 96px auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #f0f1f2; }
+  .sc__items img { width: 46px; height: 44px; object-fit: contain; }
+  .sc__name { display: grid; min-width: 0; }
+  .sc__name b { font-weight: 500; font-size: 12.5px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .sc__name .num { font-size: 12px; color: #5f6b72; }
+  .sc__code { position: relative; height: 34px; padding: 3px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px #e3e5e7; overflow: hidden; }
+  .sc__code svg { width: 100%; height: 100%; display: block; fill: #111; }
+  .sc__laser { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #ee2b2b; box-shadow: 0 0 8px 1px rgb(238 43 43 / 0.7); opacity: 0; }
+  .sc__items li.is-scan .sc__laser { animation: sc-laser 480ms var(--ease-in-out) both; }
+  .sc__items li.is-scan .sc__code { box-shadow: inset 0 0 0 1px #f3b4ad; }
+  @keyframes sc-laser { 0% { opacity: 1; transform: translateY(0); } 50% { opacity: 1; transform: translateY(30px); } 100% { opacity: 0; transform: translateY(0); } }
+  .sc__items .app-btn { height: 30px; padding: 0 12px; }
+
+  .sc__who { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sc__who button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 4px; border: 0; border-radius: 999px; background: #fff; font: inherit; font-size: 12px; color: #34414a; box-shadow: inset 0 0 0 1px #d6d8da; transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms var(--ease-out); }
+  .sc__who button:active { transform: scale(0.96); }
+  .sc__who button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .sc__who [aria-checked='true'] { background: var(--app-mint); box-shadow: inset 0 0 0 1.5px var(--app); color: #111; font-weight: 600; }
+  .sc__av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; background: hsl(var(--h) 70% 93%); color: hsl(var(--h) 45% 32%); font-size: 9.5px; font-weight: 700; }
+  .sc__lines { list-style: none; margin: 0; padding: 0; display: grid; min-height: 0; }
+  .sc__lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 8px 0; border-top: 1px solid #f0f1f2; font-size: 12.5px; animation: sc-in 280ms var(--ease-out) both; }
+  .sc__lines li b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc__lines li small { grid-column: 1 / -1; font-size: 11px; color: #137a45; }
+  @keyframes sc-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .sc__empty { font-size: 12.5px; color: #6b7176; padding: 6px 0; }
+  .sc__empty[hidden] { display: none; }
+  .sc__tot { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; color: #4b5257; padding-top: 6px; border-top: 1px solid #eceeef; }
+  .sc__tot b { font-size: 17px; color: #111; display: inline-block; }
+  .sc__sale .app-btn { background: var(--app-pos); height: 36px; }
+
+  .sc__rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .sc__rank li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 6px 0; }
+  .sc__rn { display: grid; }
+  .sc__rn b { font-size: 12.5px; font-weight: 500; }
+  .sc__rn small { font-size: 11px; color: #6b7176; }
+  .sc__earn { font-size: 14px; color: #137a45; display: inline-block; }
+  .sc__meter { grid-column: 1 / -1; margin-top: 6px; height: 4px; border-radius: 999px; background: #eef0f2; overflow: hidden; }
+  .sc__meter i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--ok); transform-origin: left; transform: scaleX(0); transition: transform 500ms var(--ease-out); }
+
+  @container (max-width: 760px) {
+    .sc { grid-template-columns: 1fr; }
+    .sc__shelf { grid-row: auto; }
+  }
+  @container (max-width: 480px) {
+    .sc__items li { grid-template-columns: 40px minmax(0, 1fr) auto; }
+    .sc__items img { width: 40px; height: 38px; grid-row: span 2; }
+    .sc__code { grid-column: 2; grid-row: 2; width: 96px; height: 28px; }
+    .sc__items .app-btn { grid-column: 3; grid-row: 1 / span 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sc__lines li { animation: none; } .sc__items li.is-scan .sc__laser { animation: none; opacity: 1; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  const root = document.querySelector<HTMLElement>('[data-sale]')!;
+  const cfg = JSON.parse(root.dataset.json!) as { rate: number; shelf: { id: string; name: string; price: number }[]; barbers: { id: string; name: string }[] };
+  const money = (n: number) => `$${n.toFixed(2)}`;
+  const linesEl = root.querySelector<HTMLElement>('[data-lines]')!;
+  const emptyEl = root.querySelector<HTMLElement>('[data-empty]')!;
+  const totalEl = root.querySelector<HTMLElement>('[data-total]')!;
+  const doneBtn = root.querySelector<HTMLButtonElement>('[data-done]')!;
+  let who = cfg.barbers[0].id;
+  let sale: { name: string; price: number; who: string }[] = [];
+  const stats: Record<string, number> = Object.fromEntries(cfg.barbers.map((b) => [b.id, 0]));
+
+  const render = () => {
+    const total = sale.reduce((a, l) => a + l.price, 0);
+    emptyEl.hidden = sale.length > 0;
+    doneBtn.disabled = sale.length === 0;
+    if (totalEl.textContent !== money(total)) { totalEl.textContent = money(total); tick(totalEl); }
+  };
+  const addLine = (id: string) => {
+    const p = cfg.shelf.find((x) => x.id === id)!;
+    sale.push({ name: p.name, price: p.price, who });
+    const li = document.createElement('li');
+    const c = (p.price * cfg.rate) / 100;
+    li.innerHTML = `<b>${p.name}</b><span class="num">${money(p.price)}</span><small class="num">+${money(c)} commission for ${cfg.barbers.find((b) => b.id === who)!.name.split(' ')[0]}</small>`;
+    linesEl.append(li);
+    render();
+  };
+
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const add = t.closest<HTMLButtonElement>('[data-add]');
+    if (add) {
+      const row = add.closest<HTMLElement>('li')!;
+      row.classList.remove('is-scan');
+      void row.offsetWidth;
+      row.classList.add('is-scan');
+      setTimeout(() => addLine(add.dataset.add!), 360);
+      setTimeout(() => row.classList.remove('is-scan'), 700);
+      return;
+    }
+    const w = t.closest<HTMLButtonElement>('[data-who]');
+    if (w) {
+      who = w.dataset.who!;
+      root.querySelectorAll('[data-who]').forEach((x) => x.setAttribute('aria-checked', String(x === w)));
+    }
+  });
+
+  doneBtn.addEventListener('click', () => {
+    sale.forEach((l) => (stats[l.who] += l.price));
+    sale = [];
+    linesEl.innerHTML = '';
+    render();
+    const max = Math.max(...Object.values(stats), 1);
+    cfg.barbers.forEach((b) => {
+      const li = root.querySelector<HTMLElement>(`[data-rank="${b.id}"]`)!;
+      const sales = li.querySelector<HTMLElement>('[data-sales]')!;
+      const earn = li.querySelector<HTMLElement>('[data-earn]')!;
+      const was = earn.textContent;
+      sales.textContent = money(stats[b.id]);
+      earn.textContent = money((stats[b.id] * cfg.rate) / 100);
+      if (was !== earn.textContent) { tick(earn); tick(sales); }
+      li.querySelector<HTMLElement>('[data-meter]')!.style.transform = `scaleX(${stats[b.id] / max})`;
+    });
+  });
+  render();
+</script>

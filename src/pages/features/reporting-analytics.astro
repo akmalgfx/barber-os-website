@@ -1,0 +1,83 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import ReportHub from '../../components/features/reporting/ReportHub.astro';
+import BookingAnalytics from '../../components/features/reporting/BookingAnalytics.astro';
+import Insights from '../../components/features/reporting/Insights.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include Reporting & Analytics?', 'Solo and Elite include full Reporting & Analytics. The free Online Booking Plan includes a limited version, along with the General Finance Report.'],
+  ['What reports can I generate?', 'Financial and payroll reports covering payroll, tip splitting, revenue, expenses and more. The Reports page includes the General Finance Summary, Payment Transactions, Payroll Summary, Tip Breakdown, Tax Transactions List, Cash Register Activity and BOS Terminal Reports.'],
+  ['What does online booking analytics show?', 'For the period you choose, it shows website traffic, total bookings, conversion rate, cancellations, reschedules and their rates, plus appointments made by hour of the day. You can also track appointment trends, client retention, no-show rates and booking sources.'],
+  ['Are payroll and tip reports on every plan?', 'Payroll Management and Tip Splitting are on the Elite plan, so their reports need Elite. Pricing is $89 per month with a 7-day free trial.'],
+  ['Is there a record for tax time?', 'Yes. The Tax Transactions List is a comprehensive record of all tax-related transactions.'],
+  ['Can I just ask for the numbers?', 'Yes. Clip AI Reporting lets you ask about your business in plain English, right from your dashboard. It’s a free feature.'],
+];
+---
+
+<FeaturePage
+  slug="reporting-analytics"
+  title="Reporting & Analytics for Barbershops | Barber-OS"
+  description="Generate financial and payroll reports, and track bookings, cancellations, retention and busy hours with clear analytics. Full reporting on Solo and Elite."
+  heading="Stay Ahead With Smart Insights"
+  lede="Automatically generate payroll, tip, revenue and expense reports, and track bookings, cancellations and your busiest hours."
+  note="Full reporting on Solo and Elite. A limited version is included on the free plan."
+  faq={faq}
+  ctaHeading="Run Your Shop On Real Numbers"
+>
+  <ReportHub slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="report" size={15} /> Booking Analytics</p>
+      <h2 class="h2">Online Booking Analytics &amp; Insights</h2>
+      <p class="lede">Track appointment trends, client retention, no-show rates, booking sources and more. Use real data to optimize your hours, marketing and services.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Website traffic, bookings and conversion rate</li>
+        <li><Icon name="check" />Cancellations and reschedules, with their rates</li>
+        <li><Icon name="check" />Appointments made by hour of the day</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <BookingAnalytics />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="chartSpark" size={15} /> Real Data</p>
+      <h2 class="h2">Decide With Real Data</h2>
+      <p class="lede">Know which hours are quiet, where bookings come from and which services clients ask for. Then adjust your hours, marketing and services to match.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Optimize your opening hours</li>
+        <li><Icon name="check" />See where your bookings come from</li>
+        <li><Icon name="check" />Focus on the services clients book most</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Insights />
+    </div>
+  </article>
+
+  <section slot="extra" class="section ra-ask">
+    <div class="wrap">
+      <div class="glass ra-ask__box" data-reveal>
+        <span class="ra-ask__ico"><Icon name="chatSpark" size={24} /></span>
+        <div class="ra-ask__copy">
+          <h2 class="h3">Prefer To Just Ask?</h2>
+          <p>Clip AI Reporting answers questions about your business in plain English, right from your dashboard. It’s a free feature.</p>
+        </div>
+        <a class="btn btn--ghost" href="/features/clip-ai-reporting">Check It Out</a>
+      </div>
+    </div>
+  </section>
+</FeaturePage>
+
+<style>
+  .ra-ask { padding-top: 0; padding-bottom: clamp(48px, 6vw, 80px); }
+  .ra-ask__box { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(16px, 3vw, 32px); padding: clamp(20px, 3vw, 32px); }
+  .ra-ask__ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); }
+  .ra-ask__copy { display: grid; gap: 6px; }
+  .ra-ask__copy p { color: var(--ink-2); font-size: 0.975rem; }
+  @media (max-width: 760px) { .ra-ask__box { grid-template-columns: auto minmax(0, 1fr); } .ra-ask__box .btn { grid-column: 1 / -1; justify-self: start; } }
+</style>

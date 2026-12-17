@@ -1,0 +1,118 @@
+---
+// What the Client Chatbot takes off the front desk: booking, rescheduling and common questions.
+// Pick a job and the conversation plays out in the same chat window as the hero. Sample shop and answers.
+import Icon from '../../ui/Icon.astro';
+import './clip-chat.css';
+
+const tabs = [
+  { id: 'book', label: 'Book', icon: 'calendarPlay' },
+  { id: 'move', label: 'Reschedule', icon: 'calendarCheck' },
+  { id: 'ask', label: 'Questions', icon: 'chat' },
+];
+---
+
+<div class="ci" data-intents>
+  <div class="ci__tabs" role="tablist" aria-label="What clients ask Clip AI">
+    <span class="ci__pill" aria-hidden="true" data-pill></span>
+    {tabs.map((t, i) => (
+      <button type="button" role="tab" id={`ci-t-${t.id}`} aria-selected={String(i === 0)} aria-controls="ci-win" data-tab={t.id}><Icon name={t.icon} size={15} />{t.label}</button>
+    ))}
+  </div>
+  <div class="ci__win app" id="ci-win" role="tabpanel" aria-label="Clip AI chat">
+    <div class="cx">
+      <div class="cx__head">
+        <span class="cx__bot"><Icon name="bot" size={20} /></span>
+        <span><b>Clip AI</b><small>Shop Assistant</small></span>
+        <Icon name="close" size={18} />
+      </div>
+      <ol class="cx__log" data-log aria-live="polite"></ol>
+      <div class="cx__foot ci__foot">
+        <span class="ci__fake">Type your message…</span>
+        <button type="button" class="ci__replay" data-replay>Replay</button>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Pick a job to see how Clip handles it. Sample conversations.</p>
+
+<style is:global>
+  .ci { display: grid; gap: 12px; max-width: 440px; margin: 0 auto; }
+  .ci__tabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 999px; background: rgb(0 0 0 / 0.06); }
+  .ci__pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); transition: transform 300ms var(--ease-in-out); }
+  .ci__tabs:has([data-tab='move'][aria-selected='true']) .ci__pill { transform: translateX(100%); }
+  .ci__tabs:has([data-tab='ask'][aria-selected='true']) .ci__pill { transform: translateX(200%); }
+  .ci__tabs button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-2); transition: color 200ms ease, transform 160ms var(--ease-out); }
+  .ci__tabs button:active { transform: scale(0.97); }
+  .ci__tabs button[aria-selected='true'] { color: var(--ink); }
+  .ci__tabs button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+  @media (max-width: 400px) { .ci__tabs button svg { display: none; } }
+  .ci__win { height: 440px; border-radius: 16px; }
+  .ci__foot { flex-wrap: nowrap; align-items: center; }
+  .ci__fake { flex: 1; padding: 8px 12px; border-radius: 10px; background: #f1f2f4; color: #7a8089; font-size: 13px; }
+  .ci__foot .ci__replay { flex: none; }
+  @media (prefers-reduced-motion: reduce) { .ci__pill { transition: none; } }
+</style>
+
+<script>
+  import { chatLog, wait } from './chat';
+
+  document.querySelectorAll<HTMLElement>('[data-intents]').forEach((root) => {
+    const log = root.querySelector<HTMLElement>('[data-log]')!;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const replay = root.querySelector<HTMLButtonElement>('[data-replay]')!;
+    const { add, say, slots } = chatLog(log);
+    let token = 0;
+    let current = 'book';
+
+    const scripts: Record<string, (alive: () => boolean) => Promise<void>> = {
+      async book(alive) {
+        add('me', 'Hi! Can I book a skin fade for Friday?');
+        await wait(300);
+        if (!(await say('Of course! Here’s what’s open on Friday with Tyrone.', alive))) return;
+        await new Promise<void>((done) => {
+          slots(['09:00 AM', '10:30 AM', '12:00 PM', '01:30 PM', '03:00 PM', '04:30 PM'], async (s) => {
+            add('me', s);
+            await say(`Done! You’re booked for a skin fade on Friday at ${s.replace(/^0/, '')}. See you then.`, alive);
+            done();
+          });
+        });
+      },
+      async move(alive) {
+        add('me', 'Hello, can I change my appointment to June 15 instead? Same time.');
+        if (!(await say('Of course! Can I get your first name, last name and phone number?', alive))) return;
+        await wait(900);
+        if (!alive()) return;
+        add('me', 'Tim Chalet, 555 0142');
+        await say('Done! Your appointment has been changed to June 15 at 4:35 PM.', alive);
+      },
+      async ask(alive) {
+        add('me', 'How much is a beard trim, and how long does it take?');
+        if (!(await say('A beard trim is $20 and takes about 20 minutes.', alive))) return;
+        await wait(900);
+        if (!alive()) return;
+        add('me', 'Do you take walk-ins?');
+        await say('Yes, when there’s a gap in the schedule. Want me to check today?', alive);
+      },
+    };
+
+    const play = async (id: string) => {
+      current = id;
+      const t = ++token;
+      log.innerHTML = '';
+      await wait(250);
+      if (t !== token) return;
+      await scripts[id](() => t === token);
+    };
+
+    tabs.forEach((b) => b.addEventListener('click', () => {
+      tabs.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      play(b.dataset.tab!);
+    }));
+    replay.addEventListener('click', () => play(current));
+
+    // Start when the card first scrolls into view
+    new IntersectionObserver((es, o) => {
+      if (es[0].isIntersecting) { o.disconnect(); play('book'); }
+    }, { threshold: 0.4 }).observe(root);
+  });
+</script>

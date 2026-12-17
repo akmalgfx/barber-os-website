@@ -45,17 +45,19 @@ const parts = [
     position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%) scale(0.9);
     width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--ink);
     font-size: 12px; font-weight: 600; display: grid; place-items: center;
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); transition: transform 0.3s var(--ease), background-color 0.3s, color 0.3s;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); transition: transform 300ms var(--ease-out), background-color 200ms ease, color 200ms ease;
   }
   .hw__dot.on { background: var(--blue); color: #fff; transform: translate(-50%, -50%) scale(1.1); }
   .hw__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .hw__list button {
     width: 100%; display: flex; gap: 14px; align-items: flex-start; text-align: left;
-    padding: 14px 16px; border: 0; border-radius: 14px; background: none; transition: background-color 0.2s;
+    padding: 14px 16px; border: 0; border-radius: 14px; background: none;
+    transition: background-color 200ms ease, box-shadow 200ms ease, transform 160ms var(--ease-out);
   }
+  .hw__list button:active { transform: scale(0.98); }
   @media (hover: hover) and (pointer: fine) { .hw__list button:hover { background: var(--surface); } }
   .hw__list button[aria-pressed='true'] { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
-  .hw__n { width: 24px; height: 24px; border-radius: 50%; background: #ececee; display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none; margin-top: 1px; }
+  .hw__n { transition: background-color 200ms ease, color 200ms ease; width: 24px; height: 24px; border-radius: 50%; background: #ececee; display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none; margin-top: 1px; }
   .hw__list button[aria-pressed='true'] .hw__n { background: var(--blue); color: #fff; }
   .hw__list b { display: block; font-weight: 600; font-size: 1rem; }
   .hw__list small { color: var(--ink-3); font-size: 0.9rem; }

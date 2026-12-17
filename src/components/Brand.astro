@@ -5,13 +5,13 @@ const colors = ['#0a0a0a', '#003242', '#126dfb', '#7a2430', '#c8a24a'];
 
 <article class="feature" id="brand" data-reveal>
   <div class="feature__copy">
-    <p class="feature__tag">Custom Branded App & Product Store</p>
+    <p class="pill feature__tag"><Icon name="store" size={15} /> Custom Branded App & Product Store</p>
     <h2 class="h2">Your Shop. Your App</h2>
     <p class="lede">Launch your shop's own app on the App Store and Google Play, and sell products straight from your booking link. Barber-OS handles fulfillment.</p>
     <div class="br__ctrl" data-brand-ctrl>
       <label class="br__field">
         <span>Your shop name</span>
-        <input type="text" value="SAINT" maxlength="16" autocomplete="off" spellcheck="false" data-name />
+        <input type="text" value="STEEL EDGE" maxlength="16" autocomplete="off" spellcheck="false" data-name />
       </label>
       <div class="br__sw" role="radiogroup" aria-label="App colour">
         {colors.map((c, i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} aria-label={`Colour ${c}`} data-c={c} style={`--c:${c}`}></button>)}
@@ -22,13 +22,13 @@ const colors = ['#0a0a0a', '#003242', '#126dfb', '#7a2430', '#c8a24a'];
   <div class="feature__stage br" data-brand>
     <div class="br__home" aria-hidden="true">
       <span class="br__badge">1</span>
-      <span class="br__icon" data-icon>SAINT</span>
-      <span class="br__label" data-label>SAINT</span>
+      <span class="br__icon" data-icon>STEEL EDGE</span>
+      <span class="br__label" data-label>STEEL EDGE</span>
     </div>
 
     <div class="br__app app" role="img" aria-label="Preview of your shop's app">
       <div class="br__head" data-head>
-        <span class="br__mark" data-mark>SAINT</span>
+        <span class="br__mark" data-mark>STEEL EDGE</span>
         <p>Welcome back, Jordan</p>
       </div>
       <div class="br__next">
@@ -54,11 +54,12 @@ const colors = ['#0a0a0a', '#003242', '#126dfb', '#7a2430', '#c8a24a'];
   .br__field input {
     height: 48px; max-width: 320px; padding: 0 14px; border-radius: 12px; border: 0;
     background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-2);
-    font-size: 1rem; font-weight: 500; color: var(--ink); transition: box-shadow 0.2s;
+    font-size: 1rem; font-weight: 500; color: var(--ink); transition: box-shadow 150ms ease;
   }
   .br__field input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--blue); }
   .br__sw { display: flex; gap: 10px; }
-  .br__sw button { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); transition: box-shadow 0.2s; }
+  .br__sw button { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); transition: box-shadow 200ms ease, transform 160ms var(--ease-out); }
+  .br__sw button:active { transform: scale(0.9); }
   .br__sw button[aria-checked='true'] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--c); }
 
   .br { --bc: #0a0a0a; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: clamp(24px, 4vw, 56px); }

@@ -2,6 +2,7 @@
 import { GET_STARTED } from '../data/site';
 import Icon from './ui/Icon.astro';
 import PlanCards from './PlanCards.astro';
+import { homeFaq as faq } from '../data/faq';
 
 const stories = [
   { id: 'BoarpYocDMc', who: 'Enzo Fungo', role: 'Solo Barber, Zoblends', title: 'How Zoblends Stays Fully Booked',
@@ -11,13 +12,6 @@ const stories = [
 ];
 
 
-const faq = [
-  ['Do I need special hardware to use Barber-OS?', 'No. Barber-OS works on desktops, tablets, and smartphones. However, if you want a full POS setup, we offer hardware bundles that include terminals, printers, and scanners.'],
-  ['How long does it take to set up Barber-OS?', 'Most shops are up and running within a day. Larger shops with multiple staff and services may take a bit longer, but our onboarding team makes the process smooth.'],
-  ['Can someone help me migrate from my old system?', 'Yes. Our team can assist with importing your client list, staff details, and service menus so the transition is seamless.'],
-  ['Is there training included when I sign up?', 'Absolutely. Every plan includes training sessions for both owners and barbers, plus access to ongoing support and tutorials.'],
-  ['Does Barber-OS work for single-chair barbers as well as large shops?', 'Absolutely. Barber-OS is built to scale with your business — whether you’re an independent barber managing your own clients or a multi-location shop with a full team.'],
-];
 ---
 
 <section class="section" id="stories">
@@ -86,7 +80,7 @@ const faq = [
 
 <style>
   .stories { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  .story { transition: transform 300ms var(--ease-out); background: var(--surface); border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; display: grid; }
+  .story { background: var(--surface); border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; display: grid; }
   .story__video { position: relative; aspect-ratio: 16 / 9; background: #111; }
   .story__video { overflow: hidden; }
   .story__video img { transition: transform 600ms var(--ease-out); }
@@ -95,7 +89,7 @@ const faq = [
   .story__play {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: 68px; height: 68px; border-radius: 50%; border: 0; background: rgb(255 255 255 / 0.95); color: var(--ink);
-    display: grid; place-items: center; box-shadow: 0 10px 30px rgb(0 0 0 / 0.3); transition: transform 0.25s var(--ease);
+    display: grid; place-items: center; box-shadow: 0 10px 30px rgb(0 0 0 / 0.3); transition: transform 200ms var(--ease-out);
   }
   .story__play svg { margin-left: 3px; }
   @media (hover: hover) and (pointer: fine) { .story__play:hover { transform: translate(-50%, -50%) scale(1.06); } }
@@ -117,7 +111,7 @@ const faq = [
     padding: 20px 22px; font-weight: 550; font-size: 1.0625rem; letter-spacing: -0.01em;
   }
   summary::-webkit-details-marker { display: none; }
-  summary svg { flex: none; color: var(--ink-3); transition: transform 0.3s var(--ease); }
+  summary svg { flex: none; color: var(--ink-3); transition: transform 260ms var(--ease-out); }
   details[open] summary svg { transform: rotate(45deg); }
   details p { padding: 0 22px 22px; color: var(--ink-2); }
 

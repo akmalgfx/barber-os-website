@@ -1,0 +1,61 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import PayrollSummary from '../../components/features/payroll/PayrollSummary.astro';
+import PayStructures from '../../components/features/payroll/PayStructures.astro';
+import WageSheet from '../../components/features/payroll/WageSheet.astro';
+
+const faq: [string, string][] = [
+  ['Which plan includes Payroll Management?', 'Payroll Management is on the Elite plan ($89/month), along with pay runs, sales and product commissions and tiered commissions. Elite starts with a 7-day free trial.'],
+  ['Which pay structures does it support?', 'Commission, hourly wages and chair rentals. Whichever way each barber is paid, the numbers come together in one payroll summary.'],
+  ['What’s in the payroll summary?', 'An overview of every team member’s earnings, deductions and total compensation for the period, plus sections for wage-based, commission and chair rental pay.'],
+  ['Can I look at one barber at a time?', 'Yes. Filter the report by team member and date range, then generate it. You can also export it.'],
+  ['How are hourly wages worked out?', 'The wage-based report lists each barber’s hours, blocked hours, total worked hours, hourly rate and tips, then totals their pay for the period.'],
+  ['Can I also pay commission on product sales?', 'Yes. Sales & Product Commissions and Tiered Commissions are part of the Elite plan, alongside Payroll Management.'],
+];
+---
+
+<FeaturePage
+  slug="payroll-management"
+  title="Payroll Management for Barbershops | Barber-OS"
+  description="Run payroll for commission, hourly wage and chair rental barbers in one summary, with fewer errors and less math. On the Elite plan."
+  heading="Less Math. Simpler Payroll"
+  lede="Whether your team is paid by commission, hourly wages or chair rentals, Barber-OS streamlines payroll so you don’t have to juggle spreadsheets."
+  note="Payroll Management is on the Elite plan, with a 7-day free trial."
+  faq={faq}
+  ctaHeading="Save Hours Every Pay Cycle"
+>
+  <PayrollSummary slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="payroll" size={15} /> Pay Structures</p>
+      <h2 class="h2">Every Pay Structure, One Payroll</h2>
+      <p class="lede">Commission, hourly wages or chair rentals, whatever each barber agreed to. Barber-OS works out the pay for every structure, so you don’t have to juggle spreadsheets.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Commission, hourly wage and chair rental</li>
+        <li><Icon name="check" />Fewer errors than spreadsheets</li>
+        <li><Icon name="check" />Save hours every pay cycle</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <PayStructures />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="clock" size={15} /> Hourly Wages</p>
+      <h2 class="h2">Hours And Tips, Totaled For You</h2>
+      <p class="lede">For barbers on an hourly wage, the report lists hours, blocked hours, worked hours, hourly rate and tips, and totals the pay for the period.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Worked hours calculated from hours and blocked time</li>
+        <li><Icon name="check" />Tips listed per barber</li>
+        <li><Icon name="check" />A total for every barber and the whole team</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <WageSheet />
+    </div>
+  </article>
+</FeaturePage>

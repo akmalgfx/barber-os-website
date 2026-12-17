@@ -1,0 +1,53 @@
+---
+// The shop's Google Business Profile card, recreated from "GOOGLE BOOK NOW.png" (dark theme).
+// The call-to-action sits in the `cta` slot so callers can drop the Book online button in or out.
+// Sample shop, rating and review count.
+import Icon from '../../ui/Icon.astro';
+---
+
+<article class="gc">
+  <div class="gc__photo" aria-hidden="true"><b>Steel Edge</b><small>Barbershop</small></div>
+  <h3 class="gc__name">Steel Edge Barbershop</h3>
+  <p class="gc__rate">
+    <span>4.9</span>
+    <span class="gc__stars" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <Icon name="star" size={12} fill />)}</span>
+    <span class="gc__rev">212 Google reviews</span>
+  </p>
+  <p class="gc__type">Barber shop in Calgary, Alberta</p>
+  <slot name="cta" />
+  <div class="gc__chips" aria-hidden="true">
+    <span><Icon name="globe" size={14} />Website</span>
+    <span><Icon name="pin" size={14} />Directions</span>
+    <span><Icon name="star" size={14} />Reviews</span>
+    <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2z" /></svg>Save</span>
+  </div>
+</article>
+
+<style is:global>
+  .gc { display: grid; gap: 6px; padding: 8px 8px 12px; border-radius: 22px; background: #202124; color: #e8eaed; font-size: 12.5px; line-height: 1.35; }
+  .gc__photo {
+    display: grid; place-content: center; justify-items: center; gap: 1px; height: 96px; border-radius: 15px; text-align: center;
+    background: radial-gradient(60% 80% at 50% 55%, rgb(255 190 80 / 0.55), transparent 75%), linear-gradient(135deg, #6d3a0e, #b8720f 45%, #3b2410);
+    color: #fff3dc;
+  }
+  .gc__photo b { font-size: 20px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; }
+  .gc__photo small { font-size: 9.5px; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.85; }
+  .gc__name { margin: 6px 6px 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: #fff; }
+  .gc__rate { display: flex; align-items: center; gap: 6px; margin: 0 6px; color: #bdc1c6; }
+  .gc__stars { display: inline-flex; gap: 1px; color: #fbbc04; }
+  .gc__rev { color: #8ab4f8; }
+  .gc__type { margin: 0 6px 6px; color: #bdc1c6; }
+  .gc__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 6px 0; }
+  .gc__chips span { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 999px; font-size: 12px; color: #9aa0a6; box-shadow: inset 0 0 0 1px #3c4043; }
+  .gc__chips svg { color: #8ab4f8; }
+  /* The Book online button, shared by the phone and the before/after card */
+  .gc__book {
+    display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; margin: 0 2px; border: 0; border-radius: 999px;
+    background: #8ab4f8; color: #0b1b33; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 0 22px -4px rgb(138 180 248 / 0.45);
+    transition: transform 160ms var(--ease-out), background-color 150ms ease;
+  }
+  .gc__book:active { transform: scale(0.97); }
+  .gc__book:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .gc__book:hover { background: #a3c4fa; } }
+</style>

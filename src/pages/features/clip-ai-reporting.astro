@@ -1,0 +1,61 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import AskClip from '../../components/features/clip-reporting/AskClip.astro';
+import WinBack from '../../components/features/clip-reporting/WinBack.astro';
+import BusyTimes from '../../components/features/clip-reporting/BusyTimes.astro';
+
+const faq: [string, string][] = [
+  ['What is Clip AI Reporting?', 'It’s your whole business, answered in plain English right from your dashboard. Ask Clip a question and it answers in seconds, with no spreadsheets and no digging.'],
+  ['What can I ask Clip?', 'Ask it like you’d ask a manager. Who hasn’t rebooked in 60 days? Which day makes you the most money? How much revenue did the shop make last week?'],
+  ['Does Clip AI Reporting cost extra?', 'No. Clip AI Reporting is a free feature.'],
+  ['Does Clip only report numbers?', 'No. Clip hands you the list of lapsed clients, your win-back plan and your busiest hours, so you can know it, then fix it.'],
+  ['Is this the same as Clip AI Communication?', 'No. Clip AI Reporting is the business coach in your dashboard. Clip AI Communication is the shop assistant that texts with your clients, and it’s an add-on at $89 per month.'],
+  ['Where can I see the full reports?', 'Clip’s answers link to your reports. The full set lives in Reporting & Analytics, which is on the Solo and Elite plans, with a limited version on the free plan.'],
+];
+---
+
+<FeaturePage
+  slug="clip-ai-reporting"
+  title="Clip AI Reporting for Barbershops | Barber-OS"
+  description="Ask Clip anything about your business in plain English, right from your dashboard. Lapsed clients, best days and busiest hours in seconds. A free feature."
+  heading="Ask Clip Anything About Your Business"
+  lede="Your whole business, answered in plain English right from your dashboard. No spreadsheets, no digging."
+  note="A free feature, built into your dashboard."
+  faq={faq}
+  ctaHeading="Know Your Shop Better Than Ever"
+>
+  <AskClip slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="clients" size={15} /> Answer To Action</p>
+      <h2 class="h2">From Answer To Action</h2>
+      <p class="lede">Clip doesn’t just report. It hands you the list of lapsed clients, your win-back plan and your busiest hours. Know it, then fix it.</p>
+      <ul class="checks">
+        <li><Icon name="check" />The list of clients who haven’t rebooked</li>
+        <li><Icon name="check" />A win-back plan to bring them back</li>
+        <li><Icon name="check" />Your busiest hours, ready to plan around</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <WinBack />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="clock" size={15} /> Busiest Hours</p>
+      <h2 class="h2">Your Numbers, Without The Homework</h2>
+      <p class="lede">Who hasn’t rebooked in 60 days? Which day makes you the most money? Ask like you’d ask a manager, and Clip answers in seconds.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Plain-English questions, no spreadsheets</li>
+        <li><Icon name="check" />Answers from your real shop data</li>
+        <li><Icon name="check" />Your best days and hours at a glance</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <BusyTimes />
+    </div>
+  </article>
+</FeaturePage>

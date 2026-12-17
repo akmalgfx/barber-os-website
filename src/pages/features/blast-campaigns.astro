@@ -1,0 +1,78 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import CampaignBuilder from '../../components/features/blast/CampaignBuilder.astro';
+import BlockStack from '../../components/features/blast/BlockStack.astro';
+import TextComposer from '../../components/features/blast/TextComposer.astro';
+import SendAll from '../../components/features/blast/SendAll.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include Blast Campaigns?', 'Blast Campaigns are on the Solo and Elite plans. They aren’t part of the free Online Booking plan.'],
+  ['Can I send both emails and texts?', 'Yes. You can build an email from simple blocks, or write a text message, and send it as a campaign.'],
+  ['What goes into an email?', 'A title, an image, a header, a paragraph, a button and an offer, with a footer that carries your shop’s name and an unsubscribe line.'],
+  ['How does sending a campaign work?', 'Three steps: set up the campaign, add its content, then review and send. You see the email or text as clients will get it before anything goes out.'],
+  ['Can clients opt out?', 'Yes. Emails include an unsubscribe line in the footer, and texts end with “Text STOP to unsubscribe.”'],
+  ['Can I put an offer in a campaign?', 'Yes. The email builder has an Offer block with a title, a description and the validity and eligibility criteria, so clients know exactly what’s on offer.'],
+];
+---
+
+<FeaturePage
+  slug="blast-campaigns"
+  title="Blast Campaigns for Barbershops | Barber-OS"
+  description="Build email campaigns from simple blocks or write a text, then review and send to your clients. Blast Campaigns are on the Solo and Elite plans."
+  heading="Email And Text Your Clients At Scale"
+  lede="Build an email from simple blocks or write a text message, then review it and send your campaign to your clients."
+  note="On the Solo and Elite plans."
+  faq={faq}
+  ctaHeading="Send Your First Campaign Today"
+>
+  <CampaignBuilder slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="mail" size={15} /> Email Builder</p>
+      <h2 class="h2">Build Campaigns Your Way</h2>
+      <p class="lede">Add a title, an image, a header, a paragraph, a button or an offer, and your email takes shape. Edit each block, see it as clients will, and send.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Title, image, header, paragraph, button and offer blocks</li>
+        <li><Icon name="check" />An offer block with its validity and eligibility criteria</li>
+        <li><Icon name="check" />A footer with an unsubscribe line already in place</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <BlockStack />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="chat" size={15} /> Text Campaigns</p>
+      <h2 class="h2">Text That Gets Read</h2>
+      <p class="lede">Some messages are better as a text. Write yours, add your booking link, and see it exactly as it lands on a client’s phone.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Write a short message with a link</li>
+        <li><Icon name="check" />Preview the text before you send</li>
+        <li><Icon name="check" />“Text STOP to unsubscribe” added at the end</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <TextComposer />
+    </div>
+  </article>
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="blast" size={15} /> Review &amp; Send</p>
+      <h2 class="h2">Marketing At Scale</h2>
+      <p class="lede">Set up your campaign, add the content, then review and send. One campaign reaches your clients without you messaging each of them by hand.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Three steps: set up, content, review and send</li>
+        <li><Icon name="check" />Email or text, whichever fits the message</li>
+        <li><Icon name="check" />One send to many clients at once</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <SendAll />
+    </div>
+  </article>
+</FeaturePage>

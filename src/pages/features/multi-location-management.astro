@@ -1,0 +1,61 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Dashboard from '../../components/features/multi-location/Dashboard.astro';
+import Compare from '../../components/features/multi-location/Compare.astro';
+import ShopSwitch from '../../components/features/multi-location/ShopSwitch.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include Multi-Location Management?', 'Multi-Location Management is on the Elite plan, which includes a 7-day free trial.'],
+  ['What can I see across my shops?', 'Appointments, sales, staff performance and inventory for every location, in one central dashboard.'],
+  ['Can I compare my locations?', 'Yes. You can compare locations side by side to see what’s working and make smarter decisions to grow your business.'],
+  ['Can I look at one shop on its own?', 'Yes. Pick a shop from the selector to see just that location. The shift schedule and payroll reports both have a shop selector.'],
+  ['Can you move our data across from other software?', 'Yes. Data migration from other software is included on every plan, and our team can bring your clients, staff and services across.'],
+  ['Do I need separate software for each shop?', 'No. Barber-OS is one platform for all your shops.'],
+];
+---
+
+<FeaturePage
+  slug="multi-location-management"
+  title="Multi-Location Management for Barbershops | Barber-OS"
+  description="See appointments, sales, staff performance and inventory for every barbershop you own in one dashboard, and compare locations side by side. Elite plan."
+  heading="One Platform For All Your Shops"
+  lede="Get a complete view of every shop you own, from appointments and sales to staff performance and inventory, in one central dashboard."
+  note="On the Elite plan, with a 7-day free trial."
+  faq={faq}
+  ctaHeading="Run Every Location From One Place"
+>
+  <Dashboard slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="report" size={15} /> Compare</p>
+      <h2 class="h2">Compare Locations Side By Side</h2>
+      <p class="lede">See how all your barbershops are performing at a glance. Line your locations up next to each other, spot what’s working, and make smarter decisions to grow your business.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Appointments, sales, staff performance and inventory</li>
+        <li><Icon name="check" />Every location in one central dashboard</li>
+        <li><Icon name="check" />Side-by-side comparison to guide your decisions</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Compare />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="location" size={15} /> Every Shop</p>
+      <h2 class="h2">Pick A Shop, See Its Numbers</h2>
+      <p class="lede">Choose a shop from the selector on the shift schedule or in your payroll reports to see that location. It’s one platform for all your shops.</p>
+      <ul class="checks">
+        <li><Icon name="check" />A shop selector on the shift schedule</li>
+        <li><Icon name="check" />A shop selector on payroll reports</li>
+        <li><Icon name="check" />One platform for all your shops</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <ShopSwitch />
+    </div>
+  </article>
+</FeaturePage>

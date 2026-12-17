@@ -1,0 +1,144 @@
+---
+// The wage-based section of the Payroll Summary, as a working sheet: hours, blocked hours and tips
+// per barber, worked hours and total pay worked out for you. Same sample figures as the report.
+import Icon from '../../ui/Icon.astro';
+
+const staff = [
+  { id: 'zahra', name: 'Zahra Khalid', hue: 330, hours: 20, blocked: 2, rate: 22, tips: 100 },
+  { id: 'charles', name: 'Charles Williams', hue: 30, hours: 17.5, blocked: 1, rate: 20, tips: 80 },
+];
+const fields = [
+  { k: 'hours', label: 'Hours', step: 0.5 },
+  { k: 'blocked', label: 'Blocked', step: 0.5 },
+  { k: 'tips', label: 'Tips', step: 5 },
+];
+---
+
+<div class="ws-wrap"><div class="app ws" data-wages>
+  <div class="ws__top">
+    <span class="ws__ico"><Icon name="payroll" size={17} /></span>
+    <span class="ws__t"><b>Wage (Hourly-based)</b><small>01 Jul 2024 – 30 Sep 2024</small></span>
+  </div>
+  <ul class="ws__list">
+    {staff.map((p) => (
+      <li data-p={p.id} data-rate={p.rate}>
+        <div class="ws__who">
+          <span class="ws__av" style={`--h:${p.hue}`}>{p.name.split(' ').map((w) => w[0]).join('')}</span>
+          <span><b>{p.name}</b><small class="num">${p.rate.toFixed(2)} an hour</small></span>
+          <span class="ws__sum"><small>Total</small><b class="num" data-total></b></span>
+        </div>
+        <div class="ws__fields">
+          {fields.map((f) => (
+            <div class="ws__f">
+              <span class="ws__fl">{f.label}</span>
+              <span class="ws__step" role="group" aria-label={`${f.label} for ${p.name}`}>
+                <button type="button" aria-label={`Less ${f.label.toLowerCase()}`} data-f={f.k} data-d={-f.step}><Icon name="minus" size={13} /></button>
+                <output class="num" data-v={f.k} data-val={(p as any)[f.k]}></output>
+                <button type="button" aria-label={`More ${f.label.toLowerCase()}`} data-f={f.k} data-d={f.step}><Icon name="plus" size={13} /></button>
+              </span>
+            </div>
+          ))}
+          <div class="ws__f ws__worked">
+            <span class="ws__fl">Total worked hours</span>
+            <b class="num" data-worked></b>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <div class="ws__foot"><span>Wage-based total</span><b class="num" data-all></b></div>
+</div></div>
+<p class="demo-note">Change the hours, blocked time or tips and the pay updates. Sample figures.</p>
+
+<style is:global>
+  .ws-wrap { container-type: inline-size; }
+  .ws { padding: 14px; display: grid; gap: 10px; }
+  .ws__top { display: flex; align-items: center; gap: 10px; }
+  .ws__ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--app-mint); color: var(--app); flex: none; }
+  .ws__t { display: grid; }
+  .ws__t b { font-size: 14px; font-weight: 600; color: #0b7fae; }
+  .ws__t small { font-size: 11.5px; color: #5f6b72; }
+  .ws__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ws__list > li { padding: 12px; border-radius: 12px; background: #f6f7f8; display: grid; gap: 12px; }
+  .ws__who { display: flex; align-items: center; gap: 10px; }
+  .ws__who > span:nth-child(2) { display: grid; margin-right: auto; min-width: 0; }
+  .ws__who b { font-weight: 600; font-size: 13px; }
+  .ws__who small { font-size: 11px; color: #6b7176; }
+  .ws__av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; background: hsl(var(--h) 70% 93%); color: hsl(var(--h) 45% 32%); font-size: 11px; font-weight: 700; }
+  .ws__sum { display: grid; justify-items: end; }
+  .ws__sum b { font-size: 19px; color: #137a45; display: inline-block; letter-spacing: -0.02em; }
+  .ws__fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .ws__f { display: grid; gap: 5px; align-content: start; min-width: 0; }
+  .ws__fl { font-size: 11px; color: #5f6b72; }
+  .ws__step { display: inline-flex; align-items: center; gap: 4px; }
+  .ws__step button { width: 26px; height: 26px; border-radius: 50%; border: 0; padding: 0; background: #fff; color: #111; display: grid; place-items: center; box-shadow: inset 0 0 0 1px #d6d8da; flex: none; transition: background-color 150ms ease, transform 160ms var(--ease-out), opacity 150ms ease; }
+  .ws__step button:active { transform: scale(0.9); }
+  .ws__step button:disabled { opacity: 0.35; transform: none; }
+  .ws__step button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .ws__step button:not(:disabled):hover { background: #eef0f2; } }
+  .ws__step output { min-width: 3.4ch; text-align: center; font-size: 13px; font-weight: 600; }
+  .ws__worked b { font-size: 15px; display: inline-block; padding-top: 2px; }
+  .ws__foot { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 4px 0; border-top: 1px solid #eceeef; font-size: 12.5px; color: #34414a; }
+  .ws__foot b { font-size: 17px; color: #111; display: inline-block; }
+
+  @container (max-width: 520px) {
+    .ws__fields { grid-template-columns: 1fr; gap: 8px; }
+    .ws__f { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .ws__fl { font-size: 12px; }
+    .ws__worked { padding-top: 8px; border-top: 1px solid #e3e5e7; align-items: baseline; }
+  }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  const root = document.querySelector<HTMLElement>('[data-wages]')!;
+  const people = [...root.querySelectorAll<HTMLElement>('[data-p]')];
+  const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const state = new Map<string, Record<string, number>>();
+  people.forEach((li) => {
+    const s: Record<string, number> = {};
+    li.querySelectorAll<HTMLOutputElement>('[data-v]').forEach((o) => (s[o.dataset.v!] = Number(o.dataset.val)));
+    state.set(li.dataset.p!, s);
+  });
+  const lim: Record<string, [number, number]> = { hours: [0, 60], blocked: [0, 20], tips: [0, 500] };
+  let init = false;
+
+  const render = () => {
+    let all = 0;
+    people.forEach((li) => {
+      const s = state.get(li.dataset.p!)!;
+      s.blocked = Math.min(s.blocked, s.hours);
+      const worked = s.hours - s.blocked;
+      const total = Math.round((worked * Number(li.dataset.rate) + s.tips) * 100) / 100;
+      all += total;
+      li.querySelectorAll<HTMLOutputElement>('[data-v]').forEach((o) => {
+        const k = o.dataset.v!;
+        const t = k === 'tips' ? `$${s[k]}` : s[k].toFixed(1);
+        if (o.textContent !== t) { o.textContent = t; if (init) tick(o); }
+      });
+      const w = li.querySelector<HTMLElement>('[data-worked]')!;
+      if (w.textContent !== worked.toFixed(1)) { w.textContent = worked.toFixed(1); if (init) tick(w); }
+      const tot = li.querySelector<HTMLElement>('[data-total]')!;
+      if (tot.textContent !== money(total)) { tot.textContent = money(total); if (init) tick(tot); }
+      li.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) => {
+        const k = b.dataset.f!;
+        const next = s[k] + Number(b.dataset.d);
+        const [lo, hi] = lim[k];
+        b.disabled = next < lo || next > hi || (k === 'blocked' && next > s.hours);
+      });
+    });
+    const allEl = root.querySelector<HTMLElement>('[data-all]')!;
+    const t = money(Math.round(all * 100) / 100);
+    if (allEl.textContent !== t) { allEl.textContent = t; if (init) tick(allEl); }
+  };
+
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-f]');
+    if (!b || b.disabled) return;
+    const s = state.get(b.closest<HTMLElement>('[data-p]')!.dataset.p!)!;
+    s[b.dataset.f!] = Math.round((s[b.dataset.f!] + Number(b.dataset.d)) * 10) / 10;
+    render();
+  });
+  render();
+  init = true;
+</script>

@@ -1,0 +1,197 @@
+---
+// Connecting a Meta (Facebook) Pixel to Barber-OS, recreated from the feature artwork: the Meta mark
+// joined to the B mark by a dashed line over soft rings. Enter a Pixel ID (or use a sample one),
+// connect, and the three things the live page promises switch on: client insights, retargeting
+// and campaign results. Sample ID only.
+import Icon from '../../ui/Icon.astro';
+
+const outcomes = [
+  { icon: 'users', title: 'Client Behavior', text: 'Gain insights into how clients behave' },
+  { icon: 'meta', title: 'Retargeting', text: 'Retarget visitors with personalized ads' },
+  { icon: 'chartSpark', title: 'Campaign Results', text: 'Measure the results of every campaign' },
+];
+---
+
+<div class="px" data-pixel>
+  <div class="app px__app" role="group" aria-label="Sample Barber-OS Meta Pixel connection">
+    <div class="app__bar">
+      <img src="/img/bos-mark-light.png" alt="" class="px__bmark" width="28" height="19" />
+      <span class="app__icons"><Icon name="chat" /><Icon name="bell" /><Icon name="help" /></span>
+    </div>
+
+    <div class="px__body">
+      <div class="px__vis" aria-hidden="true">
+        <svg class="px__wire" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <line x1="20" y1="76" x2="78" y2="26" vector-effect="non-scaling-stroke" data-px-wire />
+        </svg>
+        <span class="px__meta" data-px-meta><Icon name="meta" size={46} /></span>
+        <span class="px__b"><img src="/img/bos-mark-light.png" alt="" width="46" height="31" /></span>
+      </div>
+
+      <div class="px__panel">
+        <p class="px__eyebrow"><Icon name="meta" size={14} />Meta Pixel</p>
+        <h3 class="px__h">Connect Your Meta Pixel</h3>
+        <p class="px__sub">Connect your Meta (Facebook) Pixel to Barber-OS and every visit to your booking page is tracked from one connected system.</p>
+
+        <form class="px__form" novalidate data-px-form>
+          <label class="px__field">
+            <span>Pixel ID</span>
+            <input inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Enter your Pixel ID" data-px-input />
+            <em data-px-err hidden>Enter your Pixel ID, numbers only.</em>
+          </label>
+          <div class="px__acts">
+            <button type="submit" class="app-btn px__go" data-px-go><span class="px__spin" aria-hidden="true"></span><span data-px-go-t>Connect</span></button>
+            <button type="button" class="px__sample" data-px-sample>Use a sample ID</button>
+          </div>
+        </form>
+
+        <div class="px__status" data-px-status hidden>
+          <span class="px__ok"><Icon name="check" size={14} /></span>
+          <span><b>Connected</b><small>Pixel <span class="num" data-px-id></span></small></span>
+          <button type="button" class="app-btn app-btn--line" data-px-off>Disconnect</button>
+        </div>
+
+        <ul class="px__outs" aria-live="polite">
+          {outcomes.map((o) => (
+            <li data-px-out>
+              <span class="px__oi"><Icon name={o.icon} size={15} /></span>
+              <span><b>{o.title}</b><small>{o.text}</small></span>
+              <i class="px__tick" aria-hidden="true"><Icon name="check" size={12} /></i>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Enter a Pixel ID and connect, or use a sample one. Sample data.</p>
+
+<style is:global>
+  .px { container-type: inline-size; }
+  .px__app { max-width: 980px; margin: 0 auto; }
+  .px__bmark { display: block; width: auto; height: 19px; }
+  .px__body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 420px; }
+  .px__vis { position: relative; margin: 14px; border-radius: 12px; background: #f2f2f2; overflow: hidden; min-height: 260px;
+    background-image: repeating-radial-gradient(circle at 0% 100%, transparent 0 46px, rgb(18 109 251 / 0.2) 46px 48px), linear-gradient(#f2f2f2, #f2f2f2);
+    -webkit-mask-image: none; }
+  .px__wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .px__wire line { stroke: #8ab6ee; stroke-width: 2; stroke-dasharray: 6 8; stroke-linecap: round; transition: stroke 300ms ease; }
+  .px__meta { position: absolute; right: 14%; top: 10%; color: #0866ff; filter: drop-shadow(0 6px 10px rgb(8 102 255 / 0.3)); transition: transform 360ms var(--ease-out); }
+  .px__meta::after { content: ''; position: absolute; inset: -10px; border-radius: 50%; box-shadow: 0 0 0 0 rgb(8 102 255 / 0.35); opacity: 0; }
+  .px__b { position: absolute; left: 7%; bottom: 9%; width: 78px; height: 78px; border-radius: 20px; display: grid; place-items: center;
+    background: linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96)); box-shadow: 0 14px 24px -12px rgb(0 30 40 / 0.55); }
+  .px__b img { width: 46px; height: auto; }
+  .px.is-connecting .px__wire line { animation: px-march 700ms linear infinite; stroke: #3b82f6; }
+  .px.is-on .px__wire line { stroke: #126dfb; stroke-dasharray: none; }
+  .px.is-on .px__meta { transform: scale(1.08); }
+  .px.is-on .px__meta::after { animation: px-ring 1100ms var(--ease-out) 1; }
+  @keyframes px-march { to { stroke-dashoffset: -28; } }
+  @keyframes px-ring { 0% { opacity: 1; box-shadow: 0 0 0 0 rgb(8 102 255 / 0.4); } 100% { opacity: 0; box-shadow: 0 0 0 26px rgb(8 102 255 / 0); } }
+
+  .px__panel { padding: 22px 24px 24px 10px; display: grid; gap: 10px; align-content: center; min-width: 0; }
+  .px__eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #0866ff; }
+  .px__h { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
+  .px__sub { color: #555; font-size: 13px; max-width: 42ch; }
+  .px__form { display: grid; gap: 10px; margin-top: 4px; }
+  .px__form[hidden] { display: none; }
+  .px__field { display: grid; gap: 5px; }
+  .px__field > span { font-size: 12px; font-weight: 600; color: #333; }
+  .px__field input { height: 40px; border-radius: 8px; border: 0; padding: 0 12px; font: inherit; font-size: 14px; color: #111; background: #fff; box-shadow: inset 0 0 0 1px #d6d8da; transition: box-shadow 150ms ease; }
+  .px__field input:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--app); }
+  .px__field input:disabled { background: #f5f6f7; color: #666; }
+  .px__field em { font-style: normal; font-size: 12px; color: #c0392b; }
+  .px__field.is-bad input { box-shadow: inset 0 0 0 2px #c0392b; }
+  .px__acts { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .px__go { height: 38px; min-width: 112px; padding: 0 18px; }
+  .px__spin { display: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.35); border-top-color: #fff; animation: px-spin 700ms linear infinite; }
+  .px.is-connecting .px__spin { display: inline-block; }
+  .px.is-connecting .px__go { pointer-events: none; opacity: 0.85; }
+  @keyframes px-spin { to { transform: rotate(360deg); } }
+  .px__sample { border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 13px; font-weight: 500; color: var(--blue); border-radius: 6px; transition: transform 160ms var(--ease-out); }
+  .px__sample:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .px__sample:hover { text-decoration: underline; } }
+
+  .px__status { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #effaf3; box-shadow: inset 0 0 0 1px #bfe6cc; animation: px-in 300ms var(--ease-out) both; }
+  .px__status[hidden] { display: none; }
+  .px__status > span:nth-child(2) { display: grid; flex: 1; min-width: 0; }
+  .px__status b { font-size: 13px; color: #14532d; }
+  .px__status small { font-size: 12px; color: #3f6b50; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .px__ok { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #16a34a; color: #fff; flex: none; }
+  .px__status .app-btn { height: 30px; padding: 0 12px; font-size: 12px; }
+  @keyframes px-in { from { opacity: 0; transform: translateY(6px); } }
+
+  .px__outs { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+  .px__outs li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px #e3e5e8; opacity: 0.55; transition: opacity 300ms ease, box-shadow 300ms ease, background-color 300ms ease; }
+  .px__outs li > span:nth-child(2) { display: grid; flex: 1; min-width: 0; }
+  .px__outs b { font-size: 13px; font-weight: 600; }
+  .px__outs small { font-size: 12px; color: #666; }
+  .px__oi { width: 30px; height: 30px; flex: none; border-radius: 8px; display: grid; place-items: center; background: #eef0f2; color: #777; transition: background-color 300ms ease, color 300ms ease; }
+  .px__tick { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; background: #126dfb; transform: scale(0.4); opacity: 0; transition: transform 260ms var(--ease-out), opacity 200ms ease; }
+  .px__outs li.is-on { opacity: 1; background: #f4f8ff; box-shadow: inset 0 0 0 1px #b7d1fb; }
+  .px__outs li.is-on .px__oi { background: #dbe9ff; color: #126dfb; }
+  .px__outs li.is-on .px__tick { transform: none; opacity: 1; }
+
+  @container (max-width: 760px) {
+    .px__body { grid-template-columns: 1fr; min-height: 0; }
+    .px__vis { min-height: 190px; margin-bottom: 0; }
+    .px__panel { padding: 18px 16px 20px; }
+    .px__b { width: 64px; height: 64px; border-radius: 16px; }
+    .px__b img { width: 38px; }
+    .px__meta svg { width: 38px; height: 38px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .px.is-connecting .px__wire line, .px__spin, .px.is-on .px__meta::after, .px__status { animation: none; }
+    .px.is-on .px__meta { transform: none; }
+  }
+</style>
+
+<script>
+  const SAMPLE = '482915370264918';
+  document.querySelectorAll<HTMLElement>('[data-pixel]').forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>('[data-px-form]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-px-input]')!;
+    const err = root.querySelector<HTMLElement>('[data-px-err]')!;
+    const field = input.closest('.px__field')!;
+    const go = root.querySelector<HTMLButtonElement>('[data-px-go]')!;
+    const goT = root.querySelector<HTMLElement>('[data-px-go-t]')!;
+    const status = root.querySelector<HTMLElement>('[data-px-status]')!;
+    const idEl = root.querySelector<HTMLElement>('[data-px-id]')!;
+    const outs = [...root.querySelectorAll<HTMLElement>('[data-px-out]')];
+    let timers: number[] = [];
+
+    const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+    const setErr = (on: boolean) => { err.hidden = !on; field.classList.toggle('is-bad', on); };
+
+    input.addEventListener('input', () => setErr(false));
+    root.querySelector('[data-px-sample]')!.addEventListener('click', () => { input.value = SAMPLE; setErr(false); input.focus(); });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (root.classList.contains('is-connecting') || root.classList.contains('is-on')) return;
+      const v = input.value.trim();
+      if (!/^\d{6,}$/.test(v)) { setErr(true); input.focus(); return; }
+      root.classList.add('is-connecting');
+      goT.textContent = 'Connecting';
+      input.disabled = true;
+      timers.push(window.setTimeout(() => {
+        root.classList.remove('is-connecting');
+        root.classList.add('is-on');
+        idEl.textContent = v;
+        form.hidden = true;
+        status.hidden = false;
+        outs.forEach((li, i) => timers.push(window.setTimeout(() => li.classList.add('is-on'), 160 + i * 110)));
+      }, 1100));
+    });
+
+    root.querySelector('[data-px-off]')!.addEventListener('click', () => {
+      clearTimers();
+      root.classList.remove('is-on', 'is-connecting');
+      outs.forEach((li) => li.classList.remove('is-on'));
+      status.hidden = true;
+      form.hidden = false;
+      input.disabled = false;
+      input.value = '';
+      goT.textContent = 'Connect';
+    });
+  });
+</script>

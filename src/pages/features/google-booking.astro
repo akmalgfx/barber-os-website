@@ -1,0 +1,61 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import SearchBook from '../../components/features/google-booking/SearchBook.astro';
+import ProfileCompare from '../../components/features/google-booking/ProfileCompare.astro';
+import PlanFit from '../../components/features/google-booking/PlanFit.astro';
+
+const faq: [string, string][] = [
+  ['What is Google Booking?', 'It adds a direct Book Now button to your Google Business Profile, so customers can schedule instantly without leaving the search page.'],
+  ['Which plans include Google Booking?', 'Google Booking is on the Solo plan ($29 per month) and the Elite plan ($89 per month). Both start with a 7-day free trial.'],
+  ['Do clients have to leave Google to book?', 'No. They tap the button on your profile and schedule right there, without leaving the search page.'],
+  ['Do I need a Google Business Profile?', 'Yes. The Book Now button sits on your Google Business Profile, so the profile needs to be set up for your shop.'],
+  ['Is online booking included on the free plan?', 'Yes. The free Online Booking Plan includes online booking, the calendar, client management, appointment reminders and a branded landing page. Google Booking is part of Solo and Elite.'],
+  ['How do I get started?', 'Start a free trial of Solo or Elite from Get Started, or book a demo and our team will walk you through it.'],
+];
+---
+
+<FeaturePage
+  slug="google-booking"
+  title="Google Booking for Barbershops | Barber-OS"
+  description="Add a Book Online button to your Google Business Profile so new clients can book instantly without leaving the search page. On the Solo and Elite plans."
+  heading="Get Discovered, And Booked, On Google"
+  lede="Add a Book Online button to your Google Business Profile, so new clients can lock in their spot the moment they find you."
+  note="On the Solo and Elite plans, with a 7-day free trial."
+  faq={faq}
+  ctaHeading="Be The Shop They Can Book Instantly"
+>
+  <SearchBook slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="calendarPlay" size={15} /> Book Online Button</p>
+      <h2 class="h2">A Book Now Button On Your Google Profile</h2>
+      <p class="lede">Make it effortless for new clients to lock in their spot the moment they find you online. The button sits right on your Google Business Profile.</p>
+      <ul class="checks">
+        <li><Icon name="check" />A direct Book Now button on your Business Profile</li>
+        <li><Icon name="check" />Clients schedule without leaving the search page</li>
+        <li><Icon name="check" />Built to turn new searches into bookings</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <ProfileCompare />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="tag" size={15} /> Plans</p>
+      <h2 class="h2">Included With Solo And Elite</h2>
+      <p class="lede">Google Booking comes with the Solo and Elite plans, alongside the rest of the online booking toolkit. Both start with a 7-day free trial.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Solo is $29 per month, Elite is $89</li>
+        <li><Icon name="check" />Online booking and reminders on every plan</li>
+        <li><Icon name="check" />No-show protection and POS on Solo and Elite</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <PlanFit />
+    </div>
+  </article>
+</FeaturePage>

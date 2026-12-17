@@ -1,0 +1,256 @@
+---
+// Automations, end to end. Left: the shop's automations, one switch each for the Rebook Reminder,
+// Reconnect With Clients and Thank You Message (the three in "Automation Emails + SMS.png").
+// Right: what the client receives, as a text or an email. Sample shop, client and message copy.
+import Icon from '../../ui/Icon.astro';
+
+const items = [
+  { id: 'rebook', icon: 'reminder', name: 'Rebook Reminder', desc: 'Reminds clients to book their next appointment.' },
+  { id: 'reconnect', icon: 'handshake', name: 'Reconnect With Clients', desc: 'Reaches out to clients who haven’t been back in a while.' },
+  { id: 'thanks', icon: 'gift', name: 'Thank You Message', desc: 'Thanks clients after their appointment.' },
+];
+const msgs = {
+  rebook: {
+    sms: 'Hi Jordan, thanks for coming in. Ready for your next cut? Book your next appointment with Steel Edge Barbershop in a few taps.',
+    subject: 'Ready for your next cut?',
+    title: 'Time for your next cut',
+    body: 'Hi Jordan, your next appointment with Steel Edge Barbershop is just a few taps away.',
+    cta: 'Book Now',
+  },
+  reconnect: {
+    sms: 'Hi Jordan, it’s been a while and we’d love to see you back at Steel Edge Barbershop Your chair is waiting. Book your next visit anytime.',
+    subject: 'We’ve missed you, Jordan',
+    title: 'We’ve missed you',
+    body: 'Hi Jordan, it’s been a while since your last visit. Your chair at Steel Edge Barbershop is waiting whenever you’re ready.',
+    cta: 'Book A Visit',
+  },
+  thanks: {
+    sms: 'Thanks for visiting Steel Edge Barbershop, Jordan! We appreciate you and hope to see you again soon.',
+    subject: 'Thanks for visiting, Jordan',
+    title: 'Thanks for visiting',
+    body: 'Hi Jordan, thank you for choosing Steel Edge Barbershop We appreciate your business and hope to see you again soon.',
+    cta: 'Book Again',
+  },
+};
+const data = JSON.stringify({ items, msgs });
+---
+
+<div class="aj" data-aj data-json={data}>
+  <div class="aj__stage">
+    <section class="aj__admin app" aria-label="Automations">
+      <div class="app__bar aj__bar">
+        <img src="/img/bos-mark-light.png" alt="" class="aj__logo" />
+        <span class="app__icons"><Icon name="chat" size={16} /><Icon name="bell" size={16} /><Icon name="help" size={16} /></span>
+      </div>
+      <div class="aj__body">
+        <header class="aj__head">
+          <span><b>Automations</b><small>Steel Edge Barbershop</small></span>
+          <span class="aj__count"><b class="num" data-count></b> on</span>
+        </header>
+
+        <ul class="aj__list" role="radiogroup" aria-label="Choose a message to preview" data-list>
+          {items.map((it, i) => (
+            <li class="aj__item" role="none" data-item={it.id}>
+              <button type="button" role="radio" aria-checked={String(i === 0)} class="aj__pick" data-pick={it.id}>
+                <span class="aj__ico"><Icon name={it.icon} size={19} /></span>
+                <span class="aj__txt"><b>{it.name}</b><small>{it.desc}</small></span>
+              </button>
+              <button type="button" role="switch" aria-checked="true" class="aj__switch" aria-label={`${it.name} on`} data-sw={it.id}><i></i></button>
+            </li>
+          ))}
+        </ul>
+
+        <div class="aj__as">
+          <p id="aj-as">Preview As</p>
+          <div class="aj__seg" role="radiogroup" aria-labelledby="aj-as" data-ch>
+            <button type="button" role="radio" aria-checked="true" data-v="sms"><Icon name="chat" size={14} />Text</button>
+            <button type="button" role="radio" aria-checked="false" data-v="email"><Icon name="mail" size={14} />Email</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <span class="aj__link" aria-hidden="true"><i></i><small>Client gets</small><i></i></span>
+
+    <div class="aj__phone">
+      <div class="aj__screen" aria-live="polite">
+        <span class="aj__island" aria-hidden="true"></span>
+        <div class="aj__view" data-view></div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Tap an automation to preview it, and switch it on or off. Sample shop, client and messages.</p>
+
+<style is:global>
+  .aj { --j-ink: #101828; --j-ink2: #4a5565; --j-pri: #003242; container-type: inline-size; max-width: 1000px; margin: 0 auto; }
+  .aj__stage {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto 292px; justify-content: center; align-items: center; gap: 20px;
+    padding: clamp(16px, 3.5cqi, 44px); border-radius: 24px; text-align: left;
+    background: radial-gradient(110% 90% at 50% 0%, rgb(18 109 251 / 0.07), transparent 70%), rgb(240 243 248 / 0.7);
+    box-shadow: inset 0 0 0 1px var(--line-2, #e6e8ec);
+  }
+
+  .aj__admin { min-width: 0; }
+  .aj__logo { height: 18px; width: auto; }
+  .aj__body { padding: 16px; display: grid; gap: 14px; }
+  .aj__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .aj__head > span:first-child { display: grid; gap: 1px; }
+  .aj__head b { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .aj__head small { font-size: 12px; color: #6b7280; }
+  .aj__count { padding: 4px 12px; border-radius: 999px; background: #eef1f3; color: var(--j-ink2); font-size: 12px; }
+  .aj__count b { color: var(--j-ink); }
+  .aj__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .aj__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px #dfe3e6; transition: box-shadow 180ms ease, background-color 180ms ease; }
+  .aj__item:has([data-pick][aria-checked='true']) { box-shadow: inset 0 0 0 1.5px var(--j-pri); background: #f8fcfe; }
+  .aj__pick { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px; border: 0; border-radius: 11px; background: none; color: inherit; font: inherit; text-align: left; transition: transform 160ms var(--ease-out); }
+  .aj__pick:active { transform: scale(0.985); }
+  .aj__ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: #e8f1f5; color: var(--j-pri); transition: background-color 220ms ease, color 220ms ease; }
+  .aj__item.is-off .aj__ico { background: #f0f1f2; color: #9aa0a5; }
+  .aj__txt { display: grid; gap: 1px; min-width: 0; }
+  .aj__txt b { font-size: 13.5px; font-weight: 650; }
+  .aj__txt small { font-size: 12px; color: #6b7280; line-height: 1.35; }
+  .aj__switch { position: relative; width: 44px; height: 26px; border: 0; padding: 0; border-radius: 999px; background: #d4d8dd; flex: none; transition: background-color 200ms ease; }
+  .aj__switch i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); transition: translate 240ms var(--ease-out); }
+  .aj__switch[aria-checked='true'] { background: #2b9be8; }
+  .aj__switch[aria-checked='true'] i { translate: 18px 0; }
+  .aj__pick:focus-visible, .aj__switch:focus-visible, .aj__seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .aj__as { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .aj__as p { font-size: 12px; font-weight: 600; color: #1689b5; }
+  .aj__seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 10px; background: #e9edf0; min-width: 190px; }
+  .aj__seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border: 0; border-radius: 8px; background: none; color: #4b5257; font: inherit; font-size: 12.5px; font-weight: 500; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out); }
+  .aj__seg button:active { transform: scale(0.97); }
+  .aj__seg [aria-checked='true'] { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+
+  .aj__link { display: grid; justify-items: center; gap: 6px; color: #8a93a0; }
+  .aj__link i { width: 1px; height: 36px; background: repeating-linear-gradient(#b9c0ca 0 4px, transparent 4px 8px); }
+  .aj__link small { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; writing-mode: vertical-rl; rotate: 180deg; }
+
+  .aj__phone { padding: 9px; border-radius: 46px; background: linear-gradient(150deg, #3a3b3f, #121214); box-shadow: var(--shadow-ui), inset 0 0 0 1.5px #55575c; }
+  .aj__screen { position: relative; height: 520px; border-radius: 38px; overflow: hidden; background: #fff; color: var(--j-ink); font-size: 12.5px; line-height: 1.4; }
+  .aj__island { position: absolute; z-index: 3; top: 9px; left: 50%; translate: -50% 0; width: 82px; height: 23px; border-radius: 14px; background: #0b0b0c; }
+  .aj__view { height: 100%; display: flex; flex-direction: column; padding: 44px 0 0; }
+
+  /* Text thread */
+  .aj__who { display: grid; justify-items: center; gap: 3px; padding: 6px 0 10px; border-bottom: 1px solid #eef0f2; font-size: 11px; color: #6b7280; }
+  .aj__av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--app); color: #fff; font-size: 11px; font-weight: 700; }
+  .aj__thread { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 14px 14px 22px; }
+  .aj__day { align-self: center; font-size: 10.5px; color: #8a93a0; margin-bottom: 8px; }
+  .aj__sms { max-width: 88%; padding: 10px 13px; border-radius: 18px 18px 18px 6px; background: #0d2329; color: #f1f5f6; font-size: 13px; line-height: 1.4; animation: aj-rise 360ms var(--ease-out) both; }
+  .aj__dlv { align-self: flex-start; margin: 2px 0 0 6px; font-size: 10.5px; color: #8a93a0; animation: aj-fade 300ms 180ms ease both; }
+
+  /* Email */
+  .aj__mailbar { display: flex; align-items: center; gap: 6px; padding: 6px 14px 10px; color: #1689b5; font-weight: 600; font-size: 13px; border-bottom: 1px solid #eef0f2; }
+  .aj__mail { flex: 1; overflow-y: auto; padding: 14px; display: grid; gap: 12px; align-content: start; animation: aj-rise 360ms var(--ease-out) both; scrollbar-width: none; }
+  .aj__mail::-webkit-scrollbar { display: none; }
+  .aj__from { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+  .aj__from span { display: grid; }
+  .aj__from small { color: #6b7280; font-size: 11px; }
+  .aj__subj { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .aj__card { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 22px 16px; border-radius: 14px; background: #f4fafc; box-shadow: inset 0 0 0 1px #dbeaf0; }
+  .aj__card h4 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--j-pri); margin: 0; }
+  .aj__card p { font-size: 12.5px; color: #3d474f; }
+  .aj__cta { display: inline-grid; place-items: center; height: 34px; padding: 0 18px; border-radius: 8px; background: var(--j-pri); color: #fff; font-weight: 600; font-size: 12.5px; }
+
+  /* Off */
+  .aj__off { flex: 1; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; color: #6b7280; animation: aj-fade 260ms ease both; }
+  .aj__off svg { color: #b9bec4; }
+  .aj__off b { color: var(--j-ink); font-size: 14px; }
+  .aj__on { height: 36px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--j-pri); color: #fff; font: inherit; font-size: 12.5px; font-weight: 600; transition: transform 160ms var(--ease-out); }
+  .aj__on:active { transform: scale(0.97); }
+  .aj__on:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  @keyframes aj-rise { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+  @keyframes aj-fade { from { opacity: 0; } }
+  @media (hover: hover) and (pointer: fine) {
+    .aj__item:not(:has([data-pick][aria-checked='true'])):hover { box-shadow: inset 0 0 0 1px #9aa0a5; }
+    .aj__seg [aria-checked='false']:hover { color: #111; background: rgb(255 255 255 / 0.6); }
+  }
+  @media (prefers-reduced-motion: reduce) { .aj__sms, .aj__mail, .aj__dlv, .aj__off { animation: aj-fade 200ms ease both; } }
+
+  @container (max-width: 820px) {
+    .aj__stage { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    .aj__admin { width: 100%; }
+    .aj__link { grid-auto-flow: column; align-items: center; }
+    .aj__link i { width: 36px; height: 1px; background: repeating-linear-gradient(90deg, #b9c0ca 0 4px, transparent 4px 8px); }
+    .aj__link small { writing-mode: horizontal-tb; rotate: none; }
+  }
+  @container (max-width: 440px) {
+    .aj__body { padding: 12px; }
+    .aj__as { flex-direction: column; align-items: stretch; }
+    .aj__phone { width: min(292px, 100%); }
+  }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type M = { sms: string; subject: string; title: string; body: string; cta: string };
+  document.querySelectorAll<HTMLElement>('[data-aj]').forEach((root) => {
+    const { items, msgs } = JSON.parse(root.dataset.json!) as { items: { id: string; name: string }[]; msgs: Record<string, M> };
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const on: Record<string, boolean> = { rebook: true, reconnect: true, thanks: true };
+    let cur = 'rebook';
+    let ch: 'sms' | 'email' = 'sms';
+    const view = $('[data-view]');
+    const mailIco = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.99 5.73a2 2 0 0 1-2.02 0L2 7"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg>';
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+    const renderView = () => {
+      const it = items.find((x) => x.id === cur)!;
+      const m = msgs[cur];
+      if (!on[cur]) {
+        view.innerHTML = `<div class="aj__off">${mailIco}<b>${esc(it.name)} is off</b><span>Jordan won’t get this message.</span><button type="button" class="aj__on" data-turn-on>Turn It On</button></div>`;
+        return;
+      }
+      view.innerHTML = ch === 'sms'
+        ? `<div class="aj__who"><span class="aj__av" aria-hidden="true">SE</span>Steel Edge Barbershop</div>
+           <div class="aj__thread"><span class="aj__day">Today</span><p class="aj__sms">${esc(m.sms)}</p><span class="aj__dlv">Delivered</span></div>`
+        : `<div class="aj__mailbar">Inbox</div>
+           <div class="aj__mail"><div class="aj__from"><span class="aj__av" aria-hidden="true">SE</span><span><b>Steel Edge Barbershop</b><small>to Jordan</small></span></div>
+           <p class="aj__subj">${esc(m.subject)}</p>
+           <div class="aj__card"><h4>${esc(m.title)}</h4><p>${esc(m.body)}</p><span class="aj__cta">${esc(m.cta)}</span></div></div>`;
+    };
+
+    const renderList = () => {
+      const n = Object.values(on).filter(Boolean).length;
+      const c = $('[data-count]');
+      const prev = c.textContent;
+      c.textContent = `${n} of ${items.length}`;
+      if (prev && prev !== c.textContent) tick(c);
+      items.forEach((it) => {
+        const li = $(`[data-item="${it.id}"]`);
+        li.classList.toggle('is-off', !on[it.id]);
+        const sw = $(`[data-sw="${it.id}"]`);
+        sw.setAttribute('aria-checked', String(on[it.id]));
+        sw.setAttribute('aria-label', `${it.name} ${on[it.id] ? 'on' : 'off'}`);
+        $(`[data-pick="${it.id}"]`).setAttribute('aria-checked', String(it.id === cur));
+      });
+    };
+
+    $('[data-list]').addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const sw = t.closest<HTMLElement>('[data-sw]');
+      const pick = t.closest<HTMLElement>('[data-pick]');
+      if (sw) {
+        const id = sw.dataset.sw!;
+        on[id] = !on[id];
+        cur = id; // show what the switch did
+        renderList(); renderView();
+      } else if (pick) {
+        cur = pick.dataset.pick!;
+        renderList(); renderView();
+      }
+    });
+    $('[data-ch]').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-v]');
+      if (!b) return;
+      ch = b.dataset.v as 'sms' | 'email';
+      root.querySelectorAll('[data-ch] button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      renderView();
+    });
+    view.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-turn-on]')) { on[cur] = true; renderList(); renderView(); }
+    });
+    renderList(); renderView();
+  });
+</script>

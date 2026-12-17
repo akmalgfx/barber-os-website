@@ -1,0 +1,78 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import ClientJourney from '../../components/features/automations/ClientJourney.astro';
+import RebookFlow from '../../components/features/automations/RebookFlow.astro';
+import Reconnect from '../../components/features/automations/Reconnect.astro';
+import ThankYou from '../../components/features/automations/ThankYou.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include automations?', 'Appointment-related automations are on every plan, including the free Online Booking plan. Client relationship automations are on the Solo and Elite plans.'],
+  ['What do the automations send?', 'Re-book reminders, messages that reconnect with lapsed clients, and thank-you messages after appointments.'],
+  ['Do they go out as texts or emails?', 'Both. Barber-OS automations are sent as emails and as text messages.'],
+  ['Do I have to send these myself?', 'No. Once they’re set up, Barber-OS keeps in touch for you, so your shop stays top of mind without extra work between cuts.'],
+  ['How do automations help my shop?', 'They’re designed to boost loyalty and keep your chairs full by reminding clients to rebook, reconnecting with those who’ve drifted away, and thanking them for coming in.'],
+  ['What do the Solo and Elite plans cost?', 'Solo is $29 per month and Elite is $89 per month, each with a 7-day free trial. The Online Booking plan is free forever.'],
+];
+---
+
+<FeaturePage
+  slug="automations"
+  title="Automations for Barbershops | Barber-OS"
+  description="Automated re-book reminders, client reconnect messages and thank-you messages by text and email, to boost loyalty and keep your chairs full."
+  heading="Keep Clients Coming Back"
+  lede="Keep your barbershop top of mind with automated client communication. Barber-OS sends re-book reminders, reconnects with lapsed clients and thanks them after their appointments."
+  note="Appointment-related automations are on every plan. Client relationship automations are on the Solo and Elite plans."
+  faq={faq}
+  ctaHeading="Let Barber-OS Keep In Touch"
+>
+  <ClientJourney slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="reminder" size={15} /> Rebook Reminders</p>
+      <h2 class="h2">Remind Clients To Rebook</h2>
+      <p class="lede">Barber-OS sends re-book reminders for you, so your shop stays top of mind and your chairs stay full. One tap on the link and the next appointment is booked.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Sent for you by text and email</li>
+        <li><Icon name="check" />A link straight to your booking page</li>
+        <li><Icon name="check" />Open chairs fill without a phone call</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <RebookFlow />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="handshake" size={15} /> Client Reconnect</p>
+      <h2 class="h2">Reconnect With Lapsed Clients</h2>
+      <p class="lede">Clients drift away without anyone noticing. Barber-OS reaches out to the ones who haven’t been back in a while, designed to boost loyalty and win them back to your chair.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Reaches clients who have gone quiet</li>
+        <li><Icon name="check" />Runs on its own once it’s on</li>
+        <li><Icon name="check" />Sent as texts and emails</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Reconnect />
+    </div>
+  </article>
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="gift" size={15} /> Thank You Messages</p>
+      <h2 class="h2">Say Thanks After Every Appointment</h2>
+      <p class="lede">A thank-you message goes out after the appointment, so every client hears from you once they’ve left the chair. It’s a small touch that builds loyalty.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Sent after the appointment</li>
+        <li><Icon name="check" />Delivered by text or email</li>
+        <li><Icon name="check" />No follow-up to remember</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <ThankYou />
+    </div>
+  </article>
+</FeaturePage>

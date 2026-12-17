@@ -1,0 +1,88 @@
+---
+// Showcase authentic feedback: the shop's reviews list with Read more and See all reviews, and a
+// "Verified Client" mark on each review. Sample clients and reviews.
+import Icon from '../../ui/Icon.astro';
+
+const reviews = [
+  { name: 'Jake M.', when: 'Dec 14 at 12:12 PM', stars: 5, text: 'I had an amazing experience! The barber took the time to understand exactly what I wanted and nailed the cut. I walked out feeling sharp, and the shop was clean and welcoming from the moment I arrived.' },
+  { name: 'Sarah L.', when: 'Dec 12 at 4:30 PM', stars: 5, text: 'Great place for my boyfriend! He got a fantastic haircut and beard trim.' },
+  { name: 'Tom R.', when: 'Dec 9 at 11:30 AM', stars: 5, text: 'Best barbershop around! The attention to detail is unmatched.' },
+  { name: 'Priya N.', when: 'Dec 6 at 2:00 PM', stars: 4, text: 'Booked online, was seen on time and loved the result. Will be back for my next trim.' },
+  { name: 'Marcus T.', when: 'Dec 2 at 10:15 AM', stars: 5, text: 'Friendly team and a really clean fade. Easy to rebook while I was still in the chair.' },
+];
+const data = JSON.stringify({ reviews, shown: 3, count: 34, total: 163 });
+---
+
+<div class="sc" data-showcase data-json={data}>
+  <section class="sc__card app" aria-label="Shop reviews">
+    <header class="sc__head">
+      <h3>Reviews</h3>
+      <div class="sc__sum"><b class="num" data-avg></b><span data-sum-stars></span><small class="num"><span data-count></span> reviews</small></div>
+    </header>
+    <ol class="sc__items" data-items></ol>
+    <button type="button" class="app-btn app-btn--line sc__all" data-all aria-expanded="false">See all reviews</button>
+  </section>
+</div>
+<p class="demo-note">Tap Read more or See all reviews. Sample clients and reviews.</p>
+
+<style is:global>
+  .sc { max-width: 440px; margin: 0 auto; font-size: 13.5px; }
+  .sc__card { padding: 20px; border-radius: 16px; display: grid; gap: 16px; }
+  .sc__head h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .sc__sum { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; }
+  .sc__sum b { font-size: 40px; font-weight: 400; letter-spacing: -0.04em; line-height: 1; }
+  .sc__sum > span { display: inline-flex; }
+  .sc__sum small { font-size: 12px; color: #6a7282; flex-basis: 100%; }
+  .sc__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+  .sc__item { display: grid; gap: 3px; animation: sc-in 0.4s var(--ease-out) both; }
+  .sc__nm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sc__nm b { font-size: 13.5px; }
+  .sc__ver { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px 1px 5px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: 11px; font-weight: 600; line-height: 1.5; }
+  .sc__item time { font-size: 11.5px; color: #6a7282; }
+  .sc__item p { line-height: 1.5; margin-top: 2px; overflow-wrap: anywhere; }
+  .sc__more { justify-self: start; padding: 0; border: 0; background: none; color: #111; font: inherit; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; transition: opacity 150ms ease, transform 160ms var(--ease-out); }
+  .sc__more:active { transform: scale(0.97); }
+  .sc__more:focus-visible, .sc__all:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+  .sc__all { justify-self: start; }
+  @keyframes sc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .sc__item { animation: none; } }
+</style>
+
+<script>
+  import { stars, esc } from './stars';
+  type Rev = { name: string; when: string; stars: number; text: string };
+  const check = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  const LIMIT = 100;
+
+  document.querySelectorAll<HTMLElement>('[data-showcase]').forEach((root) => {
+    const { reviews, shown, count, total } = JSON.parse(root.dataset.json!) as { reviews: Rev[]; shown: number; count: number; total: number };
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const items = $('[data-items]'), all = $<HTMLButtonElement>('[data-all]');
+    let showAll = false;
+    const open = new Set<number>();
+
+    $('[data-avg]').textContent = (total / count).toFixed(1);
+    $('[data-sum-stars]').innerHTML = stars(Math.round(total / count), 15);
+    $('[data-count]').textContent = String(count);
+
+    const render = (animateFrom = -1) => {
+      items.innerHTML = reviews.slice(0, showAll ? reviews.length : shown).map((r, i) => {
+        const long = r.text.length > LIMIT;
+        const text = long && !open.has(i) ? r.text.slice(0, LIMIT).replace(/\s+\S*$/, '') + '…' : r.text;
+        return `<li class="sc__item" style="${i >= animateFrom && animateFrom >= 0 ? `animation-delay:${(i - animateFrom) * 60}ms` : 'animation:none'}"><span class="sc__nm"><b>${esc(r.name)}</b><span class="sc__ver">${check}Verified Client</span></span><time>${r.when}</time>${stars(r.stars, 13)}<p>${esc(text)}</p>${long ? `<button type="button" class="sc__more" data-more="${i}" aria-expanded="${open.has(i)}">${open.has(i) ? 'Show less' : 'Read more'}</button>` : ''}</li>`;
+      }).join('');
+      all.textContent = showAll ? 'Show fewer reviews' : 'See all reviews';
+      all.setAttribute('aria-expanded', String(showAll));
+    };
+    items.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-more]');
+      if (!b) return;
+      const i = Number(b.dataset.more);
+      open.has(i) ? open.delete(i) : open.add(i);
+      render();
+      items.querySelector<HTMLElement>(`[data-more="${i}"]`)?.focus({ preventScroll: true });
+    });
+    all.addEventListener('click', () => { showAll = !showAll; render(showAll ? shown : -1); });
+    render();
+  });
+</script>

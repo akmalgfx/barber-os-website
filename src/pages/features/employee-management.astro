@@ -1,0 +1,78 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Schedule from '../../components/features/employees/Schedule.astro';
+import Pricing from '../../components/features/employees/Pricing.astro';
+import Permissions from '../../components/features/employees/Permissions.astro';
+import Commission from '../../components/features/employees/Commission.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include Employee Management?', 'Employee Management is on the Free (Online Booking) and Elite plans. Employee Permissions & Compensation is on the Solo and Elite plans.'],
+  ['What is Elite only?', 'Service pricing and duration per staff, sales and product commissions, tiered commissions, login permissions and pay runs are all on the Elite plan.'],
+  ['Can I schedule shifts and time off?', 'Yes. You can manage shifts, availability and time-off requests for your whole team. Shift scheduling is on every plan.'],
+  ['Can each barber have their own prices?', 'Yes. On the Elite plan you can set custom pricing and appointment durations for each team member, to reflect their skill and experience.'],
+  ['How do roles and permissions work?', 'Control access by role. You can give barbers, managers and admins the right permissions, so your team has the tools they need without access to sensitive data.'],
+  ['Can I reward barbers with commission?', 'Yes. Reward your team for the services they provide, and track product sales by barber to reward them with commission. Commissions are on the Elite plan.'],
+];
+---
+
+<FeaturePage
+  slug="employee-management"
+  title="Employee Management for Barbershops | Barber-OS"
+  description="Schedule shifts and time off, set pricing and duration per barber, control permissions by role, and reward your team with commissions on services and products."
+  heading="Give Your Team The Framework To Succeed"
+  lede="Schedule shifts, set pricing for each barber, control what every role can see, and reward the work your team does, all from one place."
+  note="On the Free and Elite plans. Per-barber pricing, commissions and login permissions are Elite."
+  faq={faq}
+  ctaHeading="Empower Your Team Today"
+>
+  <Schedule slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="tag" size={15} /> Personalized Pricing</p>
+      <h2 class="h2">Pricing And Duration For Every Barber</h2>
+      <p class="lede">Set custom pricing and appointment durations for each team member to reflect their skill and experience. Clients see each barber’s time and price when they choose who to book.</p>
+      <ul class="checks">
+        <li><Icon name="check" />A different price for each barber</li>
+        <li><Icon name="check" />A different service duration for each barber</li>
+        <li><Icon name="check" />Shown to clients when they pick their barber</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Pricing />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="lock" size={15} /> Permissions</p>
+      <h2 class="h2">The Right Access For Every Role</h2>
+      <p class="lede">Control access based on roles. Give barbers, managers and admins the right permissions, so your team has the tools they need without compromising sensitive data.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Owner, Admin and Basic roles</li>
+        <li><Icon name="check" />Booking and client permissions, and more</li>
+        <li><Icon name="check" />Edit what each role can do</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Permissions />
+    </div>
+  </article>
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="payroll" size={15} /> Commissions</p>
+      <h2 class="h2">Reward The Work They Do</h2>
+      <p class="lede">Reward your team for the services they provide. Track product sales by barber and reward them with commission.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Commission on the services they perform</li>
+        <li><Icon name="check" />Commission on product sales</li>
+        <li><Icon name="check" />Sales and clients tracked for every barber</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Commission />
+    </div>
+  </article>
+</FeaturePage>

@@ -1,0 +1,178 @@
+---
+// The role permissions matrix, recreated from "Employee Management - Permissions.png": Owner,
+// Admin and Basic columns with a pencil to edit a role, grouped by Booking and Client.
+// Which boxes start ticked is sample data.
+import Icon from '../../ui/Icon.astro';
+
+const roles = ['Owner', 'Admin', 'Basic'] as const;
+const groups: { name: string; rows: [label: string, admin: boolean, basic: boolean][] }[] = [
+  {
+    name: 'Booking',
+    rows: [
+      ['View all scheduled appointments', true, false],
+      ['Remove all appointment', true, false],
+      ['Create appointment for all', true, false],
+      ['Update all appointments', true, false],
+      ['View own appointments', true, true],
+      ['Create own appointments', true, true],
+      ['Remove own appointments', true, false],
+      ['Update appointments', true, true],
+      ['Can add discount', true, false],
+    ],
+  },
+  {
+    name: 'Client',
+    rows: [
+      ['View clients', true, true],
+      ['Add clients', true, false],
+      ['Edit clients', true, false],
+    ],
+  },
+];
+---
+
+<div class="app pm" data-pm>
+  <div class="pm__head" role="row">
+    <span class="pm__h pm__h--perm">Permission</span>
+    {roles.map((r) => (
+      <span class="pm__h">
+        <span class="pm__rn"><b>{r}</b>
+          {r === 'Owner' ? <span class="pm__pad" aria-hidden="true"></span> : (
+            <button type="button" class="pm__edit" aria-label={`Edit ${r} permissions`} aria-pressed="false" data-edit={r}>
+              <Icon name="pencil" size={14} />
+              <Icon name="check" size={14} />
+            </button>
+          )}
+        </span>
+        <small class="num" data-count={r}></small>
+      </span>
+    ))}
+  </div>
+  <div class="pm__scroll" tabindex="0" role="group" aria-label="Permissions">
+    {groups.map((g) => (
+      <section>
+        <h3 class="pm__g">{g.name}</h3>
+        {g.rows.map(([label, admin, basic]) => {
+          return (
+            <div class="pm__row" role="row">
+              <span class="pm__l">{label}</span>
+              {roles.map((r) => {
+                const on = r === 'Owner' ? true : r === 'Admin' ? admin : basic;
+                return (
+                  <span class="pm__c">
+                    <button type="button" class="pm__box" role="checkbox" aria-checked={String(on)} aria-label={`${r}: ${label}`} data-role={r} data-locked={r === 'Owner' ? 'true' : 'false'}>
+                      <Icon name="check" size={13} />
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+          );
+        })}
+      </section>
+    ))}
+  </div>
+  <p class="pm__toast" role="status" data-pm-toast></p>
+</div>
+<p class="demo-note">Tap the pencil on Admin or Basic to change what that role can do. Sample permissions.</p>
+
+<style is:global>
+  .pm { container-type: inline-size; position: relative; padding: 4px 0 0; --pm-line: #eceef0; }
+  .pm__head, .pm__row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(60px, 84px)); align-items: center; gap: 4px; padding: 0 16px; }
+  .pm__head { padding-top: 14px; padding-bottom: 10px; }
+  .pm__h { display: grid; justify-items: center; gap: 1px; font-size: 13px; color: #4b5257; }
+  .pm__h--perm { justify-items: start; font-weight: 700; font-size: 14px; }
+  .pm__rn { display: grid; justify-items: center; gap: 5px; }
+  .pm__rn::after { content: ''; }
+  .pm__rn b { font-weight: 700; }
+  .pm__h small { font-size: 10.5px; color: #8a9196; }
+  .pm__pad { width: 26px; height: 26px; }
+  .pm__edit { position: relative; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 1px #d6d8da; color: #111; display: grid; place-items: center; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms var(--ease-out); }
+  .pm__edit svg { grid-area: 1 / 1; transition: opacity 160ms ease, transform 200ms var(--ease-out); }
+  .pm__edit svg:last-child { opacity: 0; transform: scale(0.6); }
+  .pm__edit:active { transform: scale(0.92); }
+  .pm__edit[aria-pressed='true'] { background: var(--app); color: #fff; box-shadow: none; }
+  .pm__edit[aria-pressed='true'] svg:first-child { opacity: 0; transform: scale(0.6); }
+  .pm__edit[aria-pressed='true'] svg:last-child { opacity: 1; transform: none; }
+  .pm__edit:focus-visible, .pm__box:focus-visible, .pm__scroll:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .pm__edit.is-nudge { animation: pm-nudge 360ms var(--ease-out); }
+  @keyframes pm-nudge { 25% { transform: scale(1.18); } 60% { transform: scale(0.96); } }
+
+  .pm__scroll { max-height: 336px; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; scrollbar-width: thin; }
+  .pm__g { margin: 4px 0 0; padding: 9px 16px; background: #eef9fc; font-size: 13px; font-weight: 700; color: #4b5257; }
+  .pm__row { min-height: 40px; }
+  .pm__l { font-size: 13px; color: #4b5257; padding: 4px 0; }
+  .pm__c { display: grid; place-items: center; }
+  .pm__box { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: #fafafa; box-shadow: inset 0 0 0 1.5px #dcdee0; color: transparent; display: grid; place-items: center; transition: background-color 160ms ease, box-shadow 160ms ease, color 160ms ease, transform 160ms var(--ease-out), opacity 160ms ease; }
+  .pm__box svg { transform: scale(0.5); transition: transform 200ms var(--ease-out); }
+  .pm__box[aria-checked='true'] { color: #4b5257; box-shadow: inset 0 0 0 1.5px #b8bdc1; background: #fff; }
+  .pm__box[aria-checked='true'] svg { transform: none; }
+  .pm__box.is-edit { cursor: pointer; }
+  .pm__box.is-edit:active { transform: scale(0.88); }
+  .pm__box.is-edit[aria-checked='true'] { background: var(--app); color: #fff; box-shadow: none; }
+  .pm__box:not(.is-edit) { cursor: default; }
+  .pm--editing .pm__box:not(.is-edit) { opacity: 0.55; }
+  @media (hover: hover) and (pointer: fine) { .pm__box.is-edit[aria-checked='false']:hover { box-shadow: inset 0 0 0 1.5px var(--app); } .pm__edit:not([aria-pressed='true']):hover { background: #f1f4f5; } }
+  .pm__toast { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; margin: 0; padding: 8px 14px; border-radius: 999px; background: var(--app); color: #fff; font-size: 12.5px; white-space: nowrap; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 200ms ease, transform 220ms var(--ease-out); }
+  .pm__toast.is-on { opacity: 1; transform: none; }
+  @container (max-width: 430px) {
+    .pm__head, .pm__row { grid-template-columns: minmax(0, 1fr) repeat(3, 56px); padding: 0 10px; }
+    .pm__l { font-size: 12px; }
+    .pm__g { padding-left: 10px; padding-right: 10px; }
+    .pm__h { font-size: 12px; }
+    .pm__h--perm { font-size: 12.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pm__edit.is-nudge { animation: none; } .pm__toast { transition: opacity 150ms ease; transform: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pm]').forEach((root) => {
+    const boxes = [...root.querySelectorAll<HTMLButtonElement>('.pm__box')];
+    const toast = root.querySelector<HTMLElement>('[data-pm-toast]')!;
+    let editing: string | null = null;
+    let timer = 0;
+
+    const counts = () => {
+      ['Owner', 'Admin', 'Basic'].forEach((r) => {
+        const mine = boxes.filter((b) => b.dataset.role === r);
+        const on = mine.filter((b) => b.getAttribute('aria-checked') === 'true').length;
+        root.querySelector<HTMLElement>(`[data-count="${r}"]`)!.textContent = `${on} of ${mine.length}`;
+      });
+    };
+    const say = (msg: string) => {
+      toast.textContent = msg;
+      toast.classList.add('is-on');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => toast.classList.remove('is-on'), 1800);
+    };
+    const setEditing = (role: string | null) => {
+      editing = role;
+      root.classList.toggle('pm--editing', !!role);
+      boxes.forEach((b) => b.classList.toggle('is-edit', b.dataset.role === role));
+      root.querySelectorAll<HTMLElement>('[data-edit]').forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.edit === role)));
+    };
+
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const pen = t.closest<HTMLElement>('[data-edit]');
+      if (pen) {
+        const role = pen.dataset.edit!;
+        if (editing === role) { setEditing(null); say(`${role} permissions saved`); }
+        else setEditing(role);
+        return;
+      }
+      const box = t.closest<HTMLButtonElement>('.pm__box');
+      if (!box) return;
+      if (box.dataset.role !== editing) {
+        // Locked: point at the pencil that unlocks the column.
+        const pen2 = root.querySelector<HTMLElement>(`[data-edit="${box.dataset.role}"]`);
+        if (pen2) { pen2.classList.remove('is-nudge'); void pen2.offsetWidth; pen2.classList.add('is-nudge'); }
+        else say('Tap the pencil on Admin or Basic to edit');
+        return;
+      }
+      box.setAttribute('aria-checked', String(box.getAttribute('aria-checked') !== 'true'));
+      counts();
+    });
+    counts();
+  });
+</script>

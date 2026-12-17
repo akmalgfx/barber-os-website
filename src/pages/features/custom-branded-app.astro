@@ -1,0 +1,60 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import PhoneApp from '../../components/features/branded-app/PhoneApp.astro';
+import StoreListing from '../../components/features/branded-app/StoreListing.astro';
+import AddOnPrice from '../../components/features/branded-app/AddOnPrice.astro';
+
+const faq: [string, string][] = [
+  ['How much does the Custom Branded App cost?', 'The Custom Branded App is an add-on at $79 per month, on top of your Solo or Elite plan.'],
+  ['Where can my clients download it?', 'You can launch your shop’s app on both the App Store and Google Play, so clients can find you easily and book their next visit right from their phone.'],
+  ['What will my clients see?', 'An app dedicated entirely to your shop. Booking is simple and clean, with nothing from other shops competing for attention.'],
+  ['Is it available on the free plan?', 'No. The Custom Branded App is an add-on for the Solo and Elite plans and isn’t available on the free Online Booking plan.'],
+  ['Why give my clients an app?', 'It gives your regulars an easier way to book and keeps your shop on their home screen, so they stay connected with you.'],
+];
+---
+
+<FeaturePage
+  slug="custom-branded-app"
+  title="Custom Branded App for Barbershops | Barber-OS"
+  description="Launch your own branded app on the App Store and Google Play so clients can book in a simple, clean experience dedicated entirely to your shop."
+  heading="Your Shop. Your App"
+  lede="Give your clients an easier way to book appointments. With your own app, the booking process is simple, clean, and dedicated entirely to your shop, helping you stay connected with your regulars."
+  note="Add-on for Solo and Elite: $79 per month."
+  faq={faq}
+  ctaHeading="Put Your Shop On Their Home Screen"
+>
+  <PhoneApp slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="appGrid" size={15} /> Own The Experience</p>
+      <h2 class="h2">Launch On The App Store And Google Play</h2>
+      <p class="lede">Launch your shop’s app on both stores. Now your clients can find you easily and book their next visit right from their phone.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Your app on the App Store and Google Play</li>
+        <li><Icon name="check" />A booking flow dedicated entirely to your shop</li>
+        <li><Icon name="check" />Stay connected with your regulars</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <StoreListing />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="dollarSync" size={15} /> Simple Pricing</p>
+      <h2 class="h2">An Add-On To Your Plan</h2>
+      <p class="lede">Add the Custom Branded App to Solo or Elite for $79 per month.</p>
+      <ul class="checks">
+        <li><Icon name="check" />$79 per month on top of Solo or Elite</li>
+        <li><Icon name="check" />Everything else in your plan stays the same</li>
+        <li><Icon name="check" />One system for booking, payments and your app</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <AddOnPrice />
+    </div>
+  </article>
+</FeaturePage>

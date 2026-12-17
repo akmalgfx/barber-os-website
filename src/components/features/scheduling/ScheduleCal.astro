@@ -1,0 +1,430 @@
+---
+// The Barber-OS admin calendar: Day view per barber, 3 Days and Week views per day,
+// an employee filter, and a working "new appointment" flow. Mirrors the app screenshots in
+// "Assets/Appointment Scheduling - 2.png" and "- new calendar.png". Sample data.
+import Icon from '../../ui/Icon.astro';
+
+const nav = [
+  ['home', 'Home'], ['calendar', 'Calendar'], ['clients', 'Clients'], ['blast', 'Marketing'],
+  ['calendarCheck', 'Appts'], ['tag', 'Sales'], ['box', 'Products'], ['scissors', 'Services'],
+  ['employee', 'Employees'], ['reports', 'Reports'],
+];
+---
+
+<div class="app sc" data-sched>
+  <div class="sc__bar">
+    <img src="/img/bos-mark-light.png" alt="" class="sc__logo" />
+    <span class="sc__icons"><Icon name="chat" size={19} /><Icon name="bell" size={19} /><Icon name="help" size={19} /></span>
+  </div>
+  <div class="sc__body">
+    <aside class="sc__side" aria-hidden="true">
+      {nav.map(([ico, label]) => <span class:list={['sc__nav', { on: label === 'Calendar' }]}><Icon name={ico} size={18} />{label}</span>)}
+    </aside>
+    <div class="sc__main">
+      <div class="sc__tools">
+        <span class="sc__today">Today</span>
+        <span class="sc__date"><Icon name="chevronLeft" size={15} /><span data-sc-date>Thu, Dec 17</span><Icon name="chevronRight" size={15} /></span>
+        <div class="sc__emp">
+          <button type="button" class="sc__select" aria-expanded="false" aria-haspopup="true" data-sc-emp><span data-sc-emp-label>4 employees selected</span><Icon name="chevronDown" size={15} /></button>
+          <div class="sc__menu" data-sc-menu hidden></div>
+        </div>
+        <span class="sc__live"><i></i>Live</span>
+        <span class="sc__views" role="radiogroup" aria-label="Calendar view">
+          <button type="button" role="radio" aria-checked="true" data-view="day">Day</button>
+          <button type="button" role="radio" aria-checked="false" data-view="3">3 Days</button>
+          <button type="button" role="radio" aria-checked="false" data-view="week">Week</button>
+        </span>
+        <button type="button" class="app-btn sc__new" data-sc-new><Icon name="plus" size={15} />New</button>
+      </div>
+      <div class="sc__scroll" data-sc-view data-lenis-prevent></div>
+    </div>
+  </div>
+
+  <div class="sc__dlg-wrap" data-sc-dlg hidden>
+    <form class="sc__dlg" role="dialog" aria-modal="true" aria-labelledby="sc-dlg-h" data-sc-form>
+      <p class="sc__dlg-h" id="sc-dlg-h">New appointment</p>
+      <label class="sc__f"><span>Client</span><select data-f="client"></select></label>
+      <label class="sc__f"><span>Service</span><select data-f="svc"></select></label>
+      <div class="sc__f2">
+        <label class="sc__f"><span>Team member</span><select data-f="barber"></select></label>
+        <label class="sc__f"><span>Start</span><select data-f="time"></select></label>
+      </div>
+      <p class="sc__sum" data-sc-sum></p>
+      <div class="sc__dlg-foot">
+        <button type="button" class="app-btn app-btn--line" data-sc-cancel>Cancel</button>
+        <button type="submit" class="app-btn" data-sc-save>Save appointment</button>
+      </div>
+    </form>
+  </div>
+</div>
+<p class="demo-note">Switch views, filter your team, or tap a free slot to book. Sample shop and data.</p>
+
+<style is:global>
+  .sc { --row: 76px; --gut: 58px; --line: #e4e6e8; position: relative; box-shadow: var(--shadow-float), 0 0 0 1px rgb(0 0 0 / 0.05); }
+  .sc__bar { height: 46px; background: var(--app); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+  .sc__logo { height: 20px; width: auto; }
+  .sc__icons { display: flex; gap: 18px; }
+  .sc__body { display: grid; grid-template-columns: 74px minmax(0, 1fr); }
+  .sc__side { height: 0; min-height: 100%; overflow: hidden; border-right: 1px solid var(--line); padding: 10px 6px; display: grid; gap: 2px; align-content: start; }
+  .sc__nav { display: grid; justify-items: center; gap: 4px; padding: 9px 2px; border-radius: 8px; font-size: 10.5px; color: #2a3034; }
+  .sc__nav.on { background: #e8f1f5; }
+  .sc__main { min-width: 0; }
+
+  .sc__tools { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid var(--line); color: #2a3034; white-space: nowrap; }
+  .sc__today { color: #0b7fae; font-weight: 600; }
+  .sc__date { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+  .sc__emp { position: relative; }
+  .sc__select {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 196px;
+    height: 34px; padding: 0 12px; border: 0; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #d6d8da; font-size: 12px; font-weight: 600;
+    transition: box-shadow 150ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) { .sc__select:hover { box-shadow: inset 0 0 0 1px #9aa0a5; } }
+  .sc__menu {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 100%; padding: 6px; border-radius: 8px; background: #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 14px 30px -12px rgb(0 0 0 / 0.28);
+    transform-origin: top left; transition: opacity 160ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+  .sc__menu[hidden] { display: block; opacity: 0; transform: translateY(-4px) scale(0.98); pointer-events: none; visibility: hidden; }
+  .sc__menu label { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 6px; font-size: 12.5px; cursor: pointer; }
+  @media (hover: hover) and (pointer: fine) { .sc__menu label:hover { background: #f3f5f6; } }
+  .sc__menu input { accent-color: var(--app); width: 15px; height: 15px; }
+  .sc__live { display: inline-flex; align-items: center; gap: 5px; color: #12a150; font-size: 11.5px; font-weight: 600; }
+  .sc__live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: sc-live 2s ease-in-out infinite; }
+  @keyframes sc-live { 50% { opacity: 0.35; } }
+  .sc__views { margin-left: auto; display: flex; border-radius: 6px; background: #eef4f7; }
+  .sc__views button { border: 0; background: none; padding: 8px 14px; border-radius: 6px; font-size: 12.5px; color: #0e4a5c; transition: background-color 180ms ease, color 180ms ease; }
+  .sc__views button[aria-checked='true'] { background: var(--app); color: #fff; }
+  .sc__new { height: 34px; padding: 0 12px; }
+
+  .sc__scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+  .sc__view { min-width: 560px; }
+
+  /* Day view: one column per barber */
+  .sc__heads { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); margin-left: var(--gut); border-bottom: 1px solid var(--line); }
+  .sc__head { display: flex; align-items: center; justify-content: center; gap: 7px; height: 46px; padding: 0 8px; border-left: 1px solid var(--line); font-weight: 600; font-size: 12.5px; }
+  .sc__av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; font-size: 9.5px; font-weight: 700; }
+  .sc__grid { display: grid; grid-template-columns: var(--gut) minmax(0, 1fr); }
+  .sc__times { position: relative; display: grid; grid-auto-rows: var(--row); border-right: 1px solid var(--line); }
+  .sc__times span { font-size: 11px; line-height: 1.2; color: #2a3034; text-align: right; padding: 6px 8px 0 0; }
+  .sc__nowtag {
+    position: absolute; left: 3px; right: 3px; top: calc(var(--row) * var(--t)); transform: translateY(-50%); z-index: 4;
+    font-style: normal; text-align: center; font-size: 11px; font-weight: 500; color: #e5483a; background: #fff; border: 1px solid #e5483a; border-radius: 999px; padding: 1px 0;
+  }
+  .sc__cols {
+    position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); height: calc(var(--row) * 8);
+    background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% var(--row), linear-gradient(#efefef calc(var(--row) * var(--now)), #fff 0);
+  }
+  .sc__col { border-left: 1px solid var(--line); cursor: copy; }
+  .sc__col:first-child { border-left: 0; }
+  .sc__off { position: absolute; background: rgb(0 0 0 / 0.063); left: calc(100% / var(--cols) * var(--c) + 1px); width: calc(100% / var(--cols) - 1px); top: calc(var(--row) * var(--s)); height: calc(var(--row) * var(--l)); pointer-events: none; }
+  .sc__now { position: absolute; left: 0; right: 0; top: calc(var(--row) * var(--now)); height: 1px; background: #e5483a; z-index: 3; pointer-events: none; }
+
+  .sc__appt {
+    position: absolute; z-index: 1; overflow: hidden; display: grid; align-content: start; gap: 0;
+    left: calc(100% / var(--cols) * var(--c) + 4px + (100% / var(--cols) - 8px) * var(--x, 0)); width: calc((100% / var(--cols) - 8px) * var(--w, 1));
+    top: calc(var(--row) * var(--s) + 2px); height: calc(var(--row) * var(--l) - 4px);
+    background: var(--appt); border-radius: 5px; padding: 5px 8px; color: #0d2a33; cursor: default;
+  }
+  .sc__appt time { font-size: 10px; font-variant-numeric: tabular-nums; color: #24505e; }
+  .sc__appt b { font-size: 11.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc__appt small { font-size: 9.5px; letter-spacing: 0.03em; text-transform: uppercase; color: #24505e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc__appt em { position: absolute; right: 7px; bottom: 4px; font-style: normal; font-size: 9px; font-weight: 750; letter-spacing: 0.03em; }
+  .sc__appt.is-short { padding-top: 3px; }
+  .sc__appt.is-short small, .sc__appt.is-short time { display: none; }
+  .sc__appt.is-short em { top: 4px; bottom: auto; }
+  .sc__appt--break { background: #cfcfcf; color: #2d2d2d; }
+  .sc__appt--break time { color: #3d3d3d; }
+  .sc__appt--proc { background: linear-gradient(var(--appt) 0 var(--p0), transparent var(--p0) var(--p1), var(--appt) var(--p1)); }
+  .sc__appt--proc::after {
+    content: 'Processing'; position: absolute; left: 0; right: 0; top: var(--p0); bottom: calc(100% - var(--p1));
+    display: grid; place-items: center start; padding-left: 8px; font-size: 9.5px; font-weight: 600; color: #24505e;
+    background: repeating-linear-gradient(135deg, rgb(193 236 249 / 0.9) 0 5px, rgb(193 236 249 / 0.35) 5px 10px);
+  }
+  .sc__appt--inset { box-shadow: 0 0 0 2px #fff; z-index: 2; }
+  .sc__appt.is-in { animation: sc-land 600ms var(--ease-out) both; }
+  .sc__appt.is-in::before { content: ''; position: absolute; inset: 0; border-radius: inherit; animation: sc-ping 1100ms 150ms var(--ease-out); }
+  @keyframes sc-land { from { opacity: 0; transform: translateY(-8px) scale(0.97); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes sc-ping { from { box-shadow: 0 0 0 0 rgb(30 159 208 / 0.55); } to { box-shadow: 0 0 0 10px rgb(30 159 208 / 0); } }
+  .sc__ghost {
+    position: absolute; z-index: 2; pointer-events: none; border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--appt-edge); background: rgb(193 236 249 / 0.35);
+    left: calc(100% / var(--cols) * var(--c) + 4px); width: calc(100% / var(--cols) - 8px); top: calc(var(--row) * var(--s) + 2px); height: calc(var(--row) * 0.5 - 4px);
+    display: flex; align-items: center; gap: 4px; padding: 0 8px; font-size: 10.5px; font-weight: 600; color: #0b6f95; font-variant-numeric: tabular-nums;
+  }
+  .sc__ghost[hidden] { display: none; }
+
+  /* 3 Days and Week: a row per barber, a column per day */
+  .sc__wk { display: grid; grid-template-columns: 84px repeat(var(--days), minmax(0, 1fr)); }
+  .sc__wk-h { display: grid; justify-items: center; gap: 3px; padding: 8px 4px; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); font-size: 11px; color: #5f6b72; }
+  .sc__wk-h b { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; font-size: 12.5px; color: #111; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sc__wk-h.is-today { background: #e8f1f5; }
+  .sc__wk-h.is-today b { background: var(--app); color: #fff; }
+  .sc__wk-who { display: grid; justify-items: center; align-content: center; gap: 4px; padding: 8px 4px; border-bottom: 1px solid var(--line); font-size: 11.5px; font-weight: 500; }
+  .sc__wk-cell { display: grid; align-content: start; gap: 3px; min-height: 118px; padding: 6px 5px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; }
+  .sc__wk-cell.is-off { background: #f3f3f3; place-content: center; font-size: 11px; color: #8a9196; }
+  .sc__chip { display: flex; gap: 5px; align-items: baseline; padding: 3px 6px; border-radius: 5px; background: #e3e8fa; box-shadow: inset 2px 0 #5468d4; font-size: 10px; white-space: nowrap; overflow: hidden; }
+  .sc__chip time { color: #4a5568; font-variant-numeric: tabular-nums; flex: none; }
+  .sc__chip b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
+  .sc__more { font-size: 10.5px; font-weight: 600; color: #2f6fe0; text-align: center; padding-top: 2px; }
+  .sc__view { animation: sc-fade 260ms var(--ease-out); }
+  @keyframes sc-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* New appointment dialog */
+  .sc__dlg-wrap { position: absolute; inset: 46px 0 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgb(10 22 28 / 0.28); transition: opacity 200ms ease; }
+  .sc__dlg-wrap[hidden] { display: grid; opacity: 0; visibility: hidden; pointer-events: none; }
+  .sc__dlg { width: min(380px, 100%); display: grid; gap: 12px; padding: 18px; border-radius: 10px; background: #fff; box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.45); transition: transform 220ms var(--ease-out); }
+  .sc__dlg-wrap[hidden] .sc__dlg { transform: translateY(8px) scale(0.98); }
+  .sc__dlg-h { font-weight: 650; font-size: 15px; }
+  .sc__f { display: grid; gap: 5px; font-size: 11.5px; font-weight: 600; color: #4b5257; min-width: 0; }
+  .sc__f select {
+    width: 100%; height: 36px; padding: 0 30px 0 10px; border: 0; border-radius: 6px; font-size: 13px; color: #111; font-weight: 400; cursor: pointer;
+    -webkit-appearance: none; appearance: none; box-shadow: inset 0 0 0 1px #d6d8da;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236e6e73' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 9px center / 14px;
+  }
+  .sc__f select:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--blue); }
+  .sc__f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sc__sum { font-size: 12.5px; color: #34414a; padding: 9px 11px; border-radius: 6px; background: #f0f7f9; }
+  .sc__sum.is-bad { background: var(--danger-soft); color: #8c2a20; }
+  .sc__dlg-foot { display: flex; justify-content: flex-end; gap: 8px; }
+
+  @media (max-width: 1000px) { .sc__live { display: none; } }
+  @media (max-width: 900px) {
+    .sc__body { grid-template-columns: 1fr; }
+    .sc__side { display: none; }
+    .sc__select { min-width: 0; }
+    .sc__tools { flex-wrap: wrap; row-gap: 8px; }
+    .sc__views { margin-left: 0; }
+  }
+  @media (max-width: 560px) {
+    .sc__today, .sc__date { display: none; }
+    .sc__tools { padding: 10px 12px; gap: 8px; }
+    .sc__views button { padding: 7px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sc__live i, .sc__view, .sc__appt.is-in, .sc__appt.is-in::before { animation: none; }
+  }
+</style>
+
+<script>
+  type Appt = { b: string; s: number; l: number; who: string; svc: string; isNew?: boolean; kind?: 'break' | 'proc'; p?: [number, number]; x?: number; w?: number; fresh?: boolean };
+
+  const root = document.querySelector<HTMLElement>('[data-sched]')!;
+  const view = root.querySelector<HTMLElement>('[data-sc-view]')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const START = 9; // 9 AM; the day view shows 8 hours
+  const NOW = 2 + 20 / 60; // 11:20 AM
+  const barbers = [
+    { id: 'zahra', name: 'Zahra', c: '#d9467a', off: 7.5 },
+    { id: 'charles', name: 'Charles', c: '#f59e0b', off: 8 },
+    { id: 'tyrone', name: 'Tyrone', c: '#16a34a', off: 8 },
+    { id: 'nia', name: 'Nia', c: '#3b82f6', off: 6 },
+  ];
+  const shown = new Set(barbers.map((b) => b.id));
+  // Hours from 9 AM.
+  const appts: Appt[] = [
+    { b: 'zahra', s: 0, l: 0.5, who: 'Alejandro Ramirez', svc: 'Trim', isNew: true },
+    { b: 'zahra', s: 1.5, l: 1, who: 'Jamal Ali', svc: 'Long Cut' },
+    { b: 'zahra', s: 4, l: 0.5, who: 'Luca Rossi', svc: 'Beard Trim' },
+    { b: 'zahra', s: 6, l: 0.75, who: 'Omar Haddad', svc: 'Skin Fade' },
+    { b: 'charles', s: 0, l: 0.5, who: 'Sam Carter', svc: 'Kids Cut' },
+    { b: 'charles', s: 1, l: 1, who: 'Andrei Ivanov', svc: 'Long Cut', isNew: true },
+    { b: 'charles', s: 3.5, l: 0.75, who: 'Break', svc: '', kind: 'break' },
+    { b: 'charles', s: 5, l: 0.75, who: 'Noah Kim', svc: 'Skin Fade' },
+    { b: 'tyrone', s: 1, l: 1.75, who: 'Emma Svensson', svc: 'Cut + Colour', kind: 'proc', p: [0.75, 1.25] },
+    { b: 'tyrone', s: 1.75, l: 0.5, who: 'Leo Martin', svc: 'Beard Trim', x: 0.42, w: 0.58 },
+    { b: 'tyrone', s: 4, l: 1, who: 'Tyler Reed', svc: 'Haircut & Beard' },
+    { b: 'tyrone', s: 6.5, l: 0.5, who: 'Chris Young', svc: 'Classic Haircut' },
+    { b: 'nia', s: 0.5, l: 0.75, who: 'Kai Brooks', svc: 'Skin Fade' },
+    { b: 'nia', s: 2.5, l: 1, who: 'Marcus Bell', svc: 'Combo', isNew: true },
+    { b: 'nia', s: 4.5, l: 0.5, who: 'Ravi Shah', svc: 'Classic Haircut' },
+  ];
+  const services = [
+    { name: 'Classic Haircut', min: 30 }, { name: 'Skin Fade', min: 45 }, { name: 'Beard Trim', min: 15 },
+    { name: 'Haircut & Beard', min: 60 }, { name: 'Kids Cut', min: 30 },
+  ];
+  const clients = ['Andre Lewis', 'Jordan Avery', 'Priya Raman', 'Devon King', 'Sofia Mendes'];
+
+  const fmt = (h: number, ampm = true) => {
+    const m = Math.round((START + h) * 60);
+    const hh = Math.floor(m / 60);
+    const t = `${hh > 12 ? hh - 12 : hh}:${String(m % 60).padStart(2, '0')}`;
+    return ampm ? `${t} ${hh >= 12 ? 'PM' : 'AM'}` : t;
+  };
+  const by = (id: string) => barbers.find((b) => b.id === id)!;
+  const init = (n: string) => n.slice(0, 1);
+  // Time a barber is actually busy (processing time leaves them free).
+  const busy = (id: string) =>
+    appts.filter((a) => a.b === id).flatMap((a) => (a.kind === 'proc' && a.p ? [{ s: a.s, e: a.s + a.p[0] }, { s: a.s + a.p[1], e: a.s + a.l }] : [{ s: a.s, e: a.s + a.l }]));
+  const clash = (id: string, s: number, l: number) => busy(id).find((i) => s < i.e - 1e-9 && s + l > i.s + 1e-9);
+
+  let mode: 'day' | '3' | 'week' = 'day';
+
+  // ---------- Day view ----------
+  const renderDay = () => {
+    const vis = barbers.filter((b) => shown.has(b.id));
+    const col = (id: string) => vis.findIndex((b) => b.id === id);
+    const hours = Array.from({ length: 8 }, (_, i) => fmt(i).replace(':00', ''));
+    const blocks = appts
+      .filter((a) => shown.has(a.b))
+      .map((a) => {
+        const cls = ['sc__appt', a.kind === 'break' && 'sc__appt--break', a.kind === 'proc' && 'sc__appt--proc', a.x && 'sc__appt--inset', a.l <= 0.5 && 'is-short', a.fresh && 'is-in'].filter(Boolean).join(' ');
+        const p = a.p ? `;--p0:${(a.p[0] / a.l) * 100}%;--p1:${(a.p[1] / a.l) * 100}%` : '';
+        const body = a.kind === 'break'
+          ? `<b>BREAK</b><time>${fmt(a.s, false)} - ${fmt(a.s + a.l, false)}</time>`
+          : `<time>${fmt(a.s, false)} - ${fmt(a.s + a.l, false)}</time><b>${a.who}</b><small>${a.svc}</small>${a.isNew ? '<em>NEW</em>' : ''}`;
+        return `<div class="${cls}" style="--c:${col(a.b)};--s:${a.s};--l:${a.l};--x:${a.x ?? 0};--w:${a.w ?? 1}${p}">${body}</div>`;
+      })
+      .join('');
+    const off = vis.filter((b) => b.off < 8).map((b) => `<div class="sc__off" style="--c:${col(b.id)};--s:${b.off};--l:${8 - b.off}"></div>`).join('');
+    view.innerHTML = `<div class="sc__view" style="--cols:${vis.length};--now:${NOW}">
+      <div class="sc__heads">${vis.map((b) => `<div class="sc__head"><span class="sc__av" style="background:${b.c}">${init(b.name)}</span>${b.name}</div>`).join('')}</div>
+      <div class="sc__grid">
+        <div class="sc__times">${hours.map((h) => `<span>${h}</span>`).join('')}<em class="sc__nowtag" style="--t:${NOW}">${fmt(NOW, false)}</em></div>
+        <div class="sc__cols" data-cols>${vis.map((b) => `<div class="sc__col" data-col="${b.id}" title="Book with ${b.name}"></div>`).join('')}${off}<div class="sc__now"></div>${blocks}<div class="sc__ghost" data-ghost hidden></div></div>
+      </div></div>`;
+    appts.forEach((a) => delete a.fresh);
+  };
+
+  // ---------- 3 Days / Week ----------
+  const days = [
+    { d: 'Mon', n: 14 }, { d: 'Tue', n: 15 }, { d: 'Wed', n: 16 }, { d: 'Thu', n: 17, today: true },
+    { d: 'Fri', n: 18 }, { d: 'Sat', n: 19 }, { d: 'Sun', n: 20 },
+  ];
+  // Bookings per barber per day; -1 = day off.
+  const load: Record<string, number[]> = { zahra: [3, 5, -1, 6, 7, 8, -1], charles: [-1, 4, 5, 6, 4, 9, -1], tyrone: [4, -1, 3, 5, 6, 7, 2], nia: [2, 3, 4, 4, -1, 6, -1] };
+  const pool = [['10:15 AM', 'Fade'], ['10:45 AM', 'Gentleman’s Haircut'], ['11:00 AM', 'Zero Fade'], ['1:00 PM', 'Beard Trim'], ['1:30 PM', 'Fade'], ['1:45 PM', 'Skin Fade'], ['2:30 PM', 'Combo'], ['3:15 PM', 'Kids Cut'], ['4:00 PM', 'Classic Haircut']];
+  const renderDays = () => {
+    const ds = mode === '3' ? days.slice(3, 6) : days;
+    const max = mode === '3' ? 5 : 3;
+    const vis = barbers.filter((b) => shown.has(b.id));
+    const head = `<div></div>${ds.map((d) => `<div class="sc__wk-h ${d.today ? 'is-today' : ''}">${d.d}<b>${d.n}</b></div>`).join('')}`;
+    const rows = vis.map((b) => {
+      const cells = ds.map((d) => {
+        const n = load[b.id][days.indexOf(d)];
+        if (n < 0) return '<div class="sc__wk-cell is-off">Off</div>';
+        const k = barbers.indexOf(b) * 3 + d.n;
+        const chips = Array.from({ length: Math.min(n, max) }, (_, i) => pool[(k + i * 2) % pool.length])
+          .sort((x, y) => Date.parse(`1/1/2000 ${x[0]}`) - Date.parse(`1/1/2000 ${y[0]}`))
+          .map(([t, s]) => `<span class="sc__chip"><time>${t}</time><b>${s}</b></span>`).join('');
+        return `<div class="sc__wk-cell">${chips}${n > max ? `<span class="sc__more">+${n - max} more</span>` : ''}</div>`;
+      }).join('');
+      return `<div class="sc__wk-who"><span class="sc__av" style="background:${b.c}">${init(b.name)}</span>${b.name}</div>${cells}`;
+    }).join('');
+    view.innerHTML = `<div class="sc__view sc__wk" style="--days:${ds.length}">${head}${rows}</div>`;
+  };
+
+  const dateEl = root.querySelector<HTMLElement>('[data-sc-date]')!;
+  const render = () => {
+    dateEl.textContent = mode === 'day' ? 'Thu, Dec 17' : mode === '3' ? 'Dec 17 – 19, 2026' : 'Dec 14 – 20, 2026';
+    mode === 'day' ? renderDay() : renderDays();
+  };
+
+  root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) =>
+    b.addEventListener('click', () => {
+      mode = b.dataset.view as typeof mode;
+      root.querySelectorAll('[data-view]').forEach((o) => o.setAttribute('aria-checked', String(o === b)));
+      render();
+    })
+  );
+
+  // ---------- Employee filter ----------
+  const empBtn = root.querySelector<HTMLButtonElement>('[data-sc-emp]')!;
+  const menu = root.querySelector<HTMLElement>('[data-sc-menu]')!;
+  const empLabel = root.querySelector<HTMLElement>('[data-sc-emp-label]')!;
+  menu.innerHTML = barbers.map((b) => `<label><input type="checkbox" value="${b.id}" checked /><span class="sc__av" style="background:${b.c}">${init(b.name)}</span>${b.name}</label>`).join('');
+  const setMenu = (open: boolean) => { menu.hidden = !open; empBtn.setAttribute('aria-expanded', String(open)); };
+  empBtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(menu.hidden); });
+  document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node)) setMenu(false); });
+  menu.addEventListener('change', (e) => {
+    const input = e.target as HTMLInputElement;
+    if (!input.checked && shown.size === 1) { input.checked = true; return; }
+    input.checked ? shown.add(input.value) : shown.delete(input.value);
+    empLabel.textContent = shown.size === barbers.length ? `${shown.size} employees selected` : [...shown].map((id) => by(id).name).join(', ');
+    render();
+  });
+
+  // ---------- New appointment ----------
+  const wrap = root.querySelector<HTMLElement>('[data-sc-dlg]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-sc-form]')!;
+  const f = (k: string) => form.querySelector<HTMLSelectElement>(`[data-f="${k}"]`)!;
+  const sum = root.querySelector<HTMLElement>('[data-sc-sum]')!;
+  const save = root.querySelector<HTMLButtonElement>('[data-sc-save]')!;
+  f('client').innerHTML = clients.map((c) => `<option>${c}</option>`).join('');
+  f('svc').innerHTML = services.map((s, i) => `<option value="${i}">${s.name} · ${s.min} min</option>`).join('');
+  f('barber').innerHTML = barbers.map((b) => `<option value="${b.id}">${b.name}</option>`).join('');
+  f('time').innerHTML = Array.from({ length: 32 }, (_, i) => i / 4).map((t) => `<option value="${t}" ${t < NOW ? 'disabled' : ''}>${fmt(t)}</option>`).join('');
+
+  const check = () => {
+    const b = f('barber').value, s = Number(f('time').value), l = services[Number(f('svc').value)].min / 60;
+    const hit = clash(b, s, l);
+    const late = s + l > by(b).off;
+    const msg = hit ? `${by(b).name} is busy from ${fmt(hit.s)} to ${fmt(hit.e)}. Pick another time.` : late ? `${by(b).name}’s shift ends at ${fmt(by(b).off)}.` : `Thu, Dec 17 · ${fmt(s)} – ${fmt(s + l)} with ${by(b).name}`;
+    sum.textContent = msg;
+    sum.classList.toggle('is-bad', !!hit || late);
+    save.disabled = !!hit || late;
+  };
+  form.addEventListener('change', check);
+
+  let opener: HTMLElement | null = null;
+  const open = (b = 'zahra', t = Math.ceil(NOW * 4) / 4) => {
+    opener = document.activeElement as HTMLElement;
+    f('barber').value = b;
+    f('time').value = String(Math.max(t, Math.ceil(NOW * 4) / 4));
+    check();
+    wrap.hidden = false;
+    f('client').focus({ preventScroll: true });
+  };
+  const close = () => { wrap.hidden = true; opener?.focus({ preventScroll: true }); };
+  root.querySelector('[data-sc-new]')!.addEventListener('click', () => open([...shown][0]));
+  root.querySelector('[data-sc-cancel]')!.addEventListener('click', close);
+  wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
+  root.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!wrap.hidden) close();
+    setMenu(false);
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (save.disabled) return;
+    const svc = services[Number(f('svc').value)];
+    const b = f('barber').value;
+    shown.add(b);
+    (menu.querySelector(`input[value="${b}"]`) as HTMLInputElement).checked = true;
+    appts.push({ b, s: Number(f('time').value), l: svc.min / 60, who: f('client').value, svc: svc.name, isNew: true, fresh: !reduce });
+    wrap.hidden = true;
+    if (mode !== 'day') root.querySelector<HTMLButtonElement>('[data-view="day"]')!.click();
+    else render();
+    opener?.focus({ preventScroll: true });
+  });
+
+  // Tap a free slot in the day view to book it; a ghost shows the slot under a fine pointer.
+  const slotAt = (e: PointerEvent | MouseEvent) => {
+    const col = (e.target as HTMLElement).closest<HTMLElement>('[data-col]');
+    if (!col) return null;
+    const r = col.getBoundingClientRect();
+    const t = Math.floor(((e.clientY - r.top) / r.height) * 32) / 4;
+    return { b: col.dataset.col!, t, c: [...col.parentElement!.querySelectorAll('[data-col]')].indexOf(col) };
+  };
+  view.addEventListener('click', (e) => {
+    const s = slotAt(e);
+    if (s) open(s.b, s.t);
+  });
+  if (fine) {
+    view.addEventListener('pointermove', (e) => {
+      const ghost = view.querySelector<HTMLElement>('[data-ghost]');
+      if (!ghost) return;
+      const s = slotAt(e);
+      const ok = s && s.t >= NOW - 0.25 && !clash(s.b, Math.max(s.t, Math.ceil(NOW * 4) / 4), 0.5) && s.t < by(s.b).off;
+      ghost.hidden = !ok;
+      if (!ok || !s) return;
+      const t = Math.max(s.t, Math.ceil(NOW * 4) / 4);
+      ghost.style.cssText = `--c:${s.c};--s:${t}`;
+      ghost.textContent = `+ ${fmt(t)}`;
+    });
+    view.addEventListener('pointerleave', () => { const g = view.querySelector<HTMLElement>('[data-ghost]'); if (g) g.hidden = true; });
+  }
+
+  render();
+</script>

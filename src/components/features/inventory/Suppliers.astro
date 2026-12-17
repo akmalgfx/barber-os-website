@@ -1,0 +1,116 @@
+---
+// Connect a supplier, after "Connect A Supplier.png": Barber-OS at the centre, suppliers in orbit.
+// Connect one and orders go straight from the dashboard. Sample suppliers.
+import Icon from '../../ui/Icon.astro';
+
+// Node positions as a percentage of a 100 x 64 canvas, hub at 50 / 50.
+const nodes = [
+  { id: 'a', name: 'Supplier A', x: 33, y: 13, c: '#0a9bbd' },
+  { id: 'b', name: 'Supplier B', x: 68, y: 21, c: '#34c3f0' },
+  { id: 'c', name: 'Supplier C', x: 14, y: 40, c: '#0a7490' },
+  { id: 'd', name: 'Supplier D', x: 84, y: 45, c: '#2b86e6' },
+];
+const hub = { x: 50, y: 50 };
+---
+
+<div class="sp-wrap"><div class="app sp" data-suppliers>
+  <div class="sp__canvas">
+    <svg class="sp__svg" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
+      {[14, 26, 40, 56, 74].map((r) => <ellipse cx="50" cy="50" rx={r} ry={r * 0.9} class="sp__arc" vector-effect="non-scaling-stroke" />)}
+      {nodes.map((n) => <line x1={hub.x} y1={hub.y} x2={n.x} y2={n.y} class="sp__line" data-line={n.id} vector-effect="non-scaling-stroke" />)}
+    </svg>
+    <span class="sp__hub" style={`left:${hub.x}%;top:${(hub.y / 64) * 100}%`}><img src="/img/bos-mark-light.png" alt="" width="199" height="135" /></span>
+    {nodes.map((n) => (
+      <button type="button" class="sp__node" data-node={n.id} aria-pressed="false" style={`left:${n.x}%;top:${(n.y / 64) * 100}%;--c:${n.c}`}>
+        <span class="sp__ring"><Icon name="box" size={22} /></span>
+        <span class="sp__lbl">{n.name}<small data-state>Tap to connect</small></span>
+      </button>
+    ))}
+  </div>
+  <div class="sp__bar">
+    <p class="sp__msg" data-msg aria-live="polite"></p>
+    <button type="button" class="app-btn" data-order disabled>Place order</button>
+  </div>
+</div></div>
+<p class="demo-note">Tap a supplier to connect it, then place an order. Sample suppliers.</p>
+
+<style is:global>
+  .sp-wrap { container-type: inline-size; }
+  .sp { padding: 12px 12px 14px; display: grid; gap: 10px; background: #fff; }
+  .sp__canvas { position: relative; aspect-ratio: 100 / 64; overflow: hidden; border-radius: 10px; background: radial-gradient(70% 70% at 50% 100%, rgb(18 109 251 / 0.07), transparent); }
+  .sp__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sp__arc { fill: none; stroke: #d9e6fb; stroke-width: 1.5; }
+  .sp__line { stroke: #b6c4d8; stroke-width: 1.5; stroke-dasharray: 5 6; transition: stroke 240ms ease; }
+  .sp__line.is-on { stroke: var(--blue); stroke-dasharray: none; animation: sp-draw 420ms var(--ease-out) both; }
+  @keyframes sp-draw { from { stroke-width: 5; opacity: 0.3; } to { stroke-width: 1.5; opacity: 1; } }
+
+  /* Barber-OS sits on the dark tile */
+  .sp__hub { position: absolute; translate: -50% -50%; width: clamp(52px, 12cqw, 84px); aspect-ratio: 1; border-radius: 24%; display: grid; place-items: center; background: linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96)); box-shadow: 0 0 0 clamp(5px, 1.2cqw, 8px) rgb(18 109 251 / 0.1), 0 12px 26px -10px rgb(0 40 60 / 0.55); transition: box-shadow 300ms ease; }
+  .sp__hub img { width: 52%; height: auto; }
+  .sp.has-on .sp__hub { box-shadow: 0 0 0 clamp(5px, 1.2cqw, 8px) rgb(18 109 251 / 0.22), 0 12px 26px -10px rgb(0 40 60 / 0.55); }
+
+  .sp__node { position: absolute; translate: -50% -50%; display: grid; justify-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; color: #111; transition: transform 160ms var(--ease-out); }
+  .sp__node:active { transform: scale(0.96); }
+  .sp__node:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 16px; }
+  .sp__ring { width: clamp(44px, 10cqw, 68px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: var(--c); background: #f3f4f5; box-shadow: inset 0 0 0 1px #e3e5e7, 0 8px 18px -10px rgb(0 0 0 / 0.3); transition: background-color 240ms ease, color 240ms ease, box-shadow 240ms ease, transform 300ms var(--ease-out); }
+  .sp__ring svg { width: 46%; height: 46%; }
+  .sp__node[aria-pressed='true'] .sp__ring { background: var(--c); color: #fff; box-shadow: 0 0 0 4px rgb(18 109 251 / 0.18), 0 10px 22px -10px var(--c); transform: scale(1.06); }
+  .sp__lbl { display: grid; text-align: center; font-size: 11.5px; font-weight: 600; line-height: 1.25; }
+  .sp__lbl small { font-weight: 400; font-size: 10.5px; color: #6b7176; transition: color 200ms ease; }
+  .sp__node[aria-pressed='true'] .sp__lbl small { color: #137a45; font-weight: 600; }
+  @media (hover: hover) and (pointer: fine) { .sp__node:hover .sp__ring { box-shadow: inset 0 0 0 1px var(--c), 0 8px 18px -10px rgb(0 0 0 / 0.3); } .sp__node[aria-pressed='true']:hover .sp__ring { box-shadow: 0 0 0 4px rgb(18 109 251 / 0.18), 0 10px 22px -10px var(--c); } }
+
+  .sp__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 4px 0; }
+  .sp__msg { font-size: 12.5px; color: #34414a; min-width: 0; }
+  .sp__bar .app-btn { flex: none; transition: background-color 200ms ease, opacity 150ms ease, transform 160ms var(--ease-out); }
+  .sp__bar .app-btn.is-sent { background: var(--app-pos); opacity: 1; }
+
+  @container (max-width: 420px) {
+    .sp__canvas { aspect-ratio: 100 / 84; }
+    .sp__lbl small { display: none; }
+    .sp__lbl { font-size: 10.5px; }
+    .sp__bar { flex-direction: column; align-items: stretch; }
+    .sp__bar .app-btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sp__line.is-on { animation: none; } .sp__node[aria-pressed='true'] .sp__ring { transform: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  const root = document.querySelector<HTMLElement>('[data-suppliers]')!;
+  const nodes = [...root.querySelectorAll<HTMLButtonElement>('[data-node]')];
+  const msg = root.querySelector<HTMLElement>('[data-msg]')!;
+  const order = root.querySelector<HTMLButtonElement>('[data-order]')!;
+  let sentTimer = 0;
+
+  const render = () => {
+    const on = nodes.filter((n) => n.getAttribute('aria-pressed') === 'true');
+    root.classList.toggle('has-on', on.length > 0);
+    order.disabled = on.length === 0;
+    order.textContent = on.length > 1 ? `Place orders (${on.length})` : 'Place order';
+    const text = on.length === 0 ? 'No suppliers connected yet.' : `${on.length} of ${nodes.length} suppliers connected. Order from your dashboard.`;
+    if (msg.textContent !== text) { msg.textContent = text; tick(msg); }
+  };
+  nodes.forEach((n) =>
+    n.addEventListener('click', () => {
+      const on = n.getAttribute('aria-pressed') !== 'true';
+      n.setAttribute('aria-pressed', String(on));
+      n.querySelector('[data-state]')!.textContent = on ? 'Connected' : 'Tap to connect';
+      const line = root.querySelector(`[data-line="${n.dataset.node}"]`)!;
+      line.classList.remove('is-on');
+      if (on) { void (line as SVGElement).getBoundingClientRect(); line.classList.add('is-on'); }
+      order.classList.remove('is-sent');
+      render();
+    })
+  );
+  order.addEventListener('click', () => {
+    const n = nodes.filter((x) => x.getAttribute('aria-pressed') === 'true').length;
+    msg.textContent = `Order sent to ${n} supplier${n === 1 ? '' : 's'} from the dashboard.`;
+    tick(msg);
+    order.classList.add('is-sent');
+    order.textContent = 'Order sent';
+    clearTimeout(sentTimer);
+    sentTimer = window.setTimeout(() => { order.classList.remove('is-sent'); render(); }, 1800);
+  });
+  render();
+</script>

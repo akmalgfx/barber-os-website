@@ -1,0 +1,73 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import AppBand from '../../components/AppBand.astro';
+import { APPS } from '../../data/site';
+import LiveFeed from '../../components/features/notifications/LiveFeed.astro';
+import ScheduleAlerts from '../../components/features/notifications/ScheduleAlerts.astro';
+import LowStock from '../../components/features/notifications/LowStock.astro';
+
+const faq: [string, string][] = [
+  ['What notifications does Barber-OS send?', 'Notifications for new appointments, appointment cancellations and low stock, delivered in real time. From fresh bookings to inventory warnings, Barber-OS keeps you in the loop.'],
+  ['How fast do they arrive?', 'Notifications are delivered in real time, so you hear about a new booking or a cancellation as it happens.'],
+  ['Which plans include notifications?', 'Employee notifications are included on every plan, including the free Online Booking Plan.'],
+  ['Where do I see them?', 'As alerts from the Barber-OS app on your phone. The Admin App is available for iPhone on the App Store and for Android on Google Play.'],
+  ['How do I know when a product is running low?', 'Barber-OS tells you the moment something runs low, with a low stock alert for the product, so you can reorder before you run out.'],
+  ['Do clients get notified too?', 'Yes. Clients get a confirmation text for their booking and appointment reminders. Reminders are included on every plan.'],
+];
+---
+
+<FeaturePage
+  slug="notifications"
+  title="Notifications for Barbershops | Barber-OS"
+  description="Get instant alerts for new appointments, cancellations and low stock, delivered in real time, so you can act fast and keep your barbershop running smoothly."
+  heading="Know The Moment It Happens"
+  lede="From fresh bookings to inventory warnings, Barber-OS keeps you in the loop with instant notifications, delivered in real time."
+  note="Employee notifications are included on every plan."
+  faq={faq}
+  ctaHeading="Stay In The Loop, Always"
+>
+  <LiveFeed slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="calendarPlay" size={15} /> Appointments</p>
+      <h2 class="h2">New Appointments, Instantly</h2>
+      <p class="lede">The second a client books, or cancels, you know about it. Stay informed, act fast, and keep every chair full.</p>
+      <ul class="checks">
+        <li><Icon name="check" />An alert for every new appointment</li>
+        <li><Icon name="check" />An alert the moment a client cancels</li>
+        <li><Icon name="check" />Delivered in real time, wherever you are</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <ScheduleAlerts />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="box" size={15} /> Inventory</p>
+      <h2 class="h2">Low Stock Alerts Before You Run Out</h2>
+      <p class="lede">Barber-OS tells you the moment a product runs low, so you can reorder in time and keep your retail shelf full.</p>
+      <ul class="checks">
+        <li><Icon name="check" />A warning when stock runs low</li>
+        <li><Icon name="check" />Named by product, so you know what to reorder</li>
+        <li><Icon name="check" />Keeps your barbershop running smoothly</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <LowStock />
+    </div>
+  </article>
+
+  <AppBand
+    slot="extra"
+    title="Get The Barber-OS Admin App"
+    text="Run your shop from your phone and keep every alert in your pocket. Included on every plan."
+    mark="/img/apps/mark-admin.png"
+    accent="18 109 251"
+    app="Admin App"
+    links={APPS.admin}
+  />
+</FeaturePage>

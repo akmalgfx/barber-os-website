@@ -1,0 +1,107 @@
+---
+// Reconnect With Clients. Switch the automation on and each lapsed client is reached out to. The
+// list is sample data: clients who haven't been back in a while, and their last visit.
+import Icon from '../../ui/Icon.astro';
+
+const clients = [
+  { name: 'Marcus Bell', last: '4 months ago', c: 150 },
+  { name: 'Andre Lewis', last: '3 months ago', c: 210 },
+  { name: 'Luca Rossi', last: '5 months ago', c: 28 },
+  { name: 'Omar Haddad', last: '3 months ago', c: 265 },
+  { name: 'Noah Kim', last: '6 months ago', c: 330 },
+];
+const data = JSON.stringify({ n: clients.length });
+---
+
+<div class="ar" data-ar data-json={data}>
+  <section class="ar__card" aria-label="Reconnect With Clients">
+    <header class="ar__head">
+      <span class="ar__ico"><Icon name="handshake" size={20} /></span>
+      <span class="ar__t"><b id="ar-t">Reconnect With Clients</b><small>Reaches out to clients who haven’t been back in a while.</small></span>
+      <button type="button" role="switch" aria-checked="false" aria-labelledby="ar-t" class="ar__switch" data-sw><i></i></button>
+    </header>
+
+    <div class="ar__sum" aria-live="polite">
+      <p><b class="num" data-n>0</b> of {clients.length} lapsed clients messaged</p>
+      <div class="ar__bar" aria-hidden="true"><i data-bar></i></div>
+    </div>
+
+    <ul class="ar__list">
+      {clients.map((c, i) => (
+        <li class="ar__row" data-row={i}>
+          <span class="ar__av" style={`--h:${c.c}`} aria-hidden="true">{c.name.split(' ').map((w) => w[0]).join('')}</span>
+          <span class="ar__who"><b>{c.name}</b><small>Last visit {c.last}</small></span>
+          <span class="ar__st"><span class="ar__st-a">Lapsed</span><span class="ar__st-b"><Icon name="check" size={13} />Message Sent</span></span>
+        </li>
+      ))}
+    </ul>
+  </section>
+</div>
+<p class="demo-note">Switch it on to reach the lapsed clients. Sample clients.</p>
+
+<style is:global>
+  .ar { --r-pri: #003242; container-type: inline-size; max-width: 480px; margin: 0 auto; font-size: 13px; line-height: 1.4; color: #101828; }
+  .ar__card { display: grid; gap: 14px; padding: 16px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); }
+  .ar__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+  .ar__ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: #e8f1f5; color: var(--r-pri); }
+  .ar__t { display: grid; gap: 1px; min-width: 0; }
+  .ar__t b { font-size: 14px; font-weight: 650; }
+  .ar__t small { font-size: 12px; color: #6b7280; }
+  .ar__switch { position: relative; width: 44px; height: 26px; border: 0; padding: 0; border-radius: 999px; background: #d4d8dd; flex: none; transition: background-color 200ms ease; }
+  .ar__switch i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); transition: translate 240ms var(--ease-out); }
+  .ar__switch[aria-checked='true'] { background: #2b9be8; }
+  .ar__switch[aria-checked='true'] i { translate: 18px 0; }
+  .ar__switch:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .ar__sum { display: grid; gap: 7px; font-size: 12.5px; color: #4a5565; }
+  .ar__sum b { color: #101828; }
+  .ar__bar { height: 6px; border-radius: 999px; background: #eef0f2; overflow: hidden; }
+  .ar__bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: #19b39c; transition: width 360ms var(--ease-out); }
+
+  .ar__list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .ar__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 11px; padding: 10px 0; border-top: 1px solid #eef0f2; }
+  .ar__row:first-child { border-top: 0; }
+  .ar__av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; background: linear-gradient(150deg, hsl(var(--h) 45% 55%), hsl(var(--h) 50% 32%)); }
+  .ar__who { display: grid; min-width: 0; }
+  .ar__who b { font-weight: 600; }
+  .ar__who small { font-size: 11.5px; color: #6b7280; }
+  .ar__st { display: grid; justify-items: end; font-size: 11.5px; font-weight: 600; }
+  .ar__st > span { grid-area: 1 / 1; padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; transition: opacity 220ms ease, transform 260ms var(--ease-out); }
+  .ar__st-a { background: #f0f1f2; color: #6b7280; }
+  .ar__st-b { background: var(--app-mint); color: #0b5d50; opacity: 0; transform: translateY(5px) scale(0.96); }
+  .ar__row.is-sent .ar__st-a { opacity: 0; transform: translateY(-5px) scale(0.96); }
+  .ar__row.is-sent .ar__st-b { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .ar__st > span, .ar__bar i { transition: opacity 200ms ease; transform: none !important; } }
+  @container (max-width: 340px) { .ar__t small { display: none; } .ar__st-b { font-size: 11px; padding: 4px 8px; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  document.querySelectorAll<HTMLElement>('[data-ar]').forEach((root) => {
+    const { n } = JSON.parse(root.dataset.json!) as { n: number };
+    const sw = root.querySelector<HTMLElement>('[data-sw]')!;
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
+    const count = root.querySelector<HTMLElement>('[data-n]')!;
+    const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+    let timers: number[] = [];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const set = (k: number) => {
+      rows.forEach((r, i) => r.classList.toggle('is-sent', i < k));
+      count.textContent = String(k);
+      bar.style.width = `${(k / n) * 100}%`;
+      tick(count);
+    };
+    const run = (on: boolean) => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      if (!on) { set(0); return; }
+      rows.forEach((_, i) => timers.push(window.setTimeout(() => set(i + 1), reduce ? 0 : 180 + i * 260)));
+    };
+    sw.addEventListener('click', () => {
+      const on = sw.getAttribute('aria-checked') !== 'true';
+      sw.setAttribute('aria-checked', String(on));
+      run(on);
+    });
+  });
+</script>

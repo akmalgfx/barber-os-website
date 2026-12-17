@@ -1,0 +1,18 @@
+---
+// Shell for the quick-notes card. Behaviour lives in ./ui.ts, mounted by the parent demo.
+import Icon from '../../ui/Icon.astro';
+import ClientUI from './ClientUI.astro';
+import { categories } from './data';
+---
+<ClientUI />
+<section class="cl-card cl-notes" data-cl-notes>
+  <h3 class="cl-h">Notes</h3>
+  <form class="cl-input" data-form>
+    <input type="text" placeholder="Add a quick note" aria-label="Add a quick note" maxlength="120" autocomplete="off" />
+    <button type="submit" class="cl-add" aria-label="Save note"><Icon name="plus" size={16} /></button>
+  </form>
+  <div class="cl-cats" role="radiogroup" aria-label="Note type">
+    {categories.map((c) => <button type="button" role="radio" aria-checked="false" data-cat={c}>{c}</button>)}
+  </div>
+  <ul class="cl-notelist" data-list></ul>
+</section>

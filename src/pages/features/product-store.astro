@@ -1,0 +1,61 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Storefront from '../../components/features/store/Storefront.astro';
+import OrderFlow from '../../components/features/store/OrderFlow.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include the Online Product Store?', 'The Online Product Store is on the Solo ($29/month) and Elite ($89/month) plans.'],
+  ['Can I try it first?', 'Yes. Both the Solo and Elite plans start with a 7-day free trial.'],
+  ['Where do clients find my store?', 'Your store sits on your booking link, so clients can shop in the same place they book.'],
+  ['Who handles fulfillment?', 'Barber-OS does. Clients check out in your store and Barber-OS takes care of the fulfillment.'],
+  ['Can I sell products in the shop too?', 'Yes. POS and in-store product sales are included on the Solo and Elite plans, and Retail & Inventory keeps your stock counts up to date.'],
+  ['Does the store work on phones?', 'Yes. Your store is built for phones as well as desktop, with your shop name, description and links up top and products below.'],
+];
+---
+
+<FeaturePage
+  slug="product-store"
+  title="Online Product Store for Barbershops | Barber-OS"
+  description="Sell products online from your booking link and let Barber-OS handle fulfillment. Clients add to cart and check out. On the Solo and Elite plans."
+  heading="Sell Products Straight From Your Booking Link"
+  lede="Open an online store for the products your clients already ask about. They add to the cart and check out, and Barber-OS handles the fulfillment."
+  note="Online Product Store is on the Solo and Elite plans, with a 7-day free trial."
+  faq={faq}
+  ctaHeading="Open Your Store Today"
+>
+  <Storefront slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="box" size={15} /> Fulfillment</p>
+      <h2 class="h2">You Sell, We Fulfil</h2>
+      <p class="lede">An order doesn’t turn into a to-do list. Once a client checks out, Barber-OS handles the fulfillment, and the sale counts toward your shop’s revenue.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Clients shop from your booking link</li>
+        <li><Icon name="check" />Barber-OS handles fulfillment</li>
+        <li><Icon name="check" />Every online sale is more revenue for the shop</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <OrderFlow />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="phone" size={15} /> On Any Screen</p>
+      <h2 class="h2">A Store That Fits In A Pocket</h2>
+      <p class="lede">Most clients open your link on their phone, so your store works there too. Your shop name, description and links sit up top, with products below.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Category tabs to browse by product type</li>
+        <li><Icon name="check" />Add to cart in one tap</li>
+        <li><Icon name="check" />Your shop name, description and social links</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Storefront variant="phone" label="Sample product store on a phone." />
+      <p class="demo-note">Swap tabs, add products and open the cart. Sample shop and prices.</p>
+    </div>
+  </article>
+</FeaturePage>

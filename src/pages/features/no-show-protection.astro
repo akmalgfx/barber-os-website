@@ -1,0 +1,61 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import PolicyCheckout from '../../components/features/noshow/PolicyCheckout.astro';
+import Prepay from '../../components/features/noshow/Prepay.astro';
+import CancelWindow from '../../components/features/noshow/CancelWindow.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include No-Show Protection?', 'No-Show Protection is on the Solo and Elite plans. Appointment reminders are included on every plan, including the free Online Booking plan.'],
+  ['How does the cancellation policy work?', 'You choose how much notice clients must give and what late cancellations and no-shows are charged. Clients see your policy at checkout and must agree to it before they can book.'],
+  ['What does “card on file” mean?', 'Every booking captures a card. Pay-in-person clients aren’t charged when they book, the card only secures the spot.'],
+  ['Can clients pay when they book?', 'Yes. Clients can pay by credit or debit card at checkout and add a tip, or choose to pay in person.'],
+  ['Are clients reminded of the policy?', 'Yes. The confirmation text reminds clients to give notice for any changes and includes a link to manage their appointment.'],
+  ['What does a card payment cost?', 'Card payments run on Barber-OS Integrated Payments: 2.2% + $0.20 per credit card payment and $0.20 per Interac payment.'],
+];
+---
+
+<FeaturePage
+  slug="no-show-protection"
+  title="No-Show Protection for Barbershops | Barber-OS"
+  description="Set a cancellation policy, require a card on file or take payment at booking, and have clients agree first. On the Solo and Elite plans."
+  heading="Stop Losing Money To No-Shows"
+  lede="Set your cancellation policy, secure every booking with a card or full payment, and make sure clients agree to your terms before they confirm."
+  note="On the Solo and Elite plans."
+  faq={faq}
+  ctaHeading="Protect Your Chair Today"
+>
+  <PolicyCheckout slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="card" size={15} /> Prepay</p>
+      <h2 class="h2">Get Paid Before They Sit Down</h2>
+      <p class="lede">Let clients pay for their appointment when they book. The service, tax and tip are settled up front, so a no-show doesn’t leave you out of pocket.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Credit or debit card at checkout</li>
+        <li><Icon name="check" />Tips of 15%, 20%, 25%, 30% or a custom amount</li>
+        <li><Icon name="check" />Subtotal, tax and tip shown before they pay</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Prepay />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="reminder" size={15} /> Cancellation Policy</p>
+      <h2 class="h2">Clear Rules When Plans Change</h2>
+      <p class="lede">Clients agree to your notice window when they book, and every confirmation text reminds them. Cancel in time and it’s free. Cancel late or don’t show, and your policy applies.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Your notice window and late-cancel charge</li>
+        <li><Icon name="check" />A notice reminder in every confirmation text</li>
+        <li><Icon name="check" />An alert as soon as a client cancels</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <CancelWindow />
+    </div>
+  </article>
+</FeaturePage>

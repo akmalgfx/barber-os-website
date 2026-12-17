@@ -1,0 +1,383 @@
+---
+// A working recreation of the Barber-OS Walk-In Kiosk (tablet app): the client checks in over four
+// steps and lands in the live queue on the right. Mirrors public/img/apps/kiosk-tablet.webp.
+import Icon from '../../ui/Icon.astro';
+
+const steps = ['Your details', 'Service', 'Team member', "You're In"];
+const services = [
+  { id: 'fade', name: 'Skin Fade', min: 45, price: 45 },
+  { id: 'classic', name: 'Classic Haircut', min: 30, price: 35 },
+  { id: 'combo', name: 'Haircut & Beard', min: 60, price: 55 },
+  { id: 'beard', name: 'Beard Sculpt', min: 20, price: 25 },
+];
+---
+
+<div class="kd" data-kiosk>
+  <div class="kd__screen">
+    <header class="kd__bar">
+      <span class="kd__shop">
+        <img src="/img/apps/mark-kiosk.png" alt="" width="34" height="34" />
+        <span><b>Steel Edge Barbershop</b><small>Walk-in check-in · 123 King Street West</small></span>
+      </span>
+      <span class="kd__live"><i></i><span>Live · <span data-k-count>3</span> in queue · avg <span data-k-avg>18</span> min</span></span>
+    </header>
+
+    <div class="kd__body">
+      <form class="kd__form" novalidate data-k-form>
+        <ol class="kd__steps" aria-label="Check-in steps">
+          {steps.map((s, i) => (
+            <li data-k-dot={i} aria-current={i === 0 ? 'step' : undefined}><span>{i + 1}</span>{s}</li>
+          ))}
+        </ol>
+
+        <div class="kd__panes">
+          <div role="group" aria-labelledby="kd-h0" class="kd__pane" data-k-pane="0">
+            <p class="kd__h" id="kd-h0">Welcome, check yourself in</p>
+            <p class="kd__sub">Add your name and number so we can text you when it's your turn.</p>
+            <div class="kd__row">
+              <label class="kd__field"><span>First name <i>*</i></span><input name="first" autocomplete="off" placeholder="Asher" data-k-first /><em data-k-err="first"></em></label>
+              <label class="kd__field"><span>Last name</span><input name="last" autocomplete="off" placeholder="Park" data-k-last /></label>
+            </div>
+            <label class="kd__field"><span>Mobile number <i>*</i></span><input name="phone" inputmode="tel" autocomplete="off" placeholder="(555) 010-2233" data-k-phone /><em data-k-err="phone"></em></label>
+            <p class="kd__hint">We'll text you when you're two spots away.</p>
+            <p class="kd__safe"><Icon name="shield" size={14} />Your details stay on this device until you join the queue.</p>
+          </div>
+
+          <div role="group" aria-labelledby="kd-h1" class="kd__pane" data-k-pane="1" hidden>
+            <p class="kd__h" id="kd-h1">What are we doing today?</p>
+            <p class="kd__sub">Pick a service. You can change it with your barber.</p>
+            <div class="kd__opts" role="radiogroup" aria-label="Service">
+              {services.map((s, i) => (
+                <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} class="kd__opt" data-k-svc={s.id} data-min={s.min} data-name={s.name}>
+                  <span class="kd__radio"></span>
+                  <span class="kd__opt-t"><b>{s.name}</b><small>{s.min} min</small></span>
+                  <span class="kd__opt-r num">${s.price}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div role="group" aria-labelledby="kd-h2" class="kd__pane" data-k-pane="2" hidden>
+            <p class="kd__h" id="kd-h2">Who would you like?</p>
+            <p class="kd__sub">Wait times update live with the queue.</p>
+            <div class="kd__opts" role="radiogroup" aria-label="Team member" data-k-barbers></div>
+          </div>
+
+          <div class="kd__pane kd__done" data-k-pane="3" hidden tabindex="-1">
+            <span class="kd__done-ico"><Icon name="check" size={22} /></span>
+            <p class="kd__h">You're in, <span data-k-name>Asher</span></p>
+            <p class="kd__pos"><span class="num" data-k-pos>#4</span> in line</p>
+            <p class="kd__sub">Estimated wait <b data-k-wait>~35 min</b> with <b data-k-with>Tomás</b>. We'll text <span data-k-tel></span> when you're two spots away.</p>
+          </div>
+        </div>
+
+        <div class="kd__foot">
+          <button type="button" class="kd__back" data-k-back><Icon name="chevronLeft" size={14} />Back</button>
+          <button type="submit" class="kd__next" data-k-next>Continue <Icon name="chevronRight" size={14} /></button>
+        </div>
+      </form>
+
+      <aside class="kd__queue" aria-label="Live queue">
+        <p class="kd__lbl">In the queue</p>
+        <p class="kd__big" aria-live="polite"><b class="num" data-k-big>3</b> people waiting</p>
+        <p class="kd__meta">Average wait <b>~<span data-k-avg2>18</span> min</b> · Updated just now</p>
+
+        <div class="kd__chair">
+          <p class="kd__lbl kd__lbl--row"><span>In the chair</span><span class="kd__now"><i></i>Now</span></p>
+          <div class="kd__chair-in">
+            <span class="kd__av">MC</span>
+            <span class="kd__who"><b>Marcus C.</b><small>Skin fade + line · with Eli</small></span>
+            <span class="kd__fin"><small>Finishing</small><b>~8 min</b></span>
+          </div>
+        </div>
+
+        <p class="kd__lbl kd__lbl--row"><span>Up next</span><span>Wait</span></p>
+        <ol class="kd__list" data-k-list data-lenis-prevent></ol>
+        <p class="kd__powered">Powered by Barber-OS · Queue refreshes live</p>
+      </aside>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Try it: check in as a walk-in and watch the queue update. Sample shop and data.</p>
+
+<style is:global>
+  .kd {
+    --k-ink: #0d1b21; --k-mute: #5f6b72; --k-line: #e2e6e8; --k-q: #0b3442; --k-q2: rgb(255 255 255 / 0.06);
+    max-width: 1080px; margin: 0 auto; padding: 14px; border-radius: 40px; background: #121416;
+    box-shadow: inset 0 0 0 1.5px #2c3033, 0 0 0 1px rgb(0 0 0 / 0.08), var(--shadow-float);
+  }
+  .kd__screen { border-radius: 26px; overflow: hidden; background: #fff; font-size: 13px; line-height: 1.4; color: var(--k-ink); }
+  .kd__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; background: var(--app); color: #fff; }
+  .kd__shop { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .kd__shop img { width: 34px; height: 34px; border-radius: 8px; flex: none; }
+  .kd__shop span { display: grid; min-width: 0; }
+  .kd__shop b { font-weight: 600; font-size: 14px; }
+  .kd__shop small { font-size: 11.5px; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kd__live { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); font-size: 11.5px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .kd__live i, .kd__now i { width: 6px; height: 6px; border-radius: 50%; background: #3ddc84; animation: kd-live 2s ease-in-out infinite; }
+  @keyframes kd-live { 50% { opacity: 0.35; } }
+
+  .kd__body { display: grid; grid-template-columns: minmax(0, 1fr) 330px; min-height: 520px; }
+
+  /* Left: the check-in form */
+  .kd__form { display: grid; grid-template-rows: auto 1fr auto; padding: 22px 28px 20px; min-width: 0; }
+  .kd__steps { list-style: none; margin: 0 0 24px; padding: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--k-mute); font-size: 12.5px; }
+  .kd__steps li { display: inline-flex; align-items: center; gap: 7px; transition: color 200ms ease; }
+  .kd__steps li + li::before { content: ''; width: 24px; height: 1px; background: var(--k-line); margin-right: 3px; }
+  .kd__steps span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; box-shadow: inset 0 0 0 1px #cfd5d8; transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease; }
+  .kd__steps li[aria-current], .kd__steps li.is-done { color: var(--k-ink); font-weight: 600; }
+  .kd__steps li[aria-current] span, .kd__steps li.is-done span { background: var(--app); color: #fff; box-shadow: none; }
+
+  .kd__panes { display: grid; min-width: 0; }
+  .kd__pane { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 14px; align-content: start; }
+  .kd__pane[hidden] { display: none; }
+  .kd__h { padding: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
+  .kd__sub { color: var(--k-mute); margin-top: -8px; }
+  .kd__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kd__field { display: grid; gap: 5px; font-size: 12px; font-weight: 600; color: #34414a; max-width: 420px; }
+  .kd__row .kd__field { max-width: none; }
+  .kd__field i { font-style: normal; color: var(--danger); }
+  .kd__field input {
+    height: 42px; padding: 0 12px; border-radius: 6px; border: 0; font-size: 14px; font-weight: 400; color: var(--k-ink); background: #fff;
+    box-shadow: inset 0 0 0 1px #d3d8db; transition: box-shadow 150ms ease;
+  }
+  .kd__field input::placeholder { color: #a6aeb3; }
+  .kd__field input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--app); }
+  .kd__field.is-bad input { box-shadow: inset 0 0 0 1.5px var(--danger); }
+  .kd__field em { font-style: normal; font-weight: 500; font-size: 11.5px; color: var(--danger); }
+  .kd__field em:empty { display: none; }
+  .kd__hint { font-size: 12px; color: var(--k-mute); margin-top: -8px; }
+  .kd__safe { display: flex; align-items: center; gap: 8px; max-width: 420px; padding: 10px 12px; border-radius: 6px; background: #f3f5f6; color: var(--k-mute); font-size: 12px; }
+  .kd__safe svg { flex: none; }
+
+  .kd__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 560px; }
+  .kd__opt {
+    display: flex; align-items: center; gap: 12px; padding: 14px; border: 0; border-radius: 8px; background: #fff; text-align: left;
+    box-shadow: inset 0 0 0 1px #dde2e4; transition: box-shadow 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out);
+  }
+  .kd__opt:active { transform: scale(0.98); }
+  @media (hover: hover) and (pointer: fine) { .kd__opt:hover { box-shadow: inset 0 0 0 1px #9aa5ab; } }
+  .kd__opt[aria-checked='true'] { background: #f0f7f9; box-shadow: inset 0 0 0 2px var(--app); }
+  .kd__radio { width: 16px; height: 16px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1.5px #b3bcc1; transition: box-shadow 200ms var(--ease-out); }
+  .kd__opt[aria-checked='true'] .kd__radio { box-shadow: inset 0 0 0 5px var(--app); }
+  .kd__opt-t { display: grid; min-width: 0; }
+  .kd__opt-t b { font-weight: 600; font-size: 13.5px; }
+  .kd__opt-t small { color: var(--k-mute); font-size: 12px; }
+  .kd__opt-r { margin-left: auto; font-weight: 600; font-size: 13px; color: #34414a; white-space: nowrap; }
+  .kd__av { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #4b5cc4; color: #fff; font-size: 11.5px; font-weight: 700; }
+  .kd__opt .kd__av { width: 30px; height: 30px; font-size: 11px; }
+
+  .kd__done { justify-items: start; outline: none; }
+  .kd__done-ico { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-soft); color: var(--ok); }
+  .kd__pos { font-size: 15px; color: var(--k-mute); margin-top: -6px; }
+  .kd__pos span { font-size: 44px; font-weight: 700; letter-spacing: -0.03em; color: var(--k-ink); margin-right: 4px; }
+  .kd__done .kd__sub { margin-top: 0; max-width: 30em; }
+  .kd__done .kd__sub b { color: var(--k-ink); font-weight: 600; }
+
+  .kd__foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--k-line); }
+  .kd__back, .kd__next {
+    display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 18px; border: 0; border-radius: 6px; font-size: 13.5px; font-weight: 500;
+    transition: background-color 150ms ease, opacity 150ms ease, transform 160ms var(--ease-out);
+  }
+  .kd__back { background: #fff; box-shadow: inset 0 0 0 1px #d3d8db; color: #34414a; }
+  .kd__back[hidden] { display: inline-flex; visibility: hidden; }
+  .kd__next { background: var(--app); color: #fff; min-width: 140px; justify-content: center; }
+  .kd__next.is-idle { background: #b9c1c5; }
+  .kd__back:active, .kd__next:active { transform: scale(0.97); }
+
+  /* Right: the live queue clients see */
+  .kd__queue { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px 16px; background: var(--k-q); color: #fff; min-width: 0; }
+  .kd__lbl { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(255 255 255 / 0.6); }
+  .kd__lbl--row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  .kd__big { display: flex; align-items: baseline; gap: 8px; font-size: 14px; color: rgb(255 255 255 / 0.85); }
+  .kd__big b { font-size: 38px; font-weight: 700; color: #fff; letter-spacing: -0.03em; line-height: 1.1; }
+  .kd__meta { font-size: 11.5px; color: rgb(255 255 255 / 0.6); }
+  .kd__meta b { color: #fff; font-weight: 600; }
+  .kd__chair { margin-top: 10px; padding: 4px 14px 14px; border-radius: 10px; background: var(--k-q2); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+  .kd__chair .kd__lbl--row { margin-top: 10px; }
+  .kd__now { display: inline-flex; align-items: center; gap: 5px; }
+  .kd__chair-in { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .kd__who { display: grid; min-width: 0; }
+  .kd__who b { font-weight: 600; font-size: 13.5px; }
+  .kd__who small, .kd__fin small { font-size: 11px; color: rgb(255 255 255 / 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kd__fin { margin-left: auto; display: grid; text-align: right; }
+  .kd__fin small { text-transform: uppercase; letter-spacing: 0.06em; font-size: 9.5px; }
+  .kd__fin b { font-weight: 600; }
+
+  .kd__list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; align-content: start; max-height: 236px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.2) transparent; }
+  .kd__list li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 6px; border-radius: 8px; transition: background-color 600ms ease; }
+  .kd__list li + li { box-shadow: 0 -1px 0 rgb(255 255 255 / 0.07); }
+  .kd__list .n { font-size: 12px; color: rgb(255 255 255 / 0.5); text-align: center; font-variant-numeric: tabular-nums; }
+  .kd__list .t { display: grid; min-width: 0; }
+  .kd__list .t b { font-weight: 600; font-size: 13px; }
+  .kd__list .t small { font-size: 11px; color: rgb(255 255 255 / 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kd__list .w { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .kd__list li.is-new { background: rgb(61 220 132 / 0.14); }
+  .kd__list li.is-new .t b::after { content: 'You'; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #3ddc84; color: #06321b; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; vertical-align: 1px; }
+  .kd__powered { margin-top: auto; padding-top: 14px; font-size: 10.5px; color: rgb(255 255 255 / 0.45); }
+
+  @media (max-width: 900px) {
+    .kd { padding: 8px; border-radius: 28px; }
+    .kd__screen { border-radius: 20px; }
+    .kd__body { grid-template-columns: 1fr; min-height: 0; }
+    .kd__live { display: none; }
+  }
+  @media (max-width: 560px) {
+    .kd__form { padding: 18px 16px 16px; }
+    .kd__steps li:not([aria-current]) { font-size: 0; gap: 0; }
+    .kd__steps li + li::before { width: 12px; }
+    .kd__row, .kd__opts { grid-template-columns: 1fr; }
+    .kd__h { font-size: 19px; }
+    .kd__bar { padding: 10px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .kd__live i, .kd__now i { animation: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+
+  type Person = { name: string; svc: string; dur: number; barber: string | null; you?: boolean };
+  const root = document.querySelector<HTMLElement>('[data-kiosk]')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+
+  const barbers: Record<string, { name: string; init: string; c: string }> = {
+    eli: { name: 'Eli', init: 'EL', c: '#4b5cc4' },
+    tomas: { name: 'Tomás', init: 'TO', c: '#0f8f6e' },
+    mai: { name: 'Mai', init: 'MA', c: '#c2410c' },
+  };
+  // Minutes until each barber is free (after the client in the chair and any booked appointment).
+  const free0: Record<string, number> = { eli: 18, tomas: 5, mai: 32 };
+  const queue: Person[] = [
+    { name: 'Jordan A.', svc: 'Bald fade', dur: 30, barber: 'tomas' },
+    { name: 'Priya R.', svc: 'Beard sculpt', dur: 20, barber: null },
+    { name: 'Devon K.', svc: 'Skin fade', dur: 45, barber: 'mai' },
+  ];
+
+  // Walk the queue in order: each client goes to their barber, or the first one free.
+  const schedule = (q: Person[]) => {
+    const f = { ...free0 };
+    const rows = q.map((p) => {
+      const b = p.barber ?? Object.keys(f).reduce((a, k) => (f[k] < f[a] ? k : a));
+      const wait = f[b];
+      f[b] += p.dur;
+      return { ...p, wait, assigned: b };
+    });
+    return { rows, free: f };
+  };
+  const firstFree = (f: Record<string, number>) => Object.keys(f).reduce((a, k) => (f[k] < f[a] ? k : a));
+
+  const list = $('[data-k-list]');
+  const renderQueue = (newIdx = -1) => {
+    const { rows } = schedule(queue);
+    list.innerHTML = rows
+      .map((r, i) => `<li class="${i === newIdx ? 'is-new' : ''}"><span class="n">${i + 1}</span><span class="t"><b>${r.name}</b><small>${r.svc} · ${r.barber ? barbers[r.barber].name : 'First available'}</small></span><span class="w">~${r.wait}m</span></li>`)
+      .join('');
+    const avg = Math.round(rows.reduce((s, r) => s + r.wait, 0) / rows.length);
+    for (const [sel, val] of [['[data-k-count]', rows.length], ['[data-k-big]', rows.length], ['[data-k-avg]', avg], ['[data-k-avg2]', avg]] as const) {
+      const el = $(sel);
+      if (el.textContent !== String(val)) { el.textContent = String(val); tick(el); }
+    }
+    if (newIdx >= 0) {
+      const li = list.children[newIdx] as HTMLElement;
+      list.scrollTo({ top: list.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+      if (!reduce) li.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+    }
+  };
+
+  // Team member options, with live waits.
+  let barberPick = 'any';
+  const renderBarbers = () => {
+    const { free } = schedule(queue);
+    const ff = firstFree(free);
+    const opts = [
+      { id: 'any', label: 'First available', sub: `${barbers[ff].name} is up soonest`, wait: free[ff], av: '' },
+      ...Object.entries(barbers).map(([id, b]) => ({ id, label: b.name, sub: 'Barber', wait: free[id], av: `<span class="kd__av" style="background:${b.c}">${b.init}</span>` })),
+    ];
+    $('[data-k-barbers]').innerHTML = opts
+      .map((o) => `<button type="button" role="radio" class="kd__opt" aria-checked="${o.id === barberPick}" data-k-barber="${o.id}">${o.av || '<span class="kd__radio"></span>'}<span class="kd__opt-t"><b>${o.label}</b><small>${o.sub}</small></span><span class="kd__opt-r num">~${o.wait} min</span></button>`)
+      .join('');
+  };
+
+  // Radio groups (service and barber), delegated.
+  root.addEventListener('click', (e) => {
+    const opt = (e.target as HTMLElement).closest<HTMLElement>('.kd__opt');
+    if (!opt) return;
+    opt.parentElement!.querySelectorAll('.kd__opt').forEach((o) => o.setAttribute('aria-checked', String(o === opt)));
+    if (opt.dataset.kBarber) barberPick = opt.dataset.kBarber;
+  });
+
+  // Steps
+  const panes = [...root.querySelectorAll<HTMLElement>('[data-k-pane]')];
+  const dots = [...root.querySelectorAll<HTMLElement>('[data-k-dot]')];
+  const back = $<HTMLButtonElement>('[data-k-back]');
+  const next = $<HTMLButtonElement>('[data-k-next]');
+  const first = $<HTMLInputElement>('[data-k-first]');
+  const last = $<HTMLInputElement>('[data-k-last]');
+  const phone = $<HTMLInputElement>('[data-k-phone]');
+  let step = 0;
+
+  const digits = () => phone.value.replace(/\D/g, '');
+  const valid = () => first.value.trim().length > 0 && digits().length >= 10;
+  const setErr = (k: string, msg: string) => {
+    const em = $(`[data-k-err="${k}"]`);
+    em.textContent = msg;
+    em.parentElement!.classList.toggle('is-bad', !!msg);
+  };
+  const syncNext = () => next.classList.toggle('is-idle', step === 0 && !valid());
+  [first, phone].forEach((i) => i.addEventListener('input', () => { setErr(i === first ? 'first' : 'phone', ''); syncNext(); }));
+
+  const go = (to: number) => {
+    const dir = to > step ? 1 : -1;
+    panes[step].hidden = true;
+    step = to;
+    const pane = panes[step];
+    pane.hidden = false;
+    if (!reduce) pane.animate([{ opacity: 0, transform: `translateX(${16 * dir}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+    dots.forEach((d, i) => { d.toggleAttribute('aria-current', i === step); d.classList.toggle('is-done', i < step); });
+    dots[step].setAttribute('aria-current', 'step');
+    back.hidden = step === 0 || step === 3;
+    next.innerHTML = step === 3 ? 'Check in someone else' : step === 2 ? 'Join the queue' : 'Continue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+    if (step === 2) renderBarbers();
+    syncNext();
+  };
+
+  const join = () => {
+    const svc = $('[data-k-svc][aria-checked="true"]');
+    const name = `${first.value.trim()}${last.value.trim() ? ` ${last.value.trim()[0].toUpperCase()}.` : ''}`;
+    queue.forEach((p) => delete p.you);
+    queue.push({ name, svc: svc.dataset.name!, dur: Number(svc.dataset.min), barber: barberPick === 'any' ? null : barberPick, you: true });
+    const { rows } = schedule(queue);
+    const me = rows[rows.length - 1];
+    $('[data-k-name]').textContent = first.value.trim();
+    $('[data-k-pos]').textContent = `#${rows.length}`;
+    $('[data-k-wait]').textContent = `~${me.wait} min`;
+    $('[data-k-with]').textContent = barbers[me.assigned].name;
+    $('[data-k-tel]').textContent = phone.value.trim();
+    renderQueue(rows.length - 1);
+  };
+
+  const reset = () => {
+    first.value = ''; last.value = ''; phone.value = ''; barberPick = 'any';
+    root.querySelectorAll<HTMLElement>('[data-k-svc]').forEach((o, i) => o.setAttribute('aria-checked', String(i === 0)));
+    go(0);
+    first.focus({ preventScroll: true });
+  };
+
+  $('[data-k-form]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (step === 0) {
+      setErr('first', first.value.trim() ? '' : 'Add your first name.');
+      setErr('phone', digits().length >= 10 ? '' : 'Add a 10-digit mobile number.');
+      if (!valid()) { (first.value.trim() ? phone : first).focus(); return; }
+    }
+    if (step === 2) join();
+    if (step === 3) return reset();
+    go(step + 1);
+    if (step === 3) panes[3].focus({ preventScroll: true });
+  });
+  back.addEventListener('click', () => go(step - 1));
+
+  renderQueue();
+  go(0);
+</script>

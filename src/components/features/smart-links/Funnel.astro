@@ -1,0 +1,90 @@
+---
+// What each Smart Link number measures. Tap a metric card to see it on a single sample link:
+// 312 visitors, 54 confirmed bookings, 22% abandoned. Definitions come from the Smart Links artwork.
+import Icon from '../../ui/Icon.astro';
+
+const metrics = [
+  { k: 'rate', t: 'Conversion Rate', d: 'Percentage of visitors who confirmed a booking' },
+  { k: 'v', t: 'Total Link Visitors', d: 'Number of visitors to this specific link' },
+  { k: 'b', t: 'Total Confirmed Booking', d: 'Number of confirmed appointments using this link' },
+  { k: 'a', t: 'Abandoned “Checkouts”', d: 'Percentage of visitors who started but did not finish the booking process' },
+];
+---
+
+<div class="sf" data-funnel data-k="rate">
+<div class="sf__in">
+  <ul class="sf__cards" role="listbox" aria-label="Link metrics">
+    {metrics.map((m, i) => (
+      <li>
+        <button type="button" role="option" aria-selected={String(i === 0)} data-sf-k={m.k}>
+          <b>{m.t}</b><small>{m.d}</small>
+        </button>
+      </li>
+    ))}
+  </ul>
+  <div class="app sf__app" aria-live="polite">
+    <p class="sf__h"><Icon name="link" size={14} />Marcus <small>Sample link</small></p>
+    <div class="sf__rows">
+      <div class="sf__row" data-sf-r="v"><span>Visited The Link</span><b class="num">312</b><i class="sf__bar"><u style="width:100%"></u></i></div>
+      <div class="sf__row" data-sf-r="b"><span>Confirmed A Booking</span><b class="num">54</b><i class="sf__bar"><u style="width:17.3%"></u></i></div>
+      <div class="sf__row" data-sf-r="a"><span>Started, Didn’t Finish</span><b class="num">69</b><i class="sf__bar"><u class="is-warn" style="width:22%"></u></i></div>
+    </div>
+    <p class="sf__cap" data-sf-cap></p>
+  </div>
+</div>
+</div>
+<p class="demo-note">Tap a metric to see where it comes from. Sample data.</p>
+
+<style is:global>
+  .sf { container-type: inline-size; }
+  .sf__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .sf__cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .sf__cards button { width: 100%; height: 100%; text-align: left; display: grid; gap: 3px; padding: 12px 14px; border: 0; border-radius: 12px; background: #fff; font: inherit; color: #111; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), inset 0 0 0 1px #e3e5e8; transition: box-shadow 160ms ease, background-color 160ms ease, transform 160ms var(--ease-out); }
+  .sf__cards button:active { transform: scale(0.98); }
+  .sf__cards b { font-size: 14px; font-weight: 650; }
+  .sf__cards small { font-size: 12px; color: #777; line-height: 1.35; }
+  .sf__cards button[aria-selected='true'] { background: #f4f8ff; box-shadow: inset 0 0 0 1.5px var(--blue); }
+  @media (hover: hover) and (pointer: fine) { .sf__cards button[aria-selected='false']:hover { box-shadow: inset 0 0 0 1px #c3c7cc; } }
+
+  .sf__app { padding: 16px; display: grid; gap: 14px; align-content: center; }
+  .sf__h { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14px; }
+  .sf__h small { font-weight: 400; color: #777; font-size: 12px; }
+  .sf__rows { display: grid; gap: 14px; }
+  .sf__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: baseline; opacity: 0.4; transition: opacity 260ms ease; }
+  .sf__row span { font-size: 12.5px; color: #333; }
+  .sf__row b { font-size: 18px; font-weight: 650; }
+  .sf__bar { grid-column: 1 / -1; display: block; height: 12px; border-radius: 6px; background: #eef0f2; overflow: hidden; }
+  .sf__bar u { display: block; height: 100%; border-radius: 6px; background: var(--blue); transform-origin: left; transform: scaleX(0.001); transition: transform 520ms var(--ease-out); text-decoration: none; }
+  .sf__bar u.is-warn { background: #ea9a2f; }
+  .sf[data-k='rate'] [data-sf-r='v'], .sf[data-k='rate'] [data-sf-r='b'], .sf[data-k='v'] [data-sf-r='v'], .sf[data-k='b'] [data-sf-r='b'], .sf[data-k='a'] [data-sf-r='a'] { opacity: 1; }
+  .sf__cap { font-size: 12.5px; color: #444; padding-top: 12px; border-top: 1px solid #eceef0; min-height: 3.2em; }
+  @container (max-width: 640px) {
+    .sf__in { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sf__bar u { transition: none; } }
+</style>
+
+<script>
+  const CAP: Record<string, string> = {
+    rate: '54 of 312 visitors confirmed a booking: a 17.3% conversion rate.',
+    v: '312 people opened this specific link.',
+    b: '54 confirmed appointments came through this link.',
+    a: '69 of 312 visitors started booking but didn’t finish: 22% abandoned.',
+  };
+  document.querySelectorAll<HTMLElement>('[data-funnel]').forEach((root) => {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-sf-k]')];
+    const cap = root.querySelector<HTMLElement>('[data-sf-cap]')!;
+    const bars = [...root.querySelectorAll<HTMLElement>('.sf__bar u')];
+    const widths = bars.map((b) => b.style.width);
+    // Bars use scaleX so they can grow in without a layout change.
+    bars.forEach((b, i) => { b.style.width = widths[i]; });
+    const show = (k: string) => {
+      root.dataset.k = k;
+      btns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sfK === k)));
+      cap.textContent = CAP[k];
+    };
+    btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.sfK!)));
+    show('rate');
+    requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach((b) => (b.style.transform = 'scaleX(1)'))));
+  });
+</script>

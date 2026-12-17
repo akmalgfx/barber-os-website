@@ -1,0 +1,130 @@
+---
+// One-click replenishment: products running low, a quantity, and a Reorder button that places the
+// stock order with the supplier. Sample products, stock and supplier.
+import Icon from '../../ui/Icon.astro';
+
+const items = [
+  { id: 'hanz-claymation', name: 'Hanz De Fuko Claymation 2oz', stock: 4, qty: 12 },
+  { id: 'agiva-dust', name: 'Agiva Styling Hair Powder Wax Strong Black 02 20g', stock: 5, qty: 12 },
+  { id: 'immortal-tobacco', name: 'Immortal NYC Tobacco Perfumed Matte Pomade 100ML', stock: 5, qty: 10 },
+];
+---
+
+<div class="so-wrap"><div class="app so" data-orders>
+  <div class="so__top">
+    <span class="so__ico"><Icon name="box" size={17} /></span>
+    <span class="so__t"><b>Stock orders</b><small data-sum aria-live="polite"></small></span>
+    <button type="button" class="app-btn" data-all>Reorder all</button>
+  </div>
+  <ul class="so__list">
+    {items.map((p) => (
+      <li data-item={p.id}>
+        <img src={`/img/products/${p.id}.webp`} alt="" width="160" height="155" loading="lazy" />
+        <span class="so__name"><b>{p.name}</b><small>Empire Barber Supply · <span class="so__stock num" data-stock={p.stock}>{p.stock} in stock</span></small></span>
+        <span class="so__qty" role="group" aria-label="Order quantity">
+          <button type="button" aria-label="One fewer" data-q="-1"><Icon name="minus" size={13} /></button>
+          <output class="num" data-n={p.qty}>{p.qty}</output>
+          <button type="button" aria-label="One more" data-q="1"><Icon name="plus" size={13} /></button>
+        </span>
+        <button type="button" class="app-btn so__re" data-re><span class="so__re-a">Reorder</span><span class="so__re-b" aria-hidden="true"><Icon name="check" size={14} />Ordered</span></button>
+      </li>
+    ))}
+  </ul>
+  <button type="button" class="so__reset" data-reset hidden>Start over</button>
+</div></div>
+<p class="demo-note">Press Reorder, or Reorder all, to place a sample stock order. Sample products and stock.</p>
+
+<style is:global>
+  .so-wrap { container-type: inline-size; }
+  .so { padding: 14px; display: grid; gap: 10px; }
+  .so__top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .so__ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--app-mint); color: var(--app); flex: none; }
+  .so__t { display: grid; margin-right: auto; min-width: 0; }
+  .so .app-btn { white-space: nowrap; }
+  .so__t b { font-size: 14px; font-weight: 600; }
+  .so__t small { font-size: 11.5px; color: #5f6b72; }
+  .so__list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .so__list li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 10px 12px; padding: 10px 0; border-top: 1px solid #f0f1f2; }
+  .so__list img { width: 44px; height: 42px; object-fit: contain; border-radius: 6px; box-shadow: inset 0 0 0 1px #eceeef; padding: 3px; }
+  .so__name { display: grid; min-width: 0; }
+  .so__name b { font-weight: 500; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .so__name small { font-size: 11px; color: #6b7176; }
+  .so__stock { color: #b42318; font-weight: 600; display: inline-block; }
+  .so__list li.is-ordered .so__stock { color: #137a45; }
+  .so__qty { display: inline-flex; align-items: center; gap: 4px; }
+  .so__qty button { width: 26px; height: 26px; border-radius: 50%; border: 0; padding: 0; background: #f0f1f2; color: #111; display: grid; place-items: center; transition: background-color 150ms ease, transform 160ms var(--ease-out), opacity 150ms ease; }
+  .so__qty button:active { transform: scale(0.9); }
+  .so__qty button:disabled { opacity: 0.35; transform: none; }
+  .so__qty button:focus-visible, .so__reset:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .so__qty button:not(:disabled):hover { background: #e2e4e6; } }
+  .so__qty output { min-width: 2ch; text-align: center; font-weight: 600; font-size: 13px; }
+  .so__re { position: relative; overflow: hidden; width: 96px; }
+  .so__re-b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5px; background: var(--app-pos); opacity: 0; transform: translateY(100%); transition: opacity 180ms ease, transform 240ms var(--ease-out); }
+  .so__list li.is-ordered .so__re-b { opacity: 1; transform: none; }
+  .so__list li.is-ordered .so__re-a { opacity: 0; }
+  .so__re-a { transition: opacity 160ms ease; }
+  .so__list li.is-ordered .so__re { opacity: 1; cursor: default; }
+  .so__reset { justify-self: end; border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 12px; color: var(--blue); }
+  .so__reset[hidden] { display: none; }
+
+  @container (max-width: 480px) {
+    .so__list li { grid-template-columns: 40px minmax(0, 1fr) auto; }
+    .so__list img { grid-row: span 2; width: 40px; height: 38px; }
+    .so__qty { grid-column: 2; grid-row: 2; justify-self: start; }
+    .so__re { grid-column: 3; grid-row: 1 / span 2; width: 88px; }
+    .so__name b { white-space: normal; }
+  }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  const root = document.querySelector<HTMLElement>('[data-orders]')!;
+  const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+  const sum = root.querySelector<HTMLElement>('[data-sum]')!;
+  const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!;
+  const allBtn = root.querySelector<HTMLButtonElement>('[data-all]')!;
+
+  const out = (li: HTMLElement) => li.querySelector<HTMLOutputElement>('output')!;
+  const render = () => {
+    const open = items.filter((li) => !li.classList.contains('is-ordered')).length;
+    const done = items.length - open;
+    const text = open === 0 ? `All ${items.length} orders placed` : `${open} low-stock product${open === 1 ? '' : 's'}${done ? ` · ${done} ordered` : ''}`;
+    if (sum.textContent !== text) { sum.textContent = text; tick(sum); }
+    allBtn.disabled = open === 0;
+    reset.hidden = done === 0;
+  };
+  const order = (li: HTMLElement) => {
+    if (li.classList.contains('is-ordered')) return;
+    li.classList.add('is-ordered');
+    li.querySelectorAll<HTMLButtonElement>('[data-q], [data-re]').forEach((b) => (b.disabled = true));
+    const st = li.querySelector<HTMLElement>('[data-stock]')!;
+    st.textContent = `${st.dataset.stock} in stock + ${out(li).textContent} on order`;
+    tick(st);
+  };
+
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const q = t.closest<HTMLButtonElement>('[data-q]');
+    if (q) {
+      const o = out(q.closest('li')!);
+      o.textContent = String(Math.min(60, Math.max(1, Number(o.textContent) + Number(q.dataset.q))));
+      tick(o);
+      return;
+    }
+    const re = t.closest<HTMLButtonElement>('[data-re]');
+    if (re) { order(re.closest('li')!); render(); return; }
+  });
+  allBtn.addEventListener('click', () => {
+    items.filter((li) => !li.classList.contains('is-ordered')).forEach((li, i) => setTimeout(() => { order(li); render(); }, i * 160));
+  });
+  reset.addEventListener('click', () => {
+    items.forEach((li) => {
+      li.classList.remove('is-ordered');
+      li.querySelectorAll<HTMLButtonElement>('[data-q], [data-re]').forEach((b) => (b.disabled = false));
+      const st = li.querySelector<HTMLElement>('[data-stock]')!;
+      st.textContent = `${st.dataset.stock} in stock`;
+    });
+    render();
+  });
+  render();
+</script>

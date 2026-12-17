@@ -1,0 +1,326 @@
+---
+// The Barber-OS card terminal, recreated from "Embedded Payments.png". The client adds a tip on the
+// terminal, pays by tap, chip or swipe, and the built-in printer prints the receipt.
+// Fees follow barber-os.com/payment-processing: 2.2% + $0.20 credit, $0.20 Interac. Sample sale.
+import Icon from '../../ui/Icon.astro';
+
+const lines = [
+  { name: 'Skin Fade', by: 'Zahra Khalid', price: 45 },
+  { name: 'Beard Trim', by: 'Zahra Khalid', price: 20 },
+  { name: 'Hanz De Fuko Claymation', price: 25 },
+];
+const sub = lines.reduce((a, l) => a + l.price, 0);
+const tax = Math.round(sub * 5) / 100;
+const total = sub + tax;
+const money = (n: number) => `$${n.toFixed(2)}`;
+---
+
+<div class="tm" data-terminal data-total={total}>
+  <div hidden><template data-i="check"><Icon name="check" size={28} /></template></div>
+  <!-- Sale sent from the POS -->
+  <aside class="app tm__sale" aria-label="Sale sent from the POS">
+    <div class="app__bar tm__bar"><span>Checkout</span><span class="tm__sent" data-tm-sent>Sent to terminal</span></div>
+    <ul class="tm__lines">
+      {lines.map((l) => <li><span>{l.name}<small>{l.by ? `with ${l.by}` : 'Retail'}</small></span><span class="num">{money(l.price)}</span></li>)}
+    </ul>
+    <dl class="tm__sum">
+      <div><dt>Subtotal</dt><dd class="num">{money(sub)}</dd></div>
+      <div><dt>Tax</dt><dd class="num">{money(tax)}</dd></div>
+      <div><dt>Tip</dt><dd class="num" data-tm-tip-line>$0.00</dd></div>
+      <div class="tm__total"><dt>Total</dt><dd class="num" data-tm-total-line>{money(total)}</dd></div>
+    </dl>
+  </aside>
+
+  <!-- The terminal -->
+  <div class="tm__stage">
+    <div class="tm__paper-clip" aria-hidden="true">
+      <div class="tm__paper" data-tm-paper>
+        <img src="/img/bos-logo-ink.png" alt="" class="tm__paper-logo" />
+        <p>Steel Edge Barbershop<br />123 King Street West</p>
+        <ul data-tm-receipt></ul>
+        <p class="tm__paper-ok">Approved · Thank you</p>
+      </div>
+    </div>
+    <div class="tm__dev">
+      <div class="tm__head">
+        <span class="tm__reader"><Icon name="contactless" size={30} /></span>
+        <span class="tm__slit"></span>
+      </div>
+      <div class="tm__screen" aria-live="polite">
+        <div class="tm__dots" data-tm-dots><i></i><i></i><i></i><i></i></div>
+        <div class="tm__view" data-tm-view></div>
+      </div>
+      <span class="tm__chip-slot" aria-hidden="true"></span>
+    </div>
+    <div class="tm__card" data-tm-card aria-hidden="true">
+      <img src="/img/bos-logo-white.png" alt="" class="tm__card-logo" />
+      <span class="tm__card-chip"></span>
+      <span class="tm__card-nfc"><Icon name="contactless" size={20} /></span>
+      <span class="tm__card-name">John Doe</span>
+      <span class="tm__card-kind" data-tm-kind>Credit</span>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="tm__side">
+    <div class="app tm__ctl">
+      <p class="tm__lbl" id="tm-kind">Client pays with</p>
+      <div class="tm__seg" role="radiogroup" aria-labelledby="tm-kind">
+        <button type="button" role="radio" aria-checked="true" data-tm-k="credit">Credit card</button>
+        <button type="button" role="radio" aria-checked="false" data-tm-k="interac">Interac debit</button>
+      </div>
+      <p class="tm__lbl" id="tm-how">Then they</p>
+      <div class="tm__how" role="group" aria-labelledby="tm-how">
+        <button type="button" class="app-btn app-btn--line" data-tm-how="tap" disabled><Icon name="contactless" size={15} />Tap</button>
+        <button type="button" class="app-btn app-btn--line" data-tm-how="insert" disabled><Icon name="card" size={15} />Insert</button>
+        <button type="button" class="app-btn app-btn--line" data-tm-how="swipe" disabled><Icon name="card" size={15} />Swipe</button>
+      </div>
+      <p class="tm__hint" data-tm-hint>First, pick a tip on the terminal screen.</p>
+    </div>
+    <div class="app tm__fee" data-tm-fee hidden>
+      <div><span>Charged</span><b class="num" data-tm-charged></b></div>
+      <div><span data-tm-fee-label>Fee</span><b class="num" data-tm-fee-amt></b></div>
+      <div class="tm__keep"><span>You keep</span><b class="num" data-tm-keep></b></div>
+      <button type="button" class="app-btn tm__again" data-tm-again>New sale</button>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Pick a tip on the screen, then tap, insert or swipe. Sample sale, tax shown at 5%.</p>
+
+<style is:global>
+  .tm { display: grid; grid-template-columns: minmax(0, 1fr) 320px minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: center; }
+
+  /* Sale panel */
+  .tm__sale { align-self: center; }
+  .tm__bar { font-weight: 600; font-size: 12.5px; }
+  .tm__sent { font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 999px; background: rgb(255 255 255 / 0.14); transition: background-color 200ms ease; }
+  .tm.is-paid .tm__sent { background: #16a34a; }
+  .tm__lines { list-style: none; margin: 0; padding: 14px 14px 0; display: grid; gap: 10px; }
+  .tm__lines li { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+  .tm__lines small { display: block; color: #6b7176; font-size: 11px; }
+  .tm__sum { margin: 14px 0 0; padding: 12px 14px 14px; border-top: 1px solid #eceeef; display: grid; gap: 4px; font-size: 12px; color: #4b5257; }
+  .tm__sum div { display: flex; justify-content: space-between; }
+  .tm__sum dd { margin: 0; display: inline-block; }
+  .tm__total { padding-top: 8px; margin-top: 4px; border-top: 1px solid #eceeef; color: #111; font-size: 15px; font-weight: 700; }
+
+  /* Terminal */
+  .tm__stage { position: relative; height: 740px; display: grid; justify-items: center; align-content: start; }
+  .tm__dev {
+    position: relative; z-index: 2; width: 250px; height: 520px; margin-top: 190px; border-radius: 30px 30px 26px 26px;
+    background: linear-gradient(180deg, #2a2c30, #17181b 40%, #101113);
+    box-shadow: 0 40px 60px -34px rgb(10 20 40 / 0.6), inset 0 0 0 1.5px #3b3e43, inset 0 2px 0 rgb(255 255 255 / 0.08);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .tm__head {
+    position: relative; height: 150px; flex: none; display: grid; place-items: center;
+    background: radial-gradient(120% 90% at 50% 0%, #6d7076, #4a4d52 60%, #3a3c40);
+    border-radius: 30px 30px 0 0;
+  }
+  .tm__reader { width: 92px; height: 64px; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / 0.55); display: grid; place-items: center; color: rgb(255 255 255 / 0.8); margin-top: -18px; transition: box-shadow 300ms ease, border-color 300ms ease; }
+  .tm.is-reading .tm__reader { border-color: #4fd1a1; box-shadow: 0 0 0 6px rgb(79 209 161 / 0.2); color: #4fd1a1; }
+  .tm__slit { position: absolute; left: 22px; right: 22px; bottom: 16px; height: 4px; border-radius: 2px; background: #0c0d0f; box-shadow: 0 1px 0 rgb(255 255 255 / 0.1); }
+  .tm__screen {
+    position: relative; flex: 1; margin: 12px 12px 30px; border-radius: 8px; padding: 22px 18px; color: #fff;
+    background: radial-gradient(120% 70% at 30% 10%, #17305e, #0b1a3a 55%, #08142c);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); overflow: hidden;
+  }
+  .tm__dots { display: flex; gap: 5px; margin-bottom: 18px; }
+  .tm__dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / 0.75); transition: background-color 250ms ease, border-color 250ms ease; }
+  .tm__dots i.on { background: #22c55e; border-color: #22c55e; }
+  .tm__view { display: grid; gap: 10px; animation: tm-in 0.28s var(--ease-out) both; }
+  .tm__amt { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; display: inline-block; justify-self: start; }
+  .tm__say { font-size: 17px; line-height: 1.25; color: rgb(255 255 255 / 0.9); }
+  .tm__small { font-size: 12px; color: rgb(255 255 255 / 0.65); }
+  .tm__tips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .tm__tips button {
+    display: grid; gap: 1px; padding: 10px 6px; border: 0; border-radius: 10px; color: #fff; font-size: 15px; font-weight: 650;
+    background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); transition: background-color 150ms ease, transform 160ms var(--ease-out);
+  }
+  .tm__tips button small { font-size: 11px; font-weight: 400; color: rgb(255 255 255 / 0.7); }
+  .tm__tips button:active { transform: scale(0.96); }
+  @media (hover: hover) and (pointer: fine) { .tm__tips button:hover { background: rgb(255 255 255 / 0.18); } }
+  .tm__spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgb(255 255 255 / 0.2); border-top-color: #fff; animation: tm-spin 0.8s linear infinite; }
+  .tm__okc { width: 54px; height: 54px; border-radius: 50%; background: #22c55e; display: grid; place-items: center; animation: tm-pop 0.5s var(--ease-out) both; }
+  .tm__chip-slot { position: absolute; left: 50%; bottom: 10px; width: 120px; height: 6px; transform: translateX(-50%); border-radius: 3px; background: #050506; box-shadow: 0 1px 0 rgb(255 255 255 / 0.08); }
+
+  /* Receipt from the built-in printer, rising out of the slit */
+  .tm__paper-clip { position: absolute; z-index: 1; top: -10px; left: 50%; width: 190px; height: 260px; transform: translateX(-50%); overflow: hidden; pointer-events: none; }
+  .tm__paper {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 12px 72px; background: #fff; color: #222; font: 10.5px/1.4 ui-monospace, Menlo, monospace;
+    box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.35); transform: translateY(100%); transition: transform 1.6s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  .tm.is-printed .tm__paper { transform: translateY(0); }
+  .tm__paper-logo { height: 11px; width: auto; display: block; margin: 0 auto 6px; }
+  .tm__paper > p { text-align: center; margin-bottom: 6px; }
+  .tm__paper ul { list-style: none; margin: 0; padding: 6px 0; border-top: 1px dashed #bbb; border-bottom: 1px dashed #bbb; display: grid; gap: 2px; }
+  .tm__paper li { display: flex; justify-content: space-between; gap: 6px; }
+  .tm__paper li.b { font-weight: 700; }
+  .tm__paper-ok { margin-top: 6px; font-weight: 700; }
+
+  /* The card */
+  .tm__card {
+    position: absolute; z-index: 3; top: 40px; left: calc(50% - 20px); width: 200px; height: 126px; border-radius: 14px; padding: 14px;
+    background: radial-gradient(130% 120% at 80% 0%, #3a3b3f, #161719 60%, #0c0c0e); color: #fff;
+    box-shadow: 0 22px 34px -18px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    transition: transform 0.7s var(--ease-out), opacity 0.4s ease;
+  }
+  .tm.is-paid .tm__card { transform: translate(90px, -10px) rotate(8deg); opacity: 0; }
+  .tm__card-logo { position: absolute; top: 14px; right: 14px; height: 12px; width: auto; }
+  .tm__card-chip { position: absolute; left: 16px; top: 46px; width: 30px; height: 22px; border-radius: 4px; background: linear-gradient(135deg, #e9e9ea, #a9abae); }
+  .tm__card-nfc { position: absolute; right: 14px; top: 46px; opacity: 0.85; }
+  .tm__card-name { position: absolute; left: 16px; bottom: 14px; font-size: 12px; font-weight: 600; }
+  .tm__card-kind { position: absolute; right: 14px; bottom: 14px; font-size: 10px; opacity: 0.7; }
+  .tm.is-tap .tm__card { transform: translate(-80px, 150px) rotate(-6deg); }
+  .tm.is-insert .tm__card { transform: translate(-80px, 640px) rotate(90deg); z-index: 1; }
+  .tm.is-swipe .tm__card { animation: tm-swipe 1s var(--ease-in-out, ease-in-out) both; }
+
+  /* Controls */
+  .tm__side { display: grid; gap: 12px; align-self: center; }
+  .tm__ctl, .tm__fee { padding: 14px; display: grid; gap: 10px; }
+  .tm__fee[hidden] { display: none; }
+  .tm__fee { animation: tm-in 0.3s var(--ease-out) both; }
+  .tm__lbl { font-size: 11.5px; font-weight: 600; color: #4b5257; margin-bottom: -4px; }
+  .tm__seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 9px; background: #f0f1f2; }
+  .tm__seg button { height: 30px; border: 0; border-radius: 7px; background: none; font-size: 12.5px; color: #4b5257; transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+  .tm__seg button[aria-checked='true'] { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); }
+  .tm__seg button:disabled { opacity: 0.5; }
+  .tm__how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .tm__how .app-btn { padding: 0 8px; }
+  .tm__hint { font-size: 11.5px; color: #5f6b72; min-height: 2.6em; }
+  .tm__fee div { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; color: #4b5257; }
+  .tm__fee b { color: #111; font-size: 13.5px; display: inline-block; }
+  .tm__keep { padding-top: 8px; border-top: 1px solid #eceeef; }
+  .tm__keep b { font-size: 18px; color: #137a45 !important; }
+  .tm__again { background: var(--app-pos); }
+
+  @keyframes tm-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes tm-spin { to { transform: rotate(360deg); } }
+  @keyframes tm-pop { 0% { transform: scale(0.5); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes tm-swipe {
+    0% { transform: none; }
+    30% { transform: translate(45px, 300px) rotate(90deg); }
+    80% { transform: translate(45px, 560px) rotate(90deg); opacity: 1; }
+    100% { transform: translate(45px, 600px) rotate(90deg); opacity: 0; }
+  }
+
+  @media (max-width: 1080px) {
+    .tm { grid-template-columns: 300px minmax(0, 1fr); }
+    .tm__sale { display: none; }
+  }
+  @media (max-width: 640px) {
+    .tm { grid-template-columns: 1fr; justify-items: center; }
+    .tm__side { width: 100%; }
+    .tm__stage { transform: scale(0.88); transform-origin: top center; height: 660px; margin-bottom: -10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tm__card, .tm__paper { transition-duration: 0.01ms; }
+    .tm.is-swipe .tm__card { animation: none; }
+  }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  const root = document.querySelector<HTMLElement>('[data-terminal]')!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const view = $('[data-tm-view]');
+  const dots = [...root.querySelectorAll<HTMLElement>('[data-tm-dots] i')];
+  const hows = [...root.querySelectorAll<HTMLButtonElement>('[data-tm-how]')];
+  const kinds = [...root.querySelectorAll<HTMLButtonElement>('[data-tm-k]')];
+  const hint = $('[data-tm-hint]');
+  const fee = $('[data-tm-fee]');
+  const base = Number(root.dataset.total);
+  const money = (n: number) => `$${n.toFixed(2)}`;
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  let kind: 'credit' | 'interac' = 'credit';
+  let tip = 0;
+  let timers: number[] = [];
+  const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
+
+  const step = (n: number) => dots.forEach((d, i) => d.classList.toggle('on', i === n));
+  const draw = (html: string) => { view.innerHTML = html; view.style.animation = 'none'; void view.offsetWidth; view.style.animation = ''; };
+
+  const tipScreen = () => {
+    step(0);
+    const opts = [15, 18, 20].map((p) => [`${p}%`, r2((base * p) / 100)] as const);
+    draw(`<span class="tm__small">Steel Edge Barbershop</span><b class="tm__amt">${money(base)}</b><span class="tm__say">Add a tip?</span>
+      <div class="tm__tips">${opts.map(([l, v]) => `<button type="button" data-tip="${v}">${l}<small>${money(v)}</small></button>`).join('')}
+      <button type="button" data-tip="0">No tip<small>$0.00</small></button></div>`);
+    hows.forEach((b) => (b.disabled = true));
+    kinds.forEach((b) => (b.disabled = false));
+    hint.textContent = 'First, pick a tip on the terminal screen.';
+  };
+
+  const payScreen = () => {
+    step(1);
+    const amt = r2(base + tip);
+    draw(`<b class="tm__amt">${money(amt)}</b><span class="tm__say">Tap, insert or swipe</span>${tip ? `<span class="tm__small">Includes ${money(tip)} tip</span>` : ''}`);
+    $('[data-tm-tip-line]').textContent = money(tip);
+    const t = $('[data-tm-total-line]');
+    t.textContent = money(amt); tick(t);
+    hows.forEach((b) => (b.disabled = false));
+    hint.textContent = 'Now pay the way your client would.';
+    hows[0].focus({ preventScroll: true });
+  };
+
+  const pay = (how: string) => {
+    hows.forEach((b) => (b.disabled = true));
+    kinds.forEach((b) => (b.disabled = true));
+    root.classList.add(`is-${how}`, 'is-reading');
+    hint.textContent = how === 'tap' ? 'Card held over the reader.' : how === 'insert' ? 'Chip inserted at the bottom.' : 'Card swiped.';
+    later(() => {
+      step(2);
+      draw(`<div class="tm__spin" aria-hidden="true"></div><span class="tm__say">${how === 'insert' ? 'Reading chip…' : 'Approving…'}</span><span class="tm__small">Don’t remove card</span>`);
+    }, 650);
+    later(() => {
+      const amt = r2(base + tip);
+      const f = kind === 'credit' ? r2(amt * 0.022 + 0.2) : 0.2;
+      step(3);
+      draw(`<div class="tm__okc">${(root.querySelector('template[data-i="check"]') as HTMLTemplateElement).innerHTML}</div>
+        <b class="tm__amt">${money(amt)}</b><span class="tm__say">Approved</span><span class="tm__small">Printing receipt…</span>`);
+      root.classList.remove('is-reading', 'is-tap', 'is-insert', 'is-swipe');
+      root.classList.add('is-paid');
+      $('[data-tm-receipt]').innerHTML = `
+        <li><span>Skin Fade</span><span>45.00</span></li><li><span>Beard Trim</span><span>20.00</span></li>
+        <li><span>Claymation</span><span>25.00</span></li><li><span>Tax</span><span>${(base - 90).toFixed(2)}</span></li>
+        ${tip ? `<li><span>Tip</span><span>${tip.toFixed(2)}</span></li>` : ''}
+        <li class="b"><span>Total</span><span>${amt.toFixed(2)}</span></li>
+        <li><span>${kind === 'credit' ? 'Credit' : 'Interac'} •••• 4821</span><span>${how === 'tap' ? 'Tap' : how === 'insert' ? 'Chip' : 'Swipe'}</span></li>`;
+      later(() => root.classList.add('is-printed'), 200);
+      $('[data-tm-charged]').textContent = money(amt);
+      $('[data-tm-fee-label]').textContent = kind === 'credit' ? 'Fee (2.2% + $0.20)' : 'Fee (Interac, $0.20)';
+      $('[data-tm-fee-amt]').textContent = `−${money(f)}`;
+      $('[data-tm-keep]').textContent = money(r2(amt - f));
+      fee.hidden = false;
+      hint.textContent = 'Paid. The receipt prints on the terminal.';
+    }, 2000);
+  };
+
+  const reset = () => {
+    timers.forEach(clearTimeout); timers = [];
+    root.classList.remove('is-paid', 'is-printed', 'is-reading', 'is-tap', 'is-insert', 'is-swipe');
+    fee.hidden = true;
+    tip = 0;
+    $('[data-tm-tip-line]').textContent = money(0);
+    $('[data-tm-total-line]').textContent = money(base);
+    tipScreen();
+  };
+
+  view.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
+    if (!b) return;
+    tip = Number(b.dataset.tip);
+    payScreen();
+  });
+  hows.forEach((b) => b.addEventListener('click', () => pay(b.dataset.tmHow!)));
+  kinds.forEach((b) =>
+    b.addEventListener('click', () => {
+      kind = b.dataset.tmK as typeof kind;
+      kinds.forEach((k) => k.setAttribute('aria-checked', String(k === b)));
+      $('[data-tm-kind]').textContent = kind === 'credit' ? 'Credit' : 'Interac';
+    })
+  );
+  $('[data-tm-again]').addEventListener('click', () => { reset(); view.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true }); });
+
+  tipScreen();
+</script>
+

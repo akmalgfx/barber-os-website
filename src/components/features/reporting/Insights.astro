@@ -1,0 +1,83 @@
+---
+// "Use real data to optimize your hours, marketing and services": three questions the analytics answer.
+// Switch the tab and the bars redraw. Sample data.
+import Icon from '../../ui/Icon.astro';
+
+const tabs = [
+  {
+    id: 'hours', label: 'Hours', icon: 'clock', q: 'Which hours are quiet?', unit: 'appointments',
+    rows: [['8-9 AM', 32], ['9-10 AM', 19], ['10-11 AM', 44], ['11-12 PM', 29], ['12-1 PM', 37], ['1-2 PM', 13], ['2-3 PM', 21], ['3-4 PM', 39], ['4-5 PM', 27], ['5-6 PM', 14], ['6-7 PM', 14]],
+    low: 3, note: 'The quietest hours are 1-2 PM, 5-6 PM and 6-7 PM. Use them to adjust your hours or offer something to fill the chair.',
+  },
+  {
+    id: 'marketing', label: 'Marketing', icon: 'blast', q: 'Where do bookings come from?', unit: 'bookings',
+    rows: [['Booking Page', 132], ['Google', 74], ['Smart Link', 52], ['Social', 31]],
+    low: 0, note: 'See which source earns its keep before you spend more on it.',
+  },
+  {
+    id: 'services', label: 'Services', icon: 'scissors', q: 'What do clients book most?', unit: 'bookings',
+    rows: [['Skin Fade', 110], ['Classic Haircut', 78], ['Beard Trim', 55], ['Hot Towel Finish', 26], ['Kids Cut', 20]],
+    low: 0, note: 'Skin Fade leads. Give your top services the best slots and keep them easy to book.',
+  },
+];
+---
+
+<div class="in app" data-insights data-json={JSON.stringify(tabs)}>
+  <div class="in__tabs" role="tablist" aria-label="Insight">
+    {tabs.map((t, i) => <button type="button" role="tab" aria-selected={String(i === 0)} data-tab={t.id}><Icon name={t.icon} size={15} />{t.label}</button>)}
+  </div>
+  <div class="in__body" role="tabpanel" aria-live="polite">
+    <p class="in__q" data-q></p>
+    <ul class="in__bars" data-bars></ul>
+    <p class="in__note"><Icon name="chartSpark" size={16} /><span data-note></span></p>
+  </div>
+</div>
+<p class="demo-note">Switch between hours, marketing and services. Sample data.</p>
+
+<style is:global>
+  .in { max-width: 460px; margin: 0 auto; font-size: 12.5px; }
+  .in__tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #eee; }
+  .in__tabs button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border: 0; background: none; color: #777; font: inherit; font-weight: 500; box-shadow: inset 0 -2px 0 transparent; transition: color 180ms ease, box-shadow 220ms ease, transform 160ms var(--ease-out); }
+  .in__tabs button:active { transform: scale(0.97); }
+  .in__tabs button[aria-selected='true'] { color: #111; font-weight: 600; box-shadow: inset 0 -3px 0 var(--app); }
+  .in__tabs button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .in__body { display: grid; gap: 14px; padding: 16px 14px 14px; }
+  .in__q { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .in__bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .in__bars li { display: grid; grid-template-columns: 92px minmax(0, 1fr) 34px; align-items: center; gap: 10px; color: #4a5565; }
+  .in__bars li.is-low { color: #111; font-weight: 600; }
+  .in__bars i { display: block; height: 12px; width: 0; border-radius: 999px; background: #087ba8; transition: width 600ms var(--ease-out), background-color 200ms ease; }
+  .in__bars li.is-low i { background: #e8a317; }
+  .in__bars li.is-top i { background: var(--app); }
+  .in__bars b { text-align: right; font-weight: 600; color: #111; }
+  .in__note { display: flex; gap: 9px; align-items: flex-start; padding: 11px 12px; border-radius: 10px; background: var(--app-mint); color: #0b3d36; line-height: 1.5; }
+  .in__note svg { flex: none; margin-top: 2px; }
+  .in__body.is-swap > * { animation: in-fade 260ms var(--ease-out) both; }
+  @keyframes in-fade { from { opacity: 0; transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { .in__bars i { transition: none; } .in__body.is-swap > * { animation: none; } }
+  @media (max-width: 420px) { .in__bars li { grid-template-columns: 78px minmax(0, 1fr) 30px; gap: 8px; } }
+</style>
+
+<script>
+  type T = { id: string; label: string; q: string; unit: string; rows: [string, number][]; low: number; note: string };
+  document.querySelectorAll<HTMLElement>('[data-insights]').forEach((root) => {
+    const tabs = JSON.parse(root.dataset.json!) as T[];
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const body = root.querySelector<HTMLElement>('.in__body')!;
+    const bars = root.querySelector<HTMLElement>('[data-bars]')!;
+    const set = (id: string, first = false) => {
+      const t = tabs.find((x) => x.id === id)!;
+      btns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+      const max = Math.max(...t.rows.map((r) => r[1]));
+      const lows = new Set(t.rows.map((r, i) => [r[1], i]).sort((a, b) => a[0] - b[0]).slice(0, t.low).map((x) => x[1]));
+      const top = t.rows.findIndex((r) => r[1] === max);
+      root.querySelector('[data-q]')!.textContent = t.q;
+      root.querySelector('[data-note]')!.textContent = t.note;
+      bars.innerHTML = t.rows.map((r, i) => `<li class="${lows.has(i) ? 'is-low' : ''} ${t.low === 0 && i === top ? 'is-top' : ''}"><span>${r[0]}</span><i data-w="${Math.round((r[1] / max) * 100)}"></i><b class="num">${r[1]}</b></li>`).join('');
+      requestAnimationFrame(() => requestAnimationFrame(() => bars.querySelectorAll<HTMLElement>('[data-w]').forEach((e) => (e.style.width = `${e.dataset.w}%`))));
+      if (!first) { body.classList.remove('is-swap'); void body.offsetWidth; body.classList.add('is-swap'); }
+    };
+    btns.forEach((b) => b.addEventListener('click', () => set(b.dataset.tab!)));
+    set('hours', true);
+  });
+</script>

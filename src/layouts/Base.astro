@@ -1,12 +1,56 @@
 ---
 import 'lenis/dist/lenis.css';
 import '../styles/global.css';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { SITE, LINKS } from '../data/site';
+import { plans } from '../data/plans';
 
 interface Props {
   title: string;
   description: string;
+  /** Keep this page out of search results (login screens, thank-you pages). */
+  noindex?: boolean;
+  /** Extra schema.org nodes for this page (FAQ, breadcrumbs, product). */
+  schema?: Record<string, unknown>[];
 }
-const { title, description } = Astro.props;
+const { title, description, noindex = false, schema = [] } = Astro.props;
+
+// The page's path without the deploy base or a trailing slash: '/', '/pricing', '/features/pos'.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+let path = Astro.url.pathname;
+if (base && path.startsWith(base)) path = path.slice(base.length);
+path = path.replace(/\/index\.html$|\.html$/, '').replace(/\/+$/, '') || '/';
+
+// Canonical and og:url always name the production domain. A build for any other host (the GitHub
+// Pages preview) is kept out of search engines, so it never competes with the real site.
+const canonical = new URL(path, SITE.url).href;
+const isProduction = new URL(import.meta.env.SITE).host === new URL(SITE.url).host;
+const robots = noindex ? 'noindex, follow' : !isProduction ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+
+// Share image: public/og/<page>.png from `npm run og`, else the default card. Served from the
+// host this build is for, so previews of a staging link still show an image.
+const ogKey = path === '/' ? 'home' : path.slice(1).replace(/\//g, '-');
+const ogFile = existsSync(join(process.cwd(), 'public/og', `${ogKey}.png`)) ? `/og/${ogKey}.png` : '/og/default.png';
+const ogImage = new URL(`${base}${ogFile}`, import.meta.env.SITE).href;
+
+const org = {
+  '@type': 'Organization',
+  '@id': `${SITE.url}/#org`,
+  name: SITE.name,
+  url: `${SITE.url}/`,
+  logo: { '@type': 'ImageObject', url: `${SITE.url}/logo-256.png`, width: 256, height: 256 },
+  sameAs: [LINKS.instagram],
+};
+const website = { '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: SITE.name, url: `${SITE.url}/`, publisher: { '@id': `${SITE.url}/#org` } };
+const offers = SITE.priceCurrency
+  ? Object.values(plans).map((p) => ({ '@type': 'Offer', name: p.name, price: p.price.replace(/[^0-9.]/g, ''), priceCurrency: SITE.priceCurrency, url: `${SITE.url}/pricing` }))
+  : undefined;
+// The product itself, on the pages that describe the whole system.
+const app = path === '/' || path === '/pricing'
+  ? [{ '@type': 'SoftwareApplication', '@id': `${SITE.url}/#app`, name: SITE.name, description: SITE.description, url: `${SITE.url}/`, applicationCategory: 'BusinessApplication', operatingSystem: 'Web, iOS, Android', publisher: { '@id': `${SITE.url}/#org` }, ...(offers && { offers }) }]
+  : [];
+const graph = { '@context': 'https://schema.org', '@graph': [org, website, ...app, ...schema] };
 ---
 
 <!doctype html>
@@ -16,12 +60,29 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#f8f8f8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/favicon-48.png" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(graph).replace(/</g, '\\u003c')} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
@@ -41,6 +102,29 @@ const { title, description } = Astro.props;
         { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
       );
       document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+      // Pause looping and one-off CSS animations while their block is off screen, so the drifting
+      // colour field and the "live" dots cost nothing until they can be seen.
+      const pause = new IntersectionObserver(
+        (entries) => entries.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting)),
+        { rootMargin: '200px 0px' }
+      );
+      document.querySelectorAll('.features__field i, .feature, .hero, .fp-hero__demo').forEach((el) => pause.observe(el));
+
+      // Light on the glass feature cards follows the pointer. Written on the card itself, so only its glare repaints.
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.querySelectorAll<HTMLElement>('.feature').forEach((card) => {
+          let raf = 0;
+          card.addEventListener('pointermove', (e) => {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(() => {
+              const r = card.getBoundingClientRect();
+              card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+              card.style.setProperty('--my', `${e.clientY - r.top}px`);
+            });
+          });
+        });
+      }
     </script>
   </body>
 </html>

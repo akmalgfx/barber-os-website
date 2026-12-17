@@ -1,0 +1,60 @@
+---
+// The same Google Business Profile with and without the Book online button. Sample shop.
+import Icon from '../../ui/Icon.astro';
+import ProfileCard from './ProfileCard.astro';
+---
+
+<div class="gp" data-gprofile>
+  <div class="gp__seg" role="radiogroup" aria-label="Business Profile">
+    <span class="gp__pill" aria-hidden="true"></span>
+    <button type="button" role="radio" aria-checked="false" data-with="0">Without</button>
+    <button type="button" role="radio" aria-checked="true" data-with="1">With Booking</button>
+  </div>
+  <div class="gp__card is-with" data-card>
+    <ProfileCard>
+      <div slot="cta" class="gp__cta"><div><button type="button" class="gc__book" tabindex="-1" data-gp-book><Icon name="calendar" size={18} />Book online</button></div></div>
+    </ProfileCard>
+    <span class="gp__tip" data-gp-tip><Icon name="check" size={13} />Clients book right here</span>
+  </div>
+  <p class="gp__cap" data-cap aria-live="polite"></p>
+</div>
+<p class="demo-note">Switch between the two profiles. Sample shop.</p>
+
+<style is:global>
+  .gp { display: grid; gap: 14px; max-width: 360px; margin: 0 auto; container-type: inline-size; }
+  .gp__seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: rgb(0 0 0 / 0.06); }
+  .gp__pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); transition: transform 300ms var(--ease-in-out); }
+  .gp__seg:has([data-with='1'][aria-checked='true']) .gp__pill { transform: translateX(100%); }
+  .gp__seg button { position: relative; z-index: 1; height: 36px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--ink-2); transition: color 200ms ease, transform 160ms var(--ease-out); }
+  .gp__seg button:active { transform: scale(0.97); }
+  .gp__seg button[aria-checked='true'] { color: var(--ink); }
+  .gp__seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .gp__card { position: relative; filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.18)); }
+  /* The button grows into place; the card below it moves down with it */
+  .gp__cta { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 360ms var(--ease-out); }
+  .gp__cta > div { min-height: 0; overflow: hidden; padding: 0 0 0; opacity: 0; transform: translateY(-6px); transition: opacity 240ms ease, transform 360ms var(--ease-out); }
+  .gp__card.is-with .gp__cta { grid-template-rows: 1fr; }
+  .gp__card.is-with .gp__cta > div { opacity: 1; transform: none; padding: 4px 0 6px; }
+  .gp__tip { position: absolute; right: 14px; top: 0; translate: 0 -55%; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 11.5px; font-weight: 600; box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(0 0 0 / 0.05); opacity: 0; scale: 0.9; transition: opacity 240ms ease 160ms, scale 300ms var(--ease-out) 160ms; }
+  .gp__tip svg { color: #19b39c; }
+  .gp__card.is-with .gp__tip { opacity: 1; scale: 1; }
+  .gp__cap { min-height: 3em; text-align: center; font-size: 13.5px; color: var(--ink-2); text-wrap: balance; }
+  @media (prefers-reduced-motion: reduce) { .gp__cta, .gp__cta > div, .gp__tip, .gp__pill { transition: opacity 150ms ease; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gprofile]').forEach((root) => {
+    const card = root.querySelector<HTMLElement>('[data-card]')!;
+    const cap = root.querySelector<HTMLElement>('[data-cap]')!;
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-with]')];
+    const set = (on: boolean) => {
+      card.classList.toggle('is-with', on);
+      btns.forEach((b) => b.setAttribute('aria-checked', String((b.dataset.with === '1') === on)));
+      cap.textContent = on
+        ? 'A direct Book Now button, so clients can schedule without leaving the search page.'
+        : 'Website, Directions, Reviews and Save. Nothing that lets a client book on the spot.';
+    };
+    btns.forEach((b) => b.addEventListener('click', () => set(b.dataset.with === '1')));
+    set(false);
+  });
+</script>

@@ -1,0 +1,77 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import ConnectPixel from '../../components/features/pixel/ConnectPixel.astro';
+import Insights from '../../components/features/pixel/Insights.astro';
+import Retarget from '../../components/features/pixel/Retarget.astro';
+import Campaigns from '../../components/features/pixel/Campaigns.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include Facebook Pixel?', 'Meta Pixel Tracking is included in the Solo plan ($29/month) and the Elite plan ($89/month), both with a 7-day free trial. It isn’t part of the free Online Booking plan.'],
+  ['What can I do once my Pixel is connected?', 'You can gain insights into client behavior, retarget visitors with personalized ads, and measure the results of every campaign, all from one connected system.'],
+  ['Is Google tracking included too?', 'Yes. Google Tracking is included in the Solo and Elite plans alongside Meta Pixel Tracking.'],
+  ['Do I connect the Pixel myself?', 'Yes, you can connect your Meta (Facebook) Pixel to Barber-OS yourself. If you’d like a hand, email support is included on every plan.'],
+  ['Why would a barbershop run ads at all?', 'Ads put your shop in front of people who haven’t booked yet. With your Pixel connected, you can see what those ads bring in and bring visitors back, so your ad budget isn’t guesswork.'],
+];
+---
+
+<FeaturePage
+  slug="facebook-pixel"
+  title="Facebook Pixel for Barbershops | Barber-OS"
+  description="Connect your Meta (Facebook) Pixel to Barber-OS to understand client behavior, retarget visitors with personalized ads and measure every campaign."
+  heading="Smarter Ads Start With Smarter Tracking"
+  lede="Easily connect your Meta (Facebook) Pixel to Barber-OS. Gain insights into client behavior, retarget visitors with personalized ads, and measure the results of every campaign, all from one connected system."
+  note="Meta Pixel Tracking is included in the Solo and Elite plans."
+  faq={faq}
+  ctaHeading="Know What Your Ads Are Bringing In"
+>
+  <ConnectPixel slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="users" size={15} /> Client Insights</p>
+      <h2 class="h2">See How Clients Behave</h2>
+      <p class="lede">Your Pixel shows what visitors do on the way to a booking, so you can see where they drop off and where they book.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Gain insights into client behavior</li>
+        <li><Icon name="check" />See how visitors move toward a booking</li>
+        <li><Icon name="check" />Everything sits in the same system as your calendar</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Insights />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="meta" size={15} /> Retargeting</p>
+      <h2 class="h2">Bring Visitors Back With Personalized Ads</h2>
+      <p class="lede">Someone who looked at your booking page but didn’t book isn’t lost. Retarget them with a personalized ad that points straight back to you.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Retarget visitors with personalized ads</li>
+        <li><Icon name="check" />Reach people who already know your shop</li>
+        <li><Icon name="check" />Send them back to your booking page</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Retarget />
+    </div>
+  </article>
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="chartSpark" size={15} /> Campaign Results</p>
+      <h2 class="h2">Measure Every Campaign</h2>
+      <p class="lede">Stop guessing which ad worked. Measure the results of every campaign and put your budget behind the ones that fill your chairs.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Measure the results of every campaign</li>
+        <li><Icon name="check" />Compare campaigns side by side</li>
+        <li><Icon name="check" />Spend more on what brings in bookings</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Campaigns />
+    </div>
+  </article>
+</FeaturePage>

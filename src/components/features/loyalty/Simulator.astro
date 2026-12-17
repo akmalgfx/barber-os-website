@@ -1,0 +1,249 @@
+---
+// Loyalty rules and a sample client. Points are earned on visits, services and product
+// purchases, and rewards unlock at tiers you choose. Rules, tiers and the client are sample
+// data: change a rule, then complete an appointment or sell a product to see points post.
+import Icon from '../../ui/Icon.astro';
+
+const tiers = [
+  { at: 100, reward: 'Free Beard Trim' },
+  { at: 250, reward: '$10 Off' },
+  { at: 500, reward: 'Free Haircut' },
+];
+const rules = [
+  { id: 'visit', title: 'Every visit', sub: 'Points for each completed appointment', icon: 'calendarCheck', v: 10, min: 5, max: 50, step: 5, unit: 'pts' },
+  { id: 'svc', title: 'Premium services', sub: 'Bonus points on top of the visit', icon: 'scissors', v: 15, min: 5, max: 50, step: 5, unit: 'bonus' },
+  { id: 'prod', title: 'Product purchases', sub: 'Points for every $1 spent on retail', icon: 'bag', v: 1, min: 1, max: 5, step: 1, unit: 'pts / $1' },
+];
+---
+
+<div class="app lp" data-lp data-json={JSON.stringify({ tiers, rules })}>
+  <div class="app__bar">
+    <img src="/img/bos-mark-light.png" alt="" class="lp__logo" />
+    <span class="app__icons"><Icon name="chat" /><Icon name="bell" /><Icon name="help" /></span>
+  </div>
+
+  <div class="lp__grid">
+    <section class="lp__card" aria-labelledby="lp-rules">
+      <p class="lp__h" id="lp-rules"><Icon name="settings" size={15} />Earning rules</p>
+      <ul class="lp__rules">
+        {rules.map((r) => (
+          <li class="lp__rule is-on" data-rule={r.id}>
+            <button type="button" class="lp__sw" role="switch" aria-checked="true" aria-label={r.title}></button>
+            <span class="lp__rt"><b>{r.title}</b><small>{r.sub}</small></span>
+            <span class="lp__step" role="group" aria-label={`${r.title} points`}>
+              <button type="button" aria-label="Fewer points" data-step="-1"><Icon name="minus" size={13} /></button>
+              <span class="lp__val"><output class="num" data-val></output><small>{r.unit}</small></span>
+              <button type="button" aria-label="More points" data-step="1"><Icon name="plus" size={13} /></button>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <p class="lp__h"><Icon name="gift" size={15} />Reward tiers</p>
+      <ol class="lp__tiers" data-lp-tiers>
+        {tiers.map((t, i) => (
+          <li class="lp__tier" data-tier={i}>
+            <span class="lp__tick"><Icon name="check" size={13} /></span>
+            <span class="lp__tr"><b>{t.reward}</b></span>
+            <span class="lp__tp num">{t.at} pts</span>
+          </li>
+        ))}
+      </ol>
+      <p class="lp__hint">Switch a rule off to stop it earning points.</p>
+    </section>
+
+    <section class="lp__card lp__client" aria-labelledby="lp-client">
+      <div class="lp__who">
+        <span class="lp__av">JL</span>
+        <span><b id="lp-client">Jordan Lee</b><small>Sample client</small></span>
+        <button type="button" class="lp__reset" data-lp-reset>Reset</button>
+      </div>
+
+      <div class="lp__pts" aria-live="polite">
+        <b class="num" data-pts>0</b><span>points</span>
+      </div>
+      <div class="lp__track" aria-hidden="true">
+        <i data-fill></i>
+        {tiers.map((t) => <span class="lp__mark" style={`--at:${t.at / 500}`}></span>)}
+      </div>
+      <p class="lp__next" data-next aria-live="polite"></p>
+      <p class="lp__unlock" data-unlock role="status"></p>
+
+      <p class="lp__sub">Complete something to see points post</p>
+      <div class="lp__acts">
+        <button type="button" class="lp__act" data-act="visit"><Icon name="scissors" size={15} /><span>Haircut<small data-pts-visit></small></span></button>
+        <button type="button" class="lp__act" data-act="svc"><Icon name="star" size={15} /><span>Premium Skin Fade<small data-pts-svc></small></span></button>
+        <button type="button" class="lp__act" data-act="prod"><Icon name="bag" size={15} /><span>Matte Clay, $24<small data-pts-prod></small></span></button>
+      </div>
+
+      <p class="lp__sub">Activity <em>Added automatically</em></p>
+      <ul class="lp__log" data-log></ul>
+    </section>
+  </div>
+</div>
+<p class="demo-note">Change a rule, then complete a visit or sell a product. Sample rules and client.</p>
+
+<style is:global>
+  .lp { container-type: inline-size; --lp-line: #eceef0; }
+  .lp__logo { height: 18px; width: auto; }
+  .lp__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 14px; align-items: stretch; }
+  .lp__card { padding: 14px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--lp-line); display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .lp__h { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: #1d2b33; }
+  .lp__h svg { color: #0b7fae; }
+  .lp__h:not(:first-child) { margin-top: 6px; }
+
+  .lp__rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .lp__rule { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; background: #f6f8f9; transition: background-color 200ms ease; }
+  .lp__sw { width: 34px; height: 20px; padding: 0; border: 0; border-radius: 999px; background: #c5cbcf; position: relative; transition: background-color 200ms ease, transform 160ms var(--ease-out); }
+  .lp__sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transition: transform 220ms var(--ease-out); }
+  .lp__sw[aria-checked='true'] { background: var(--app); }
+  .lp__sw[aria-checked='true']::after { transform: translateX(14px); }
+  .lp__sw:active { transform: scale(0.94); }
+  .lp__sw:focus-visible, .lp__step button:focus-visible, .lp__act:focus-visible, .lp__reset:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .lp__rt { display: grid; min-width: 0; transition: opacity 200ms ease; }
+  .lp__rt b { font-size: 12.5px; font-weight: 600; }
+  .lp__rt small { font-size: 11px; color: #6b7378; }
+  .lp__rule:not(.is-on) .lp__rt, .lp__rule:not(.is-on) .lp__step { opacity: 0.45; }
+  .lp__rule:not(.is-on) .lp__step button { pointer-events: none; }
+  .lp__step { display: inline-flex; align-items: center; gap: 3px; transition: opacity 200ms ease; }
+  .lp__step button { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px #d6d8da; color: #111; display: grid; place-items: center; transition: background-color 150ms ease, transform 160ms var(--ease-out), opacity 150ms ease; }
+  .lp__step button:active { transform: scale(0.9); }
+  .lp__step button:disabled { opacity: 0.35; transform: none; }
+  .lp__val { display: grid; justify-items: center; min-width: 46px; line-height: 1.1; }
+  .lp__val output { font-size: 14px; font-weight: 700; display: inline-block; }
+  .lp__val small { font-size: 9.5px; color: #6b7378; white-space: nowrap; }
+
+  .lp__hint { margin-top: auto; padding-top: 6px; font-size: 11.5px; color: #8a9196; }
+  .lp__card:first-child { align-content: start; grid-template-rows: auto auto auto auto auto 1fr; }
+  .lp__tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .lp__tier { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; background: #f6f8f9; font-size: 12.5px; transition: background-color 260ms ease, box-shadow 260ms ease; }
+  .lp__tick { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1.5px #c5cbcf; color: transparent; transition: background-color 220ms ease, color 220ms ease, box-shadow 220ms ease, transform 300ms var(--ease-out); }
+  .lp__tier b { font-weight: 600; }
+  .lp__tp { color: #5f6b72; font-size: 12px; }
+  .lp__tier.is-got { background: var(--ok-soft); }
+  .lp__tier.is-got .lp__tick { background: var(--ok); color: #fff; box-shadow: none; }
+  .lp__tier.is-new .lp__tick { animation: lp-pop 420ms var(--ease-out); }
+  @keyframes lp-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+  .lp__who { display: flex; align-items: center; gap: 10px; }
+  .lp__who > span:nth-child(2) { display: grid; }
+  .lp__who b { font-size: 13.5px; font-weight: 650; }
+  .lp__who small { font-size: 11.5px; color: #6b7378; }
+  .lp__av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: hsl(260 70% 93%); color: hsl(260 45% 32%); font-size: 12px; font-weight: 700; }
+  .lp__reset { margin-left: auto; border: 0; background: none; padding: 6px 8px; border-radius: 6px; font: inherit; font-size: 12px; color: #0b7fae; font-weight: 600; transition: opacity 150ms ease, transform 160ms var(--ease-out); }
+  .lp__reset:active { transform: scale(0.96); }
+  .lp__pts { display: flex; align-items: baseline; gap: 8px; }
+  .lp__pts b { font-size: 38px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; display: inline-block; }
+  .lp__pts span { font-size: 13px; color: #6b7378; }
+  .lp__track { position: relative; height: 10px; border-radius: 999px; background: #e3e8eb; margin: 4px 4px 0 0; }
+  .lp__track > i { position: absolute; inset: 0; border-radius: inherit; background: var(--app); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform 520ms var(--ease-out); }
+  .lp__mark { position: absolute; top: -3px; left: calc(var(--at) * 100%); width: 3px; height: 16px; margin-left: -2px; border-radius: 2px; background: #9aa5ab; }
+  .lp__mark:last-child { margin-left: -3px; }
+  .lp__next { min-height: 18px; font-size: 12.5px; color: #34414a; }
+  .lp__unlock { min-height: 0; margin: 0; padding: 0 12px; height: 0; overflow: hidden; border-radius: 8px; background: var(--ok-soft); color: #0e6b47; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; opacity: 0; transition: height 240ms var(--ease-out), opacity 200ms ease; }
+  .lp__unlock.is-on { height: 34px; opacity: 1; }
+  .lp__sub { font-size: 11.5px; color: #6b7378; font-weight: 600; margin-top: 4px; }
+  .lp__sub em { font-style: normal; font-weight: 500; margin-left: 6px; color: #0e6b47; background: var(--ok-soft); padding: 1px 7px; border-radius: 999px; }
+  .lp__acts { display: grid; gap: 6px; }
+  .lp__act { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-radius: 10px; background: #f6f8f9; box-shadow: inset 0 0 0 1px #e0e5e8; font: inherit; font-size: 12.5px; color: #111; text-align: left; transition: background-color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-out); }
+  .lp__act svg { flex: none; color: #0b7fae; }
+  .lp__act span { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; font-weight: 550; }
+  .lp__act small { font-weight: 700; color: #0e6b47; font-variant-numeric: tabular-nums; }
+  .lp__act:active { transform: scale(0.97); }
+  .lp__log { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; min-height: 96px; align-content: start; }
+  .lp__log li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 2px; border-bottom: 1px solid #f0f1f2; font-size: 12px; color: #34414a; animation: lp-in 260ms var(--ease-out); }
+  .lp__log li b { color: #0e6b47; font-variant-numeric: tabular-nums; }
+  .lp__log li.is-empty { color: #8a9196; border: 0; animation: none; }
+  @keyframes lp-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  @media (hover: hover) and (pointer: fine) {
+    .lp__act:hover { background: #fff; box-shadow: inset 0 0 0 1px #9ab6c2; }
+    .lp__step button:not(:disabled):hover { background: #eef1f3; }
+    .lp__reset:hover { opacity: 0.7; }
+  }
+  @container (max-width: 700px) { .lp__grid { grid-template-columns: 1fr; padding: 12px; } }
+  @media (prefers-reduced-motion: reduce) { .lp__track > i, .lp__unlock { transition: none; } .lp__log li, .lp__tier.is-new .lp__tick { animation: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type Rule = { id: 'visit' | 'svc' | 'prod'; v: number; min: number; max: number; step: number };
+  type Tier = { at: number; reward: string };
+  const START = 80;
+  const MAX = 500;
+
+  document.querySelectorAll<HTMLElement>('[data-lp]').forEach((root) => {
+    const { tiers, rules } = JSON.parse(root.dataset.json!) as { tiers: Tier[]; rules: Rule[] };
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const R = Object.fromEntries(rules.map((r) => [r.id, { ...r, on: true }])) as Record<Rule['id'], Rule & { on: boolean }>;
+    let pts = START;
+    let log: [string, number][] = [];
+    let timer = 0;
+
+    const earn = {
+      visit: () => (R.visit.on ? R.visit.v : 0),
+      svc: () => (R.visit.on ? R.visit.v : 0) + (R.svc.on ? R.svc.v : 0),
+      prod: () => (R.prod.on ? R.prod.v * 24 : 0),
+    };
+    const set = (el: HTMLElement, v: string) => { if (el.textContent !== v) { el.textContent = v; tick(el); } };
+
+    const render = (fresh: number[] = []) => {
+      (Object.keys(R) as Rule['id'][]).forEach((k) => {
+        const li = $(`[data-rule="${k}"]`);
+        li.classList.toggle('is-on', R[k].on);
+        li.querySelector('[role=switch]')!.setAttribute('aria-checked', String(R[k].on));
+        set(li.querySelector<HTMLElement>('[data-val]')!, String(R[k].v));
+        li.querySelector<HTMLButtonElement>('[data-step="-1"]')!.disabled = R[k].v <= R[k].min;
+        li.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = R[k].v >= R[k].max;
+      });
+      (['visit', 'svc', 'prod'] as const).forEach((k) => set($(`[data-pts-${k}]`), `+${earn[k]()} pts`));
+
+      set($('[data-pts]'), String(pts));
+      $('.lp__track > i').style.setProperty('--p', String(Math.min(1, pts / MAX)));
+      const nxt = tiers.find((t) => pts < t.at);
+      $('[data-next]').textContent = nxt ? `${nxt.at - pts} points to ${nxt.reward}` : 'Every reward unlocked';
+      root.querySelectorAll<HTMLElement>('[data-tier]').forEach((el, i) => {
+        el.classList.toggle('is-got', pts >= tiers[i].at);
+        el.classList.toggle('is-new', fresh.includes(i));
+      });
+      $('[data-log]').innerHTML = log.length
+        ? log.slice(0, 4).map(([t, n]) => `<li><span>${t}</span><b>+${n}</b></li>`).join('')
+        : '<li class="is-empty">Nothing yet. Try a haircut above.</li>';
+    };
+
+    const add = (label: string, n: number) => {
+      const before = pts;
+      if (n === 0) label += ' (rule is off)';
+      pts += n;
+      log.unshift([label, n]);
+      const crossed = tiers.map((t, i) => (before < t.at && pts >= t.at ? i : -1)).filter((i) => i >= 0);
+      render(crossed);
+      if (crossed.length) {
+        const u = $('[data-unlock]');
+        u.textContent = `Reward unlocked: ${tiers[crossed[crossed.length - 1]].reward}`;
+        u.classList.add('is-on');
+        clearTimeout(timer);
+        timer = window.setTimeout(() => u.classList.remove('is-on'), 2600);
+      }
+    };
+
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const sw = t.closest<HTMLElement>('[role=switch]');
+      const st = t.closest<HTMLButtonElement>('[data-step]');
+      const act = t.closest<HTMLElement>('[data-act]');
+      if (sw) { const k = sw.closest<HTMLElement>('[data-rule]')!.dataset.rule as Rule['id']; R[k].on = !R[k].on; render(); }
+      else if (st && !st.disabled) {
+        const k = st.closest<HTMLElement>('[data-rule]')!.dataset.rule as Rule['id'];
+        R[k].v = Math.max(R[k].min, Math.min(R[k].max, R[k].v + Number(st.dataset.step) * R[k].step));
+        render();
+      } else if (act) {
+        const k = act.dataset.act as 'visit' | 'svc' | 'prod';
+        const n = earn[k]();
+        add(k === 'visit' ? 'Haircut completed' : k === 'svc' ? 'Premium Skin Fade completed' : 'Matte Clay, $24.00', n);
+      } else if (t.closest('[data-lp-reset]')) {
+        pts = START; log = []; $('[data-unlock]').classList.remove('is-on'); render();
+      }
+    });
+    render();
+  });
+</script>

@@ -1,0 +1,113 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Terminal from '../../components/features/payments/Terminal.astro';
+import FeeCalc from '../../components/features/payments/FeeCalc.astro';
+import Refunds from '../../components/features/payments/Refunds.astro';
+
+const faq: [string, string][] = [
+  ['What does it cost to take a card?', '2.2% + $0.20 per credit card payment and $0.20 per Interac payment. High-volume shops can contact us for custom pricing.'],
+  ['Which plans include integrated payments?', 'Integrated payments are included on every plan. The Point Of Sale, for checking out services and products in the shop, is on Solo and Elite.'],
+  ['What can clients pay with?', 'Credit, debit and gift cards, by tap, chip or swipe. The terminal also lets clients add a tip before they pay.'],
+  ['Do I need a card terminal?', 'Not to get started. With Tap to Pay you can accept in-person payments directly from your iPhone. Card terminals start at $299 when you want one at the counter.'],
+  ['How long does setup take?', 'Turn the terminal on, connect it to Wi-Fi and it’s ready to take payments.'],
+  ['Can I issue refunds?', 'Yes. Refunds can be issued from the terminal, so the money goes back to the client’s card.'],
+];
+
+const steps = [
+  { icon: 'terminal', title: 'Turn On', text: 'Power up the terminal.' },
+  { icon: 'wifi', title: 'Connect Wi-Fi', text: 'Join your shop’s network.' },
+  { icon: 'check', title: 'Ready', text: 'Start taking payments.' },
+];
+---
+
+<FeaturePage
+  slug="integrated-payments"
+  title="Integrated Payments for Barbershops | Barber-OS"
+  description="Card payments built into Barber-OS: 2.2% + $0.20 per credit card, $0.20 per Interac. Tap, chip or swipe with tips and refunds. On every plan."
+  heading="Payments Built Right Into Your Shop"
+  lede="Take cards at the chair or the counter for as little as 2.2% + $0.20. Tips, receipts and refunds happen in the same place as the sale."
+  note="Included on every plan."
+  faq={faq}
+  ctaHeading="Start Taking Payments Today"
+>
+  <Terminal slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="dollarSync" size={15} /> Low Fees</p>
+      <h2 class="h2">The Lowest Fees Per Transaction</h2>
+      <p class="lede">Pay 2.2% + $0.20 on credit cards and just $0.20 on Interac. Move the sliders to see what you’d keep each month.</p>
+      <ul class="checks">
+        <li><Icon name="check" />2.2% + $0.20 per credit card payment</li>
+        <li><Icon name="check" />$0.20 per Interac payment</li>
+        <li><Icon name="check" />Custom pricing for high-volume shops</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <FeeCalc />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="receipt" size={15} /> Refunds</p>
+      <h2 class="h2">Refunds In A Few Taps</h2>
+      <p class="lede">Open the sale, pick what to refund and the money goes back the way the client paid. No chasing the payment processor.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Refund a whole sale or one item</li>
+        <li><Icon name="check" />Back to the same card, or in cash</li>
+        <li><Icon name="check" />Every refund shows on the sale</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Refunds />
+    </div>
+  </article>
+
+  <section class="pay-setup" slot="extra" aria-labelledby="pay-setup-h">
+    <div class="wrap pay-setup__grid">
+      <div class="glass pay-setup__steps" data-reveal>
+        <h2 class="h3" id="pay-setup-h">Ready In Three Steps</h2>
+        <ol>
+          {steps.map((s, i) => (
+            <li>
+              <span class="pay-setup__ico"><Icon name={s.icon} size={18} /></span>
+              <span><small>Step {i + 1}</small><b>{s.title}</b>{s.text}</span>
+            </li>
+          ))}
+        </ol>
+        <a class="link" href="/pos-hardware#terminals">See card terminals <Icon name="arrowRight" size={16} /></a>
+      </div>
+      <div class="glass pay-setup__ttp" data-reveal>
+        <span class="pay-setup__new">New</span>
+        <span class="pay-setup__phone" aria-hidden="true"><Icon name="contactless" size={26} /></span>
+        <h2 class="h3">Tap To Pay On iPhone</h2>
+        <p>Accept in-person payments directly from your iPhone. No extra hardware needed.</p>
+      </div>
+    </div>
+  </section>
+</FeaturePage>
+
+<style>
+  .pay-setup { padding-bottom: clamp(24px, 4vw, 48px); }
+  .pay-setup__grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; }
+  .pay-setup__steps, .pay-setup__ttp { padding: clamp(20px, 3vw, 32px); display: grid; gap: 18px; align-content: start; }
+  .pay-setup__steps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: s; }
+  .pay-setup__steps li { display: grid; gap: 10px; align-content: start; font-size: 0.9rem; color: var(--ink-2); }
+  .pay-setup__steps li > span:last-child { display: grid; gap: 2px; }
+  .pay-setup__steps small { font-size: 0.75rem; color: var(--ink-3); }
+  .pay-setup__steps b { color: var(--ink); font-weight: 600; font-size: 1rem; }
+  .pay-setup__ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); }
+  .pay-setup__ttp { position: relative; }
+  .pay-setup__ttp p { color: var(--ink-2); font-size: 0.95rem; }
+  .pay-setup__new { position: absolute; top: 18px; right: 18px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 999px; background: #16a34a; color: #fff; }
+  .pay-setup__phone { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, #2a2c30, #101113); }
+  @media (max-width: 860px) {
+    .pay-setup__grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .pay-setup__steps ol { grid-template-columns: 1fr; }
+    .pay-setup__steps li { grid-template-columns: auto 1fr; align-items: center; }
+  }
+</style>

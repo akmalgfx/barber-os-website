@@ -1,0 +1,230 @@
+---
+// Selling gift cards at the point of sale, recreated from the Gift Cards artwork: the POS "Gift cards"
+// tab with $50, $100, $150 and $200 cards and a Custom Gift Card, then the text message with the code
+// the buyer receives. Shop, amounts and codes are samples.
+import Icon from '../../ui/Icon.astro';
+
+const tabs = ['Quick Sale', 'Appointments', 'Products', 'Services', 'Gift cards'];
+const amounts = [50, 100, 150, 200];
+---
+
+<div class="gp" data-giftpos>
+  <div class="app gp__app" role="group" aria-label="Sample Barber-OS point of sale, gift cards">
+    <div class="app__bar gp__bar">
+      <span>Steel Edge Barbershop</span>
+      <span class="app__icons"><Icon name="wifi" size={15} /><Icon name="printer" size={15} /><Icon name="lock" size={15} /></span>
+    </div>
+
+    <div class="gp__body">
+      <div class="gp__left">
+        <div class="gp__tabs" aria-hidden="true">
+          {tabs.map((t, i) => <span class:list={['gp__tab', { on: i === 4 }]}>{t}</span>)}
+        </div>
+        <div class="gp__grid">
+          {amounts.map((a) => (
+            <button type="button" class="gp__card" data-gp-add={a}>
+              <Icon name="gift" size={20} />
+              <b class="num">${a}</b>
+              <small>Gift card</small>
+            </button>
+          ))}
+          <div class="gp__custom" data-gp-custom>
+            <button type="button" class="gp__card gp__card--plain" data-gp-open>
+              <Icon name="plusCircle" size={20} />
+              <b>Custom Gift Card</b>
+            </button>
+            <form class="gp__form" data-gp-form novalidate hidden>
+              <label for="gp-amt">Amount</label>
+              <span class="gp__in"><i>$</i><input id="gp-amt" inputmode="decimal" autocomplete="off" placeholder="25" data-gp-amt /></span>
+              <button type="submit" class="app-btn">Add</button>
+              <em data-gp-err hidden>Enter an amount from $1 to $500.</em>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="gp__right" aria-live="polite">
+        <section data-gp-view="cart">
+          <p class="gp__rh">Current Sale</p>
+          <ul class="gp__lines" data-gp-lines></ul>
+          <p class="gp__empty" data-gp-empty>Tap a gift card to add it to the sale.</p>
+          <dl class="gp__sum"><div><dt>Total</dt><dd class="num" data-gp-total>$0.00</dd></div></dl>
+          <div class="gp__acts">
+            <button type="button" class="app-btn app-btn--line" data-gp-clear>Clear All</button>
+            <button type="button" class="app-btn gp__go" data-gp-checkout disabled>Checkout</button>
+          </div>
+        </section>
+
+        <section class="gp__done" data-gp-view="done" hidden>
+          <p class="gp__dh"><span class="gp__tick"><Icon name="check" size={14} /></span>Paid <b class="num" data-gp-paid></b></p>
+          <div class="gp__sms" aria-label="Text message">
+            <p class="gp__who"><span>SE</span>Steel Edge Barbershop</p>
+            <div class="gp__msgs" data-gp-msgs></div>
+          </div>
+          <button type="button" class="app-btn" data-gp-new>New Sale</button>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Tap cards to build a sale, check out and read the text. Sample shop and codes.</p>
+
+<style is:global>
+  .gp { container-type: inline-size; }
+  .gp__app { max-width: 980px; margin: 0 auto; }
+  .gp__bar { background: var(--app-pos); font-weight: 500; }
+  .gp__body { display: grid; grid-template-columns: minmax(0, 1fr) 290px; min-height: 380px; }
+  .gp__left { padding: 0 0 18px; min-width: 0; border-right: 1px solid #eceef0; }
+  .gp__tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid #e8e9eb; margin-bottom: 16px; }
+  .gp__tabs::-webkit-scrollbar { display: none; }
+  .gp__tab { flex: none; padding: 14px 18px 12px; color: #777; font-size: 13px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .gp__tab.on { color: #111; border-color: #555; }
+  .gp__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 16px; align-items: stretch; }
+  .gp__card { position: relative; width: 100%; height: 100%; min-height: 92px; display: grid; gap: 3px; justify-items: start; align-content: end; padding: 12px 14px 12px 18px; border: 0; border-radius: 8px; background: #fff; font: inherit; color: #111; text-align: left; box-shadow: inset 0 0 0 1px #e1e3e6; overflow: hidden; transition: box-shadow 150ms ease, transform 160ms var(--ease-out), background-color 150ms ease; }
+  .gp__card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #6fd6bd; }
+  .gp__card--plain::before { display: none; }
+  .gp__card--plain { padding-left: 14px; }
+  .gp__card svg { margin-bottom: 8px; }
+  .gp__card b { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
+  .gp__card--plain b { font-size: 15px; }
+  .gp__card small { color: #777; font-size: 13px; }
+  .gp__card:active { transform: scale(0.97); }
+  .gp__card.is-pop { animation: gp-pop 320ms var(--ease-out); }
+  @keyframes gp-pop { 40% { box-shadow: inset 0 0 0 2px #6fd6bd; } }
+  @media (hover: hover) and (pointer: fine) { .gp__card:hover { box-shadow: inset 0 0 0 1px #b4b8be; } }
+  .gp__custom { display: grid; }
+  .gp__custom > * { grid-area: 1 / 1; }
+  .gp__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; align-content: center; padding: 12px 14px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--app); background: #fff; animation: gp-in 220ms var(--ease-out) both; }
+  .gp__form[hidden] { display: none; }
+  .gp__form label { grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: #555; }
+  .gp__in { display: flex; align-items: center; height: 34px; border-radius: 6px; box-shadow: inset 0 0 0 1px #d6d8da; padding: 0 10px; gap: 4px; min-width: 0; }
+  .gp__in i { font-style: normal; color: #777; }
+  .gp__in input { border: 0; outline: 0; width: 100%; min-width: 0; font: inherit; font-size: 14px; background: none; }
+  .gp__in:focus-within { box-shadow: inset 0 0 0 2px var(--app); }
+  .gp__form em { grid-column: 1 / -1; font-style: normal; font-size: 12px; color: #c0392b; }
+  @keyframes gp-in { from { opacity: 0; transform: scale(0.96); } }
+
+  .gp__right { padding: 16px; min-width: 0; background: #fafafa; }
+  .gp__right > section { display: grid; gap: 12px; align-content: start; height: 100%; animation: gp-in 240ms var(--ease-out) both; }
+  .gp__right > section[hidden] { display: none; }
+  .gp__rh { font-weight: 650; font-size: 14px; }
+  .gp__lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .gp__line { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px #e8e9eb; animation: gp-in 220ms var(--ease-out) both; }
+  .gp__line > svg { flex: none; color: #3aa88f; }
+  .gp__line > span { flex: 1; min-width: 0; display: grid; } .gp__line b { font-weight: 600; font-size: 13px; } .gp__line small { font-size: 11px; color: #777; }
+  .gp__line .num { font-weight: 600; }
+  .gp__x { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: #eef0f2; color: #555; transition: transform 160ms var(--ease-out), background-color 150ms ease; }
+  .gp__x:active { transform: scale(0.9); }
+  .gp__empty { color: #777; font-size: 12.5px; }
+  .gp__sum { margin: 0; padding-top: 10px; border-top: 1px solid #e8e9eb; }
+  .gp__sum div { display: flex; justify-content: space-between; font-weight: 650; font-size: 15px; }
+  .gp__sum dd { margin: 0; display: inline-block; }
+  .gp__acts { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: auto; }
+  .gp__go { background: var(--app-pos); }
+  .gp__acts .app-btn { height: 40px; }
+
+  .gp__dh { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .gp__dh b { margin-left: auto; font-size: 15px; display: inline-block; }
+  .gp__tick { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #16a34a; color: #fff; }
+  .gp__sms { border-radius: 16px; background: #0b0b0c; padding: 10px 10px 12px; display: grid; gap: 8px; max-height: 270px; overflow: auto; overscroll-behavior: contain; color: #fff; }
+  .gp__who { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #cfcfd2; padding: 2px 2px 8px; border-bottom: 1px solid #222; }
+  .gp__who span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; font-weight: 700; background: #8e8e93; color: #fff; }
+  .gp__msgs { display: grid; gap: 6px; }
+  .gp__msg { max-width: 92%; padding: 8px 11px; border-radius: 16px 16px 16px 4px; background: #262629; font-size: 12.5px; line-height: 1.4; animation: gp-msg 360ms var(--ease-out) both; }
+  .gp__msg u { text-decoration-thickness: 1px; font-weight: 600; letter-spacing: 0.03em; }
+  .gp__msg svg { display: inline-block; vertical-align: -2px; margin: 0 1px; color: #ff6b57; }
+  @keyframes gp-msg { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+
+  @container (max-width: 680px) {
+    .gp__body { grid-template-columns: 1fr; }
+    .gp__left { border-right: 0; border-bottom: 1px solid #eceef0; }
+    .gp__right > section { min-height: 0; }
+  }
+  @container (max-width: 400px) {
+    .gp__grid { gap: 8px; padding: 0 12px; }
+    .gp__card { min-height: 84px; padding-left: 16px; }
+    .gp__card b { font-size: 18px; }
+    .gp__card--plain b { font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .gp__msg, .gp__line, .gp__form, .gp__right > section, .gp__card.is-pop { animation: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const code = () => Array.from({ length: 10 }, () => CH[Math.floor(Math.random() * CH.length)]).join('');
+  const money = (n: number) => `$${n.toFixed(2)}`;
+
+  document.querySelectorAll<HTMLElement>('[data-giftpos]').forEach((root) => {
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const lines = q('[data-gp-lines]');
+    const empty = q('[data-gp-empty]');
+    const total = q('[data-gp-total]');
+    const checkout = q<HTMLButtonElement>('[data-gp-checkout]');
+    const views = { cart: q('[data-gp-view="cart"]'), done: q('[data-gp-view="done"]') };
+    const iconSvg = q('[data-gp-add]').querySelector('svg')!.outerHTML;
+    const closeSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    let cart: { id: number; amt: number }[] = [];
+    let n = 0;
+
+    const render = (bump = false) => {
+      lines.innerHTML = '';
+      cart.forEach((c) => {
+        const li = document.createElement('li');
+        li.className = 'gp__line';
+        li.innerHTML = `${iconSvg}<span><b>Gift card</b><small>Sent by text</small></span><b class="num">${money(c.amt)}</b>`;
+        const x = document.createElement('button');
+        x.type = 'button'; x.className = 'gp__x'; x.setAttribute('aria-label', `Remove ${money(c.amt)} gift card`); x.innerHTML = closeSvg;
+        x.addEventListener('click', () => { cart = cart.filter((y) => y.id !== c.id); render(true); });
+        li.appendChild(x);
+        lines.appendChild(li);
+      });
+      empty.hidden = cart.length > 0;
+      total.textContent = money(cart.reduce((s, c) => s + c.amt, 0));
+      if (bump) tick(total);
+      checkout.disabled = cart.length === 0;
+    };
+    const add = (amt: number) => { cart.push({ id: ++n, amt }); render(true); lines.lastElementChild?.scrollIntoView({ block: 'nearest' }); };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-gp-add]').forEach((b) => b.addEventListener('click', () => {
+      add(Number(b.dataset.gpAdd));
+      b.classList.remove('is-pop'); void b.offsetWidth; b.classList.add('is-pop');
+    }));
+
+    // Custom amount
+    const open = q<HTMLButtonElement>('[data-gp-open]');
+    const form = q<HTMLFormElement>('[data-gp-form]');
+    const amt = q<HTMLInputElement>('[data-gp-amt]');
+    const err = q('[data-gp-err]');
+    open.addEventListener('click', () => { open.hidden = true; form.hidden = false; amt.focus(); });
+    amt.addEventListener('input', () => (err.hidden = true));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = Number(amt.value.replace(/[$,\s]/g, ''));
+      if (!Number.isFinite(v) || v < 1 || v > 500) { err.hidden = false; amt.focus(); return; }
+      add(Math.round(v * 100) / 100);
+      amt.value = ''; form.hidden = true; open.hidden = false;
+    });
+    amt.addEventListener('keydown', (e) => { if (e.key === 'Escape') { form.hidden = true; open.hidden = false; open.focus(); } });
+
+    q('[data-gp-clear]').addEventListener('click', () => { cart = []; render(true); });
+
+    checkout.addEventListener('click', () => {
+      if (!cart.length) return;
+      q('[data-gp-paid]').textContent = money(cart.reduce((s, c) => s + c.amt, 0));
+      const msgs = q('[data-gp-msgs]');
+      msgs.innerHTML = '';
+      const giftSvg = iconSvg.replace(/width="\d+"/, 'width="14"').replace(/height="\d+"/, 'height="14"');
+      cart.forEach((c, i) => {
+        const m = document.createElement('p');
+        m.className = 'gp__msg';
+        m.style.animationDelay = `${220 + i * 160}ms`;
+        m.innerHTML = `Steel Edge Barbershop: Thanks for your purchase! ${giftSvg} Gift-card ${money(c.amt)}. Code: <u>${code()}</u>`;
+        msgs.appendChild(m);
+      });
+      views.cart.hidden = true; views.done.hidden = false;
+    });
+    q('[data-gp-new]').addEventListener('click', () => { cart = []; render(); views.done.hidden = true; views.cart.hidden = false; });
+    render();
+  });
+</script>

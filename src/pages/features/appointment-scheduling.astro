@@ -1,0 +1,71 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import AppBand from '../../components/AppBand.astro';
+import ScheduleCal from '../../components/features/scheduling/ScheduleCal.astro';
+import ApptList from '../../components/features/scheduling/ApptList.astro';
+import Recurring from '../../components/features/scheduling/Recurring.astro';
+import { APPS } from '../../data/site';
+
+const faq: [string, string][] = [
+  ['Is appointment scheduling included in my plan?', 'Yes. The calendar and appointment scheduling are included on every plan, including the free Online Booking plan.'],
+  ['Can clients book themselves?', 'Yes. Clients book online anytime from your booking link, Google and your socials, and every booking lands straight on your calendar.'],
+  ['Can I manage my calendar from my phone?', 'Yes. The Barber-OS Admin App for iOS and Android has the same calendar, so you can check your day and book clients from anywhere.'],
+  ['Can a barber take another client while a colour processes?', 'Yes. On Solo and Elite, services can have processing and finishing times, so the calendar shows when the barber is free during a service.'],
+  ['Do walk-ins show up on the calendar?', 'Yes. With the Walk-In Management add-on, every walk-in syncs with your appointments, so the calendar always shows your real availability.'],
+];
+---
+
+<FeaturePage
+  slug="appointment-scheduling"
+  title="Appointment Scheduling for Barbershops | Barber-OS"
+  description="One calendar for your whole team: day, 3-day and week views, recurring appointments and a searchable appointment list. Included on every Barber-OS plan."
+  heading="Your Whole Shop On One Calendar"
+  lede="Every booking, break and barber in one place. Clients book online anytime, while you stay in full control of your availability."
+  note="Included on every plan, including the free Online Booking plan."
+  faq={faq}
+  ctaHeading="Fill Every Chair, Every Day"
+>
+  <ScheduleCal slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="list" size={15} /> Appointments</p>
+      <h2 class="h2">Every Appointment, One List</h2>
+      <p class="lede">Find any booking by number or client and see where it stands at a glance. Walk-ins are tagged, so you know how every client came in.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Search by appointment number or client</li>
+        <li><Icon name="check" />Pending, confirmed, completed, canceled and no-show</li>
+        <li><Icon name="check" />Import from your old system, export any time</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <ApptList />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="reminder" size={15} /> Recurring Appointments</p>
+      <h2 class="h2">Book Your Regulars Once</h2>
+      <p class="lede">Set a client’s appointment to repeat and every visit lands on the calendar, so their chair is held before anyone else can take it.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Every visit booked in one go</li>
+        <li><Icon name="check" />Their usual barber and time, held</li>
+        <li><Icon name="check" />Shows on the calendar like any booking</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Recurring />
+    </div>
+  </article>
+
+  <AppBand
+    slot="extra"
+    title="Your Calendar In Your Pocket"
+    text="The Barber-OS Admin App puts the same calendar on your phone, so you can check your day and book clients from anywhere."
+    mark="/img/apps/mark-admin.png"
+    app="Barber-OS Admin App"
+    links={APPS.admin}
+  />
+</FeaturePage>

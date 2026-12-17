@@ -5,7 +5,8 @@ import Footer from '../components/Footer.astro';
 import PlanCards from '../components/PlanCards.astro';
 import Icon from '../components/ui/Icon.astro';
 import { comparison, plans } from '../data/plans';
-import { GET_STARTED } from '../data/site';
+import { GET_STARTED, SITE } from '../data/site';
+import { faqSchema } from '../data/seo';
 
 const cols = [plans.free, plans.solo, plans.elite];
 const faq = [
@@ -18,8 +19,9 @@ const faq = [
 ---
 
 <Base
-  title="Pricing | Barber-OS"
+  title="Pricing & Plans | Barber-OS"
   description="Simple pricing for every barbershop. Online Booking free forever, Solo $29/month and Elite $89/month, with a 7-day free trial."
+  schema={[faqSchema(faq, `${SITE.url}/pricing`)]}
 >
   <Nav />
   <main id="main">
@@ -27,7 +29,7 @@ const faq = [
       <div class="pr-hero__field" aria-hidden="true"><i></i><i></i></div>
       <div class="wrap">
         <div class="section-head section-head--center pr-hero__head">
-          <span class="pill">Our Pricing</span>
+          <span class="pill"><Icon name="tag" size={15} /> Our Pricing</span>
           <h1 class="h1 pr-hero__h">Choose The Plan That Suits You</h1>
           <p class="lede">One system for booking, payments, your team and your stock. Start free, upgrade when your shop grows.</p>
         </div>
@@ -39,7 +41,7 @@ const faq = [
     <section class="section cmp" id="compare">
       <div class="wrap">
         <div class="section-head section-head--center" data-reveal>
-          <span class="pill">Find Your Perfect Plan</span>
+          <span class="pill"><Icon name="star" size={15} /> Find Your Perfect Plan</span>
           <h2 class="h2">Plan Comparison</h2>
           <ul class="legend" aria-label="Legend">
             <li><span class="mark mark--y"><Icon name="check" size={14} /></span>Included</li>
@@ -127,12 +129,6 @@ const faq = [
 </Base>
 
 <style>
-  .pill {
-    display: inline-block; padding: 5px 12px; border-radius: 999px;
-    font-size: 0.875rem; font-weight: 500; color: var(--blue);
-    background: var(--blue-soft); box-shadow: inset 0 0 0 1px rgb(18 109 251 / 0.25);
-  }
-
   .pr-hero { position: relative; isolation: isolate; padding: clamp(56px, 8vw, 104px) 0 clamp(64px, 8vw, 104px); }
   .pr-hero__field { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
   .pr-hero__field i { position: absolute; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); }

@@ -1,0 +1,69 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Kiosk from '../../components/features/walk-in/Kiosk.astro';
+import QueueBoard from '../../components/features/walk-in/QueueBoard.astro';
+import CalendarSync from '../../components/features/walk-in/CalendarSync.astro';
+import AppBand from '../../components/AppBand.astro';
+import { APPS } from '../../data/site';
+
+const faq: [string, string][] = [
+  ['What does Walk-In Management cost?', 'The Walk-In Management Kiosk is an add-on for the Solo and Elite plans at $49 per month, and it starts with a 30-day free trial.'],
+  ['What do I need at the door?', 'A tablet running the Barber-OS Walk-In Kiosk app, available for iPad on the App Store and for Android tablets on Google Play.'],
+  ['How do clients know when it’s their turn?', 'The kiosk shows their place in line and an estimated wait as soon as they check in. They add their mobile number, so the shop can text them when they’re two spots away.'],
+  ['Do walk-ins clash with booked appointments?', 'No. Every walk-in is synced with your appointments, so the queue always reflects your real availability and a barber is never double-booked.'],
+];
+---
+
+<FeaturePage
+  slug="walk-in-management"
+  title="Walk-In Management for Barbershops | Barber-OS"
+  description="A check-in kiosk for your door: walk-ins join the queue, see their place in line and wait time, and every walk-in syncs with your appointment calendar."
+  heading="Never Miss A Walk-In Anymore"
+  lede="Clients tap in on a tablet at your door, join the queue and see their place in line. Every walk-in syncs with your calendar, so the front desk runs itself."
+  note="Add-on for Solo and Elite: $49/month with a 30-day free trial."
+  faq={faq}
+  ctaHeading="Turn Walk-Ins Into A Running Queue"
+>
+  <Kiosk slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="users" size={15} /> Live Queue</p>
+      <h2 class="h2">One Tap And They’re In Line</h2>
+      <p class="lede">Real-time check-in, a live queue and wait times, all in one place. Your team sees who’s in each chair and who’s next, without a clipboard or a “who’s next?”</p>
+      <ul class="checks">
+        <li><Icon name="check" />Walk-ins add themselves the second they arrive</li>
+        <li><Icon name="check" />Clients can ask for a barber or take the first available</li>
+        <li><Icon name="check" />Wait times update as every cut finishes</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <QueueBoard />
+    </div>
+  </article>
+
+  <article class="feature feature--wide" data-reveal>
+    <div class="feature__copy feature__copy--split">
+      <div>
+        <p class="pill feature__tag"><Icon name="calendarCheck" size={15} /> Calendar Sync</p>
+        <h2 class="h2">Fully Synced With Your Calendar</h2>
+      </div>
+      <p class="lede">Every walk-in is automatically synced with your appointments, so your queue always reflects your real availability. Booked clients keep their time, and walk-ins fill the gaps between them.</p>
+    </div>
+    <div class="feature__stage">
+      <CalendarSync />
+    </div>
+  </article>
+
+  <AppBand
+    slot="extra"
+    title="Get The Walk-In Kiosk App"
+    text="Set a tablet at your door and you’re ready. Add-on for Solo and Elite at $49/month, with a 30-day free trial."
+    mark="/img/apps/mark-kiosk.png"
+    accent="217 154 6"
+    app="Walk-In Kiosk"
+    links={APPS.kiosk}
+  />
+</FeaturePage>
+

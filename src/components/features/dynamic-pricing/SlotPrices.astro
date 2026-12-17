@@ -1,0 +1,148 @@
+---
+// The client's time picker, recreated from "Dynamic Pricing 2_2.png": every slot carries its price,
+// with an arrow showing whether it sits above or below the shop's normal rate. Pick a service and
+// a day to see how the same windows price each service. Sample windows and prices.
+import Icon from '../../ui/Icon.astro';
+
+const services = [
+  { id: 'fade', name: 'Skin Fade', price: 40 },
+  { id: 'cut', name: 'Classic Haircut', price: 30 },
+  { id: 'beard', name: 'Beard Trim', price: 20 },
+];
+const days = [
+  { id: 1, short: 'Mon', name: 'Monday' },
+  { id: 2, short: 'Tue', name: 'Tuesday' },
+  { id: 6, short: 'Sat', name: 'Saturday' },
+];
+const windows = [
+  { day: 1, from: 540, to: 720, dir: -1, unit: 'amt', val: 5 },
+  { day: 1, from: 840, to: 900, dir: -1, unit: 'amt', val: 3 },
+  { day: 2, from: 1080, to: 1260, dir: 1, unit: 'pct', val: 10 },
+  { day: 6, from: 660, to: 900, dir: 1, unit: 'pct', val: 15 },
+];
+// The hours shown for each day, so the window edges are in view.
+const hours = { 1: [10, 11, 12, 13, 14, 15, 16, 17], 2: [14, 15, 16, 17, 18, 19, 20, 21], 6: [9, 10, 11, 12, 13, 14, 15, 16] };
+const data = JSON.stringify({ services, days, windows, hours });
+---
+
+<div class="sp" data-sp data-json={data}>
+  <div class="sp__card">
+    <p class="sp__head"><b>Choose A Time</b><small data-day-name></small></p>
+    <div class="sp__chips" role="radiogroup" aria-label="Service" data-svc>
+      {services.map((s, i) => <button type="button" role="radio" aria-checked={String(i === 0)} data-id={s.id}>{s.name}</button>)}
+    </div>
+    <div class="sp__days" role="radiogroup" aria-label="Day" data-days>
+      {days.map((d, i) => <button type="button" role="radio" aria-checked={String(i === 2)} data-d={d.id}>{d.short}</button>)}
+    </div>
+    <div class="sp__list" role="radiogroup" aria-label="Available times" data-list></div>
+    <div class="sp__pay" aria-live="polite">
+      <span><small data-when>Pick a time</small><b class="num" data-pay></b></span>
+      <span class="sp__note"><Icon name="check" size={14} />The price on the slot is the price you pay</span>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Pick a service, a day and a time. Sample windows and prices.</p>
+
+<style is:global>
+  .sp { --s-ink: #101828; --s-ink2: #4a5565; --s-pri: #003242; container-type: inline-size; max-width: 520px; margin: 0 auto; color: var(--s-ink); font-size: 13px; line-height: 1.4; }
+  .sp__card { display: grid; gap: 12px; padding: 16px; border-radius: 18px; background: #fff; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); }
+  .sp__head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .sp__head b { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .sp__head small { color: var(--s-ink2); font-size: 12px; }
+  .sp__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sp__chips button { height: 32px; padding: 0 13px; border: 0; border-radius: 999px; background: #fff; color: var(--s-ink); font: inherit; font-size: 12.5px; box-shadow: inset 0 0 0 1px #d5d8dc; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms var(--ease-out); }
+  .sp__chips [aria-checked='true'] { background: var(--s-pri); color: #fff; box-shadow: none; }
+  .sp__days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 10px; background: #eef1f3; }
+  .sp__days button { height: 32px; border: 0; border-radius: 8px; background: none; color: #4b5257; font: inherit; font-size: 12.5px; font-weight: 500; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out); }
+  .sp__days [aria-checked='true'] { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+  .sp__chips button:active, .sp__days button:active { transform: scale(0.97); }
+  .sp__chips button:focus-visible, .sp__days button:focus-visible, .sp__row:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .sp__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sp__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px; border: 0; border-radius: 12px; background: #fff; color: var(--s-ink); font: inherit; font-size: 13.5px; font-weight: 500; text-align: left; box-shadow: inset 0 0 0 1px #dcdfe2; transition: box-shadow 160ms ease, background-color 160ms ease, transform 160ms var(--ease-out); animation: sp-in 260ms var(--ease-out) both; animation-delay: calc(var(--i) * 20ms); }
+  .sp__row:active { transform: scale(0.97); }
+  .sp__row[aria-checked='true'] { box-shadow: inset 0 0 0 2px var(--s-pri); background: #f5fbfe; }
+  .sp__chip { display: inline-flex; align-items: center; gap: 3px; padding: 4px 9px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #6b7280; }
+  .sp__chip svg { width: 12px; height: 12px; }
+  .sp__chip--lo { color: #0f9d1c; background: #f4fcf3; box-shadow: inset 0 0 0 1px #c6ebcb; }
+  .sp__chip--hi { color: #e11d2e; background: #fff6f6; box-shadow: inset 0 0 0 1px #fbd3d6; }
+  .sp__chip--hi svg { rotate: 180deg; }
+
+  .sp__pay { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding: 12px 14px; border-radius: 12px; background: #f4f6f8; }
+  .sp__pay > span:first-child { display: grid; }
+  .sp__pay small { font-size: 11.5px; color: var(--s-ink2); }
+  .sp__pay b { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; min-height: 1.3em; }
+  .sp__note { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #0b5d50; }
+  @keyframes sp-in { from { opacity: 0; transform: translateY(4px); } }
+  @media (hover: hover) and (pointer: fine) {
+    .sp__row[aria-checked='false']:hover, .sp__chips [aria-checked='false']:hover { box-shadow: inset 0 0 0 1px #9aa0a5; }
+    .sp__days [aria-checked='false']:hover { color: #111; background: rgb(255 255 255 / 0.6); }
+  }
+  @media (prefers-reduced-motion: reduce) { .sp__row { animation: none; } }
+  @container (max-width: 400px) { .sp__list { grid-template-columns: 1fr; } .sp__row { padding: 10px 12px; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type Win = { day: number; from: number; to: number; dir: -1 | 1; unit: 'amt' | 'pct'; val: number };
+  document.querySelectorAll<HTMLElement>('[data-sp]').forEach((root) => {
+    const cfg = JSON.parse(root.dataset.json!) as { services: { id: string; name: string; price: number }[]; days: { id: number; name: string }[]; windows: Win[]; hours: Record<number, number[]> };
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const money = (n: number) => `$${n.toFixed(2)}`;
+    const fmt = (h: number) => `${h % 12 || 12}:00 ${h < 12 ? 'AM' : 'PM'}`;
+    const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
+    let svc = cfg.services[0];
+    let day = 6;
+    let pick: number | null = 12;
+
+    const priceAt = (h: number) => {
+      const w = cfg.windows.find((x) => x.day === day && x.from <= h * 60 && h * 60 < x.to);
+      if (!w) return { p: svc.price, dir: 0 };
+      const d = w.unit === 'amt' ? w.val : (svc.price * w.val) / 100;
+      return { p: Math.max(0, Math.round((svc.price + w.dir * d) * 100) / 100), dir: w.dir };
+    };
+
+    const render = (animate = false) => {
+      $('[data-day-name]').textContent = cfg.days.find((d) => d.id === day)!.name;
+      const hrs = cfg.hours[day];
+      if (pick !== null && !hrs.includes(pick)) pick = null;
+      $('[data-list]').innerHTML = hrs.map((h, i) => {
+        const { p, dir } = priceAt(h);
+        const chip = `<span class="sp__chip${dir ? ` sp__chip--${dir < 0 ? 'lo' : 'hi'}` : ''} num">${dir ? arrow : ''}${money(p)}</span>`;
+        return `<button type="button" role="radio" class="sp__row" style="--i:${i}" aria-checked="${h === pick}" data-h="${h}"><span>${fmt(h)}</span>${chip}</button>`;
+      }).join('');
+      const pay = $('[data-pay]');
+      if (pick === null) { $('[data-when]').textContent = 'Pick a time'; pay.textContent = ''; return; }
+      $('[data-when]').textContent = `${svc.name}, ${cfg.days.find((d) => d.id === day)!.name}, ${fmt(pick)}`;
+      const next = money(priceAt(pick).p);
+      if (animate && pay.textContent !== next) tick(pay);
+      pay.textContent = next;
+    };
+
+    $('[data-svc]').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
+      if (!b) return;
+      svc = cfg.services.find((s) => s.id === b.dataset.id)!;
+      root.querySelectorAll('[data-id]').forEach((n) => n.setAttribute('aria-checked', String(n === b)));
+      render(true);
+    });
+    $('[data-days]').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-d]');
+      if (!b) return;
+      day = Number(b.dataset.d);
+      root.querySelectorAll('[data-d]').forEach((n) => n.setAttribute('aria-checked', String(n === b)));
+      render(true);
+    });
+    $('[data-list]').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-h]');
+      if (!b) return;
+      pick = Number(b.dataset.h);
+      root.querySelectorAll('.sp__row').forEach((n) => n.setAttribute('aria-checked', String(n === b)));
+      const pay = $('[data-pay]');
+      $('[data-when]').textContent = `${svc.name}, ${cfg.days.find((d) => d.id === day)!.name}, ${fmt(pick)}`;
+      pay.textContent = money(priceAt(pick).p);
+      tick(pay);
+    });
+    render();
+  });
+</script>

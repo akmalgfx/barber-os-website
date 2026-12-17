@@ -9,12 +9,18 @@ const links = [
   { href: '/app-download', label: 'App Download' },
   { href: '/contact-us', label: 'Contact' },
 ];
+// Each feature icon is drawn once in a hidden sprite and reused by the desktop menu and the
+// mobile sheet, instead of 60 full copies of the same SVGs in every page's HTML.
+const spriteIcons = [...new Set(featureGroups.flatMap((g) => g.items.map((f) => f.icon)))];
 ---
 
 <header class="nav" data-nav>
+  <svg class="nav__sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    {spriteIcons.map((n) => <symbol id={`fi-${n}`} viewBox="0 0 24 24"><Icon name={n} size={24} /></symbol>)}
+  </svg>
   <div class="wrap nav__in">
     <a href="/" class="nav__logo" aria-label="Barber-OS home">
-      <img src="/img/bos-logo-ink.png" alt="" width="1200" height="135" />
+      <img src="/img/bos-logo-ink.png" alt="" width="480" height="54" />
     </a>
 
     <nav class="nav__links" aria-label="Primary">
@@ -43,7 +49,7 @@ const links = [
             {g.items.map((f) => (
               <li>
                 <a href={featureHref(f.slug)} class="mega__item">
-                  <span class="mega__ico"><Icon name={f.icon} size={24} /></span>
+                  <span class="mega__ico"><svg width="24" height="24" aria-hidden="true"><use href={`#fi-${f.icon}`} /></svg></span>
                   <span class="mega__name">{f.name}</span>
                   {f.tag && <span class:list={['tag', `tag--${f.tag}`]}>{f.tag === 'new' ? 'New' : 'Hot'}</span>}
                 </a>
@@ -63,7 +69,7 @@ const links = [
           <summary>{g.title} <Icon name="chevronDown" size={16} /></summary>
           <div class="sheet__items">
             {g.items.map((f) => (
-              <a href={featureHref(f.slug)}><Icon name={f.icon} size={20} />{f.name}{f.tag && <span class:list={['tag', `tag--${f.tag}`]}>{f.tag === 'new' ? 'New' : 'Hot'}</span>}</a>
+              <a href={featureHref(f.slug)}><svg width="20" height="20" aria-hidden="true"><use href={`#fi-${f.icon}`} /></svg>{f.name}{f.tag && <span class:list={['tag', `tag--${f.tag}`]}>{f.tag === 'new' ? 'New' : 'Hot'}</span>}</a>
             ))}
           </div>
         </details>
@@ -75,6 +81,7 @@ const links = [
 </header>
 
 <style>
+  .nav__sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
   .nav {
     position: sticky; top: 0; z-index: 50;
     background: rgb(248 248 248 / 0.78);

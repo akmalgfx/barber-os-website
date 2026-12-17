@@ -1,0 +1,97 @@
+---
+// Rebook Reminder. The reminder text arrives with a booking link; tapping it books Jordan into an
+// open chair on the shop's calendar. Sample client, calendar and message.
+import Icon from '../../ui/Icon.astro';
+
+// 1 = booked already, 0 = open. Columns are the next four days.
+const grid = [
+  [1, 1, 0, 1],
+  [1, 0, 1, 1],
+  [0, 1, 1, 0],
+  [1, 1, 0, 1],
+];
+const data = JSON.stringify({ grid });
+---
+
+<div class="rf" data-rf data-json={data}>
+  <div class="rf__msg">
+    <p class="rf__from"><span class="rf__av" aria-hidden="true">SE</span>Steel Edge Barbershop</p>
+    <p class="rf__sms">Hi Jordan, thanks for coming in. Ready for your next cut? Book your next appointment with Steel Edge Barbershop in a few taps.
+      <button type="button" class="rf__link" data-book>steeledge.example/book</button></p>
+  </div>
+
+  <div class="rf__cal app" aria-label="Shop calendar, next four days">
+    <div class="rf__calh"><b>Calendar</b><span class="rf__tag" data-tag hidden><Icon name="check" size={13} />Jordan Booked</span></div>
+    <div class="rf__grid" role="grid" data-grid></div>
+  </div>
+
+  <button type="button" class="rf__reset" data-reset hidden>Replay</button>
+</div>
+<p class="demo-note">Tap the link in the text to book Jordan into an open chair. Sample client and calendar.</p>
+
+<style is:global>
+  .rf { --f-pri: #003242; container-type: inline-size; display: grid; gap: 12px; max-width: 440px; margin: 0 auto; font-size: 13px; line-height: 1.4; color: #101828; }
+  .rf__msg { display: grid; gap: 6px; }
+  .rf__from { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #6b7280; }
+  .rf__av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--app); color: #fff; font-size: 9px; font-weight: 700; }
+  .rf__sms { max-width: 92%; padding: 11px 14px; border-radius: 18px 18px 18px 6px; background: #0d2329; color: #f1f5f6; font-size: 12.5px; }
+  .rf__link { display: block; margin-top: 6px; padding: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; text-align: left; transition: opacity 150ms ease, transform 160ms var(--ease-out); }
+  .rf__link:active { transform: scale(0.97); }
+  .rf__link:disabled { opacity: 0.55; text-decoration: none; }
+  .rf__link:focus-visible, .rf__reset:focus-visible { outline: 2px solid #8fd8f0; outline-offset: 3px; border-radius: 4px; }
+  .rf__cal { padding: 12px; display: grid; gap: 10px; }
+  .rf__calh { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; }
+  .rf__calh b { font-size: 13.5px; }
+  .rf__tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: var(--app-mint); color: #0b5d50; font-size: 11.5px; font-weight: 600; animation: rf-in 300ms var(--ease-out) both; }
+  .rf__tag[hidden] { display: none; }
+  .rf__grid { display: grid; grid-template-columns: 52px repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .rf__h { text-align: center; font-size: 11px; font-weight: 600; color: #4a5565; padding-bottom: 2px; }
+  .rf__h small { display: block; font-weight: 500; color: #8a93a0; }
+  .rf__t { font-size: 10.5px; color: #8a93a0; align-self: center; text-align: right; padding-right: 6px; }
+  .rf__s { height: 44px; border-radius: 6px; display: grid; place-items: center; font-size: 10.5px; line-height: 1.25; text-align: center; padding: 2px; overflow: hidden; }
+  .rf__s--b { background: var(--appt); box-shadow: inset 3px 0 0 var(--appt-edge); color: #0a3342; }
+  .rf__s--o { background: #fafbfc; box-shadow: inset 0 0 0 1px #e1e5e8; color: #b0b6bd; }
+  .rf__s--new { background: #c9f1d9; box-shadow: inset 3px 0 0 #16a34a; color: #0b4a29; font-weight: 700; animation: rf-pop 420ms var(--ease-out) both; }
+  .rf__reset { justify-self: center; height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: #101828; font: inherit; font-size: 12.5px; font-weight: 600; box-shadow: inset 0 0 0 1px #d5d8dc; transition: transform 160ms var(--ease-out); }
+  .rf__reset[hidden] { display: none; }
+  .rf__reset:active { transform: scale(0.97); }
+  @keyframes rf-pop { 0% { transform: scale(0.7); opacity: 0; } 65% { transform: scale(1.06); } }
+  @keyframes rf-in { from { opacity: 0; transform: translateY(-3px); } }
+  @media (hover: hover) and (pointer: fine) { .rf__link:hover:not(:disabled) { opacity: 0.8; } }
+  @media (prefers-reduced-motion: reduce) { .rf__s--new, .rf__tag { animation: none; } }
+  @container (max-width: 380px) { .rf__grid { grid-template-columns: 44px repeat(4, minmax(0, 1fr)); gap: 3px; } .rf__s { font-size: 9.5px; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-rf]').forEach((root) => {
+    const { grid } = JSON.parse(root.dataset.json!) as { grid: number[][] };
+    const rows = ['10:00 AM', '11:00 AM', '12:00 PM', '1:00 PM'];
+    const names = [['Marcus B.', 'Omar H.', 'Noah K.'], ['Luca R.', 'Andre L.', 'Sam C.'], ['Leo M.', 'Emma S.', 'Chris Y.'], ['Tyler R.', 'Jamal A.', 'Zoey L.']];
+    const link = root.querySelector<HTMLButtonElement>('[data-book]')!;
+    const tag = root.querySelector<HTMLElement>('[data-tag]')!;
+    const reset = root.querySelector<HTMLElement>('[data-reset]')!;
+    const gridEl = root.querySelector<HTMLElement>('[data-grid]')!;
+    const days = [1, 2, 3, 4].map((n) => { const d = new Date(); d.setDate(d.getDate() + n); return d; });
+    const target = { c: 1, r: 1 }; // the open chair Jordan lands in
+    let booked = false;
+
+    const render = () => {
+      let h = '<span></span>' + days.map((d) => `<span class="rf__h">${d.toLocaleDateString('en-US', { weekday: 'short' })}<small>${d.getDate()}</small></span>`).join('');
+      rows.forEach((t, r) => {
+        h += `<span class="rf__t">${t.replace(':00', '')}</span>`;
+        days.forEach((_, c) => {
+          if (booked && c === target.c && r === target.r) h += '<span class="rf__s rf__s--new">Jordan L.</span>';
+          else if (grid[c][r]) h += `<span class="rf__s rf__s--b">${names[c][(r + c) % 3]}</span>`;
+          else h += '<span class="rf__s rf__s--o">Open</span>';
+        });
+      });
+      gridEl.innerHTML = h;
+      tag.hidden = !booked;
+      link.disabled = booked;
+      reset.hidden = !booked;
+    };
+    link.addEventListener('click', () => { booked = true; render(); });
+    reset.addEventListener('click', () => { booked = false; render(); link.focus({ preventScroll: true }); });
+    render();
+  });
+</script>

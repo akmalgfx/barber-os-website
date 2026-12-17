@@ -1,0 +1,370 @@
+---
+// Blast Campaigns, end to end. Recreated from "Blast Campaign - Build Campaigns Your Way.png"
+// (steps Set up, Content and Review & Send; the email blocks Title, Image, Header, Paragraph,
+// Button and Offer; the footer) and "Blast Campaign - Text That Gets Reads.png" (the text, with
+// "Text STOP to unsubscribe."). Set up a campaign, edit it, review it and send it.
+// Sample shop and copy. Nothing is actually sent.
+import Icon from '../../ui/Icon.astro';
+
+const blocks = [
+  { id: 'title', name: 'Title' },
+  { id: 'image', name: 'Image' },
+  { id: 'header', name: 'Header' },
+  { id: 'paragraph', name: 'Paragraph' },
+  { id: 'button', name: 'Button' },
+  { id: 'offer', name: 'Offer' },
+];
+const icons: Record<string, string> = {
+  title: '<path d="M4 20 12 4l8 16M7.5 14h9"/>',
+  image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  header: '<path d="M6 4v16M18 4v16M6 12h12"/>',
+  paragraph: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+};
+const data = JSON.stringify({
+  name: 'Holiday Special',
+  title: 'Holiday Specials Are Here',
+  header: 'Treat Yourself This Season',
+  paragraph: 'Book a fresh cut before the holidays and use the offer below at checkout.',
+  button: 'Book Now',
+  offerTitle: '20% Off',
+  offerDesc: 'Skin Fade or Classic Haircut',
+  offerValid: 'Valid until December 31 for new and returning clients.',
+  sms: 'Happy holidays from Steel Edge Barbershop! This season we’re offering exclusive discounts and special promotions just for you. Book now at steeledge.example/book',
+});
+---
+
+<div class="bc" data-bc data-json={data}>
+  <div class="bc__app" data-step="1">
+    <header class="bc__top">
+      <nav class="bc__steps" aria-label="Campaign steps">
+        <button type="button" data-go="1" aria-current="step"><i>1</i><span>Set Up</span></button>
+        <button type="button" data-go="2" disabled><i>2</i><span>Content</span></button>
+        <button type="button" data-go="3" disabled><i>3</i><span>Review &amp; Send</span></button>
+      </nav>
+      <div class="bc__acts">
+        <span class="bc__dots" aria-hidden="true"><Icon name="more" size={16} /></span>
+        <button type="button" class="app-btn bc__next" data-next>Continue</button>
+      </div>
+    </header>
+
+    <!-- 1. Set up -->
+    <section class="bc__pane bc__setup" data-pane="setup" aria-label="Set up">
+      <div class="bc__card">
+        <p class="bc__h">Set Up Your Campaign</p>
+        <label class="bc__f"><span>Campaign name</span><input type="text" data-in="name" maxlength="40" autocomplete="off" /></label>
+        <div class="bc__f"><span id="bc-ch">Send as</span>
+          <div class="bc__chan" role="radiogroup" aria-labelledby="bc-ch" data-chan>
+            <button type="button" role="radio" aria-checked="true" data-v="email"><Icon name="mail" size={20} /><b>Email</b><small>Build it from blocks</small></button>
+            <button type="button" role="radio" aria-checked="false" data-v="text"><Icon name="chat" size={20} /><b>Text</b><small>Write a short message</small></button>
+          </div>
+        </div>
+        <p class="bc__err" data-err role="alert"></p>
+      </div>
+    </section>
+
+    <!-- 2 + 3. Content and review share the canvas -->
+    <div class="bc__work" data-pane="work" hidden>
+      <div class="bc__canvas" data-canvas>
+        <div class="bc__mail" data-mail>
+          <h3 class="bc__t" data-blk="title" data-out="title"></h3>
+          <div class="bc__img" data-blk="image" aria-label="Image placeholder"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons.image}></svg></div>
+          <h4 class="bc__hd" data-blk="header" data-out="header"></h4>
+          <p class="bc__p" data-blk="paragraph" data-out="paragraph"></p>
+          <div class="bc__btnw" data-blk="button"><span class="bc__btn" data-out="button"></span></div>
+          <div class="bc__offer" data-blk="offer"><b data-out="offerTitle"></b><strong data-out="offerDesc"></strong><small data-out="offerValid"></small></div>
+          <p class="bc__foot"><span>You’re receiving this email from Steel Edge Barbershop <u>Unsubscribe</u> to opt out of future communications.</span><span class="bc__pw">Powered by <img src="/img/bos-logo-ink.png" alt="Barber-OS" width="480" height="54" /></span></p>
+        </div>
+        <div class="bc__sms" data-sms hidden>
+          <p class="bc__bub"><span data-out="sms"></span><br /><br />Text STOP to unsubscribe.</p>
+        </div>
+      </div>
+
+      <aside class="bc__panel" data-panel="content" aria-label="Edit content">
+        <div data-edit-email>
+          <p class="bc__h bc__h--s">Edit Email Content</p>
+          <ul class="bc__blocks" role="radiogroup" aria-label="Email blocks" data-blocks>
+            {blocks.map((b, i) => (
+              <li role="none">
+                <button type="button" role="radio" aria-checked={String(i === 0)} data-b={b.id}>
+                  {icons[b.id] ? <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[b.id]}></svg>
+                    : <Icon name={b.id === 'button' ? 'link' : 'tag'} size={18} />}
+                  {b.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div class="bc__ed" data-ed aria-live="polite"></div>
+        </div>
+        <div data-edit-text hidden>
+          <p class="bc__h bc__h--s">Edit Text Message</p>
+          <label class="bc__f"><span>Message</span><textarea rows="6" maxlength="320" data-in="sms"></textarea></label>
+          <p class="bc__count"><span class="num" data-count></span> characters. Text STOP to unsubscribe is added at the end.</p>
+        </div>
+      </aside>
+
+      <aside class="bc__panel" data-panel="review" aria-label="Review" hidden>
+        <p class="bc__h bc__h--s">Review Your Campaign</p>
+        <dl class="bc__sum">
+          <div><dt>Campaign</dt><dd data-r-name></dd></div>
+          <div><dt>Sent as</dt><dd data-r-chan></dd></div>
+          <div><dt>From</dt><dd>Steel Edge Barbershop</dd></div>
+        </dl>
+        <p class="bc__tip"><Icon name="check" size={15} /><span>Check the preview, then press Send Campaign.</span></p>
+      </aside>
+    </div>
+
+    <!-- Sent -->
+    <section class="bc__pane bc__done" data-pane="sent" hidden aria-live="polite">
+      <i class="bc__tick"><Icon name="check" size={30} /></i>
+      <b>Campaign Sent</b>
+      <p data-done-text></p>
+      <button type="button" class="app-btn bc__again" data-again>Create Another</button>
+    </section>
+  </div>
+</div>
+<p class="demo-note">Set up a campaign, edit its content and send it. Nothing is actually sent. Sample shop and copy.</p>
+
+<style is:global>
+  .bc { --b-ink: #101828; --b-ink2: #4a5565; --b-pri: #003242; --b-line: #e4e6e8; container-type: inline-size; max-width: 1040px; margin: 0 auto; text-align: left; }
+  .bc__app { border-radius: 22px; overflow: hidden; background: #fff; box-shadow: var(--shadow-float), 0 0 0 1px rgb(0 0 0 / 0.06); color: var(--b-ink); font-size: 13px; line-height: 1.4; }
+  .bc__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--b-line); }
+  .bc__steps { display: flex; justify-content: center; gap: clamp(8px, 4cqi, 56px); min-width: 0; }
+  .bc__steps button { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px; border: 0; background: none; color: #8a8d90; font: inherit; font-size: 13px; border-radius: 8px; transition: color 180ms ease, transform 160ms var(--ease-out); }
+  .bc__steps button:active:not(:disabled) { transform: scale(0.97); }
+  .bc__steps button:disabled { cursor: default; }
+  .bc__steps i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #8a8d90; color: #fff; font-style: normal; font-size: 12px; font-weight: 600; transition: background-color 220ms ease; }
+  .bc__steps button:not(:disabled) { color: var(--b-ink); }
+  .bc__steps button:not(:disabled) i { background: var(--b-pri); }
+  .bc__steps button[aria-current='step'] { font-weight: 600; }
+  .bc__steps button:focus-visible, .bc__next:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .bc__acts { display: flex; align-items: center; gap: 8px; }
+  .bc__dots { width: 34px; height: 34px; border-radius: 6px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px #d6d8da; }
+  .bc__next { height: 34px; padding: 0 16px; }
+
+  .bc__pane[hidden], .bc__work[hidden], .bc__panel[hidden] { display: none; }
+  .bc__pane { min-height: 520px; display: grid; align-content: center; justify-items: center; padding: 28px 16px; animation: bc-in 280ms var(--ease-out) both; }
+  .bc__card { width: min(460px, 100%); display: grid; gap: 16px; }
+  .bc__h { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .bc__h--s { font-size: 16px; margin-bottom: 12px; }
+  .bc__f { display: grid; gap: 5px; }
+  .bc__f > span { font-size: 12.5px; font-weight: 600; color: #1689b5; }
+  .bc__f input, .bc__f textarea, .bc__ed input, .bc__ed textarea { width: 100%; padding: 0 13px; height: 42px; border: 0; border-radius: 10px; background: #fff; color: var(--b-ink); font: inherit; font-size: 14px; font-weight: 400; box-shadow: inset 0 0 0 1px #d0d3d6; transition: box-shadow 160ms ease; }
+  .bc__f textarea, .bc__ed textarea { height: auto; padding: 11px 13px; resize: none; line-height: 1.45; }
+  .bc__f input:focus-visible, .bc__f textarea:focus-visible, .bc__ed input:focus-visible, .bc__ed textarea:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--b-pri); }
+  .bc__f.is-bad input { box-shadow: inset 0 0 0 2px var(--danger); }
+  .bc__err { color: var(--danger); font-size: 12px; }
+  .bc__err:empty { display: none; }
+  .bc__chan { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bc__chan button { display: grid; justify-items: start; gap: 2px; padding: 14px; border: 0; border-radius: 14px; background: #fff; color: var(--b-ink); font: inherit; text-align: left; box-shadow: inset 0 0 0 1px #d0d3d6; transition: box-shadow 180ms ease, background-color 180ms ease, transform 160ms var(--ease-out); }
+  .bc__chan button svg { color: var(--b-pri); margin-bottom: 6px; }
+  .bc__chan b { font-size: 14px; }
+  .bc__chan small { font-size: 12px; color: #6b7280; }
+  .bc__chan button:active { transform: scale(0.97); }
+  .bc__chan [aria-checked='true'] { background: #f5fbfe; box-shadow: inset 0 0 0 2px var(--b-pri); }
+  .bc__chan button:focus-visible, .bc__blocks button:focus-visible, .bc__again:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .bc__work { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 560px; }
+  .bc__canvas { background: #f8f8f8; padding: 22px; display: grid; align-content: start; justify-items: center; min-width: 0; max-height: 680px; overflow-y: auto; scrollbar-width: thin; }
+  .bc__panel { padding: 18px; border-left: 1px solid var(--b-line); min-width: 0; animation: bc-in 280ms var(--ease-out) both; }
+  .bc__mail { width: min(440px, 100%); background: #fff; border-radius: 12px; padding: 22px 14px 14px; display: grid; gap: 14px; text-align: center; justify-items: stretch; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+  .bc__mail > [data-blk] { border-radius: 10px; transition: box-shadow 180ms ease, background-color 180ms ease; cursor: pointer; }
+  .bc__work:not(.is-review) .bc__mail [data-blk].is-sel { box-shadow: 0 0 0 2px #1e9fd0; }
+  .bc__work.is-review .bc__mail > [data-blk] { cursor: default; }
+  .bc__t { font-size: clamp(24px, 4.6cqi, 30px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; padding: 6px 8px; margin: 0; }
+  .bc__img { height: 140px; display: grid; place-items: center; background: #f8f8f8; color: #1d2023; }
+  .bc__hd { font-size: 17px; font-weight: 700; margin: 0; padding: 2px 8px; }
+  .bc__p { font-size: 14px; margin: 0; padding: 2px 12px; }
+  .bc__btnw { padding: 2px 0; }
+  .bc__btn { display: inline-grid; place-items: center; height: 36px; padding: 0 20px; border-radius: 8px; background: var(--b-pri); color: #fff; font-size: 13px; font-weight: 500; }
+  .bc__offer { display: grid; gap: 6px; padding: 22px 14px; background: #f0fbff; color: var(--b-pri); border-radius: 10px; }
+  .bc__offer b { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .bc__offer strong { font-size: 18px; font-weight: 700; }
+  .bc__offer small { font-size: 12px; }
+  .bc__foot { display: grid; gap: 8px; justify-items: center; margin: 10px 0 0; font-size: 10.5px; color: #6b7280; padding: 0 10px; }
+  .bc__foot u { text-underline-offset: 2px; }
+  .bc__pw { display: flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: #8a9196; }
+  .bc__pw img { height: 11px; width: auto; filter: grayscale(1); opacity: 0.6; }
+  .bc__mail [data-out]:empty::before { content: attr(data-ph); color: #b0b4b8; }
+
+  .bc__sms { width: min(340px, 100%); padding-top: 24px; animation: bc-in 280ms var(--ease-out) both; }
+  .bc__mail[hidden], .bc__sms[hidden], [data-edit-text][hidden], [data-edit-email][hidden] { display: none; }
+  .bc__bub { position: relative; padding: 16px 18px; border-radius: 24px 24px 24px 6px; background: linear-gradient(#001f29, #00141b); color: #fff; font-size: 14.5px; line-height: 1.45; box-shadow: 0 10px 22px -12px rgb(0 0 0 / 0.5); text-align: left; overflow-wrap: anywhere; }
+
+  .bc__blocks { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+  .bc__blocks button { width: 100%; display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px; border: 0; border-radius: 9px; background: #fff; color: var(--b-ink); font: inherit; font-size: 14px; text-align: left; box-shadow: inset 0 0 0 1px #d0d3d6; transition: box-shadow 160ms ease, background-color 160ms ease, transform 160ms var(--ease-out); }
+  .bc__blocks button:active { transform: scale(0.98); }
+  .bc__blocks [aria-checked='true'] { background: #f5fbfe; box-shadow: inset 0 0 0 1.5px var(--b-pri); }
+  .bc__ed { display: grid; gap: 10px; animation: bc-in 240ms var(--ease-out) both; }
+  .bc__ed label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: #1689b5; }
+  .bc__ed .bc__note { font-size: 12.5px; color: var(--b-ink2); padding: 10px 12px; border-radius: 9px; background: #f4f6f8; }
+  .bc__count { margin-top: 8px; font-size: 11.5px; color: #6b7280; }
+
+  .bc__sum { margin: 0 0 14px; display: grid; gap: 0; }
+  .bc__sum div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #eef0f2; }
+  .bc__sum div:first-child { border-top: 0; }
+  .bc__sum dt { color: var(--b-ink2); }
+  .bc__sum dd { margin: 0; font-weight: 600; text-align: right; }
+  .bc__tip { display: flex; gap: 8px; padding: 10px 12px; border-radius: 9px; background: var(--app-mint); color: #0b5d50; font-size: 12.5px; }
+  .bc__tip svg { flex: none; margin-top: 2px; }
+
+  .bc__done { gap: 8px; text-align: center; }
+  .bc__tick { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; background: #16a34a; color: #fff; animation: bc-pop 420ms var(--ease-out) both; }
+  .bc__done > b { font-size: 22px; font-weight: 700; margin-top: 8px; letter-spacing: -0.02em; }
+  .bc__done p { color: var(--b-ink2); max-width: 34ch; }
+  .bc__again { margin-top: 10px; height: 38px; padding: 0 20px; }
+
+  @keyframes bc-in { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes bc-pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.08); } }
+  @media (hover: hover) and (pointer: fine) {
+    .bc__chan [aria-checked='false']:hover, .bc__blocks [aria-checked='false']:hover { box-shadow: inset 0 0 0 1px #9aa0a5; }
+    .bc__work:not(.is-review) .bc__mail [data-blk]:not(.is-sel):hover { box-shadow: 0 0 0 1.5px #bfe3f1; }
+    .bc__next:hover { opacity: 0.92; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bc__pane, .bc__panel, .bc__ed, .bc__sms, .bc__tick { animation: none; } }
+
+  @container (max-width: 820px) {
+    .bc__work { grid-template-columns: 1fr; }
+    .bc__panel { border-left: 0; border-top: 1px solid var(--b-line); }
+    .bc__canvas { max-height: none; }
+  }
+  @container (max-width: 520px) {
+    .bc__steps button:not([aria-current='step']) span { display: none; }
+    .bc__steps { gap: 6px; justify-content: flex-start; }
+    .bc__dots { display: none; }
+    .bc__chan { grid-template-columns: 1fr; }
+    .bc__canvas { padding: 14px 10px; }
+  }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type S = Record<string, string>;
+  document.querySelectorAll<HTMLElement>('[data-bc]').forEach((root) => {
+    const st = JSON.parse(root.dataset.json!) as S;
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const app = $('.bc__app');
+    const next = $('[data-next]');
+    const err = $('[data-err]');
+    let step = 1;
+    let max = 1;
+    let chan: 'email' | 'text' = 'email';
+    let sel = 'title';
+
+    const fields: Record<string, { label: string; kind: 'input' | 'area'; key: string; ph: string }[]> = {
+      title: [{ label: 'Title', kind: 'input', key: 'title', ph: 'Your Title Here' }],
+      image: [],
+      header: [{ label: 'Header', kind: 'input', key: 'header', ph: 'Your Header Here' }],
+      paragraph: [{ label: 'Paragraph', kind: 'area', key: 'paragraph', ph: 'Enter your campaign paragraph here' }],
+      button: [{ label: 'Button label', kind: 'input', key: 'button', ph: 'Button' }],
+      offer: [
+        { label: 'Title', kind: 'input', key: 'offerTitle', ph: 'Title' },
+        { label: 'Description', kind: 'input', key: 'offerDesc', ph: 'Description' },
+        { label: 'Validity and eligibility criteria', kind: 'area', key: 'offerValid', ph: 'Validity and eligibility criteria' },
+      ],
+    };
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+    const out = () => {
+      root.querySelectorAll<HTMLElement>('[data-out]').forEach((el) => {
+        const k = el.dataset.out!;
+        el.textContent = st[k] || '';
+      });
+      // Placeholders from the real editor when a field is cleared
+      const ph: S = { title: 'Your Title Here', header: 'Your Header Here', paragraph: 'Enter your campaign paragraph here', button: 'Button', offerTitle: 'Title', offerDesc: 'Description', offerValid: 'Validity and eligibility criteria', sms: 'Write your message' };
+      root.querySelectorAll<HTMLElement>('[data-out]').forEach((el) => { el.dataset.ph = ph[el.dataset.out!] || ''; });
+      $('[data-count]').textContent = String(st.sms.length);
+    };
+
+    const renderEditor = () => {
+      const f = fields[sel];
+      $('[data-ed]').innerHTML = f.length
+        ? f.map((x) => `<label>${x.label}${x.kind === 'area'
+          ? `<textarea rows="3" data-f="${x.key}" placeholder="${esc(x.ph)}">${esc(st[x.key] || '')}</textarea>`
+          : `<input type="text" data-f="${x.key}" value="${esc(st[x.key] || '')}" placeholder="${esc(x.ph)}" autocomplete="off" />`}</label>`).join('')
+        : '<p class="bc__note">The image sits under your title. Add a photo of your shop or a fresh cut to give the email some life.</p>';
+      root.querySelectorAll('[data-b]').forEach((b) => b.setAttribute('aria-checked', String((b as HTMLElement).dataset.b === sel)));
+      root.querySelectorAll('[data-blk]').forEach((b) => b.classList.toggle('is-sel', (b as HTMLElement).dataset.blk === sel));
+    };
+
+    const show = (n: number) => {
+      step = n;
+      max = Math.max(max, n);
+      app.dataset.step = String(n);
+      const text = chan === 'text';
+      $('[data-pane="setup"]').hidden = n !== 1;
+      const work = $('[data-pane="work"]');
+      work.hidden = n === 1 || n === 4;
+      work.classList.toggle('is-review', n === 3);
+      $('[data-pane="sent"]').hidden = n !== 4;
+      $('[data-panel="content"]').hidden = n !== 2;
+      $('[data-panel="review"]').hidden = n !== 3;
+      $('[data-mail]').hidden = text;
+      $('[data-sms]').hidden = !text;
+      $('[data-edit-email]').hidden = text;
+      $('[data-edit-text]').hidden = !text;
+      root.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => {
+        const k = Number(b.dataset.go);
+        b.disabled = k > max || n === 4;
+        if (k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      $('.bc__top').style.display = n === 4 ? 'none' : '';
+      next.textContent = n === 3 ? 'Send Campaign' : 'Continue';
+      if (n === 3) {
+        $('[data-r-name]').textContent = st.name;
+        $('[data-r-chan]').textContent = text ? 'Text message' : 'Email';
+      }
+    };
+
+    root.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      const key = t.dataset.f || t.dataset.in;
+      if (!key) return;
+      st[key] = t.value;
+      if (key === 'name') { t.closest('.bc__f')?.classList.remove('is-bad'); err.textContent = ''; }
+      out();
+    });
+
+    $('[data-chan]').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-v]');
+      if (!b) return;
+      chan = b.dataset.v as 'email' | 'text';
+      root.querySelectorAll('[data-chan] button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    });
+
+    const pickBlock = (id: string) => { sel = id; renderEditor(); };
+    $('[data-blocks]').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-b]');
+      if (b) pickBlock(b.dataset.b!);
+    });
+    $('[data-mail]').addEventListener('click', (e) => {
+      if (step !== 2) return;
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-blk]');
+      if (b) pickBlock(b.dataset.blk!);
+    });
+
+    root.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.go))));
+
+    next.addEventListener('click', () => {
+      if (step === 1) {
+        if (!st.name.trim()) {
+          $('[data-in="name"]').closest('.bc__f')!.classList.add('is-bad');
+          err.textContent = 'Give your campaign a name.';
+          $<HTMLInputElement>('[data-in="name"]').focus({ preventScroll: true });
+          return;
+        }
+        show(2);
+        renderEditor();
+      } else if (step === 2) show(3);
+      else if (step === 3) {
+        $('[data-done-text]').textContent = `“${st.name}” is ready as a ${chan === 'text' ? 'text message' : 'email'}. This is a demo, so nothing was actually sent.`;
+        show(4);
+      }
+    });
+
+    $('[data-again]').addEventListener('click', () => { max = 1; show(1); tick(next); });
+
+    $<HTMLInputElement>('[data-in="name"]').value = st.name;
+    $<HTMLTextAreaElement>('[data-in="sms"]').value = st.sms;
+    out(); renderEditor(); show(1);
+  });
+</script>

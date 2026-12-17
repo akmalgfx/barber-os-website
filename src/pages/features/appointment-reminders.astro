@@ -1,0 +1,61 @@
+---
+import FeaturePage from '../../layouts/FeaturePage.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Preview from '../../components/features/reminders/Preview.astro';
+import Send from '../../components/features/reminders/Send.astro';
+import PlanTabs from '../../components/features/reminders/PlanTabs.astro';
+
+const faq: [string, string][] = [
+  ['Which plans include Appointment Reminders?', 'Every plan. Appointment Reminders are included on the free Online Booking plan, the Solo plan and the Elite plan.'],
+  ['How are reminders sent?', 'Automatically, by SMS and email. Nothing for you or your team to send by hand.'],
+  ['What does a reminder say?', 'It confirms the day, time, barber and services, and gives clients a link to manage their appointment. If you’ve set a notice policy, it reminds them to give notice for any changes.'],
+  ['Do reminders help reduce no-shows?', 'They keep clients on track and showing up on time. For stronger protection, No-Show Protection on the Solo and Elite plans adds a cancellation policy and a card on file.'],
+  ['Is there a link to manage the appointment?', 'Yes. Messages include a link for clients to manage their appointment.'],
+  ['Can I message clients myself as well?', 'Yes. Two-Way Messaging, on the Solo and Elite plans, lets you send and receive client messages from your dashboard.'],
+];
+---
+
+<FeaturePage
+  slug="appointment-reminders"
+  title="Appointment Reminders for Barbershops | Barber-OS"
+  description="Automatic SMS and email reminders keep clients on track and showing up on time. Included on every Barber-OS plan, including the free plan."
+  heading="Reminders That Keep Clients On Time"
+  lede="Automatic reminders by SMS and email, so clients stay on track and show up on time."
+  note="Included on every plan, including the free Online Booking plan."
+  faq={faq}
+  ctaHeading="Fill Your Chairs, Not Your Inbox"
+>
+  <Preview slot="demo" />
+
+  <article class="feature" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="reminder" size={15} /> SMS And Email</p>
+      <h2 class="h2">Sent For You, Every Time</h2>
+      <p class="lede">The moment a client books, Barber-OS sends the message for you by SMS and by email. Barber, services, day and time are all in it, with a link to manage the appointment.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Automatic by SMS and by email</li>
+        <li><Icon name="check" />Day, time, barber and services in every message</li>
+        <li><Icon name="check" />A link for clients to manage their appointment</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <Send />
+    </div>
+  </article>
+
+  <article class="feature feature--flip" data-reveal>
+    <div class="feature__copy">
+      <p class="pill feature__tag"><Icon name="calendarCheck" size={15} /> Every Plan</p>
+      <h2 class="h2">Reminders From Day One</h2>
+      <p class="lede">Appointment Reminders come with every Barber-OS plan, including the free Online Booking plan. As you grow, Solo and Elite add messaging, no-show protection and more.</p>
+      <ul class="checks">
+        <li><Icon name="check" />On the free, Solo and Elite plans</li>
+        <li><Icon name="check" />Appointment-related automations included</li>
+        <li><Icon name="check" />Add two-way messaging and reviews on Solo and Elite</li>
+      </ul>
+    </div>
+    <div class="feature__stage">
+      <PlanTabs />
+    </div>
+  </article>
+</FeaturePage>

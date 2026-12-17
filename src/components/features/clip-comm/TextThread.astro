@@ -1,0 +1,158 @@
+---
+// Text Responses: a client's text thread in the Barber-OS dashboard, recreated from
+// "Clip AI Text Responses.png". With Auto Reply on, Clip AI answers every incoming text and the reply is
+// labelled "Sent by AI Assistant". Switch it off and texts wait for you. Sample client and shop.
+import Icon from '../../ui/Icon.astro';
+
+const asks = [
+  { id: 'sat', q: 'Hi, are you open this Saturday?', a: 'Hi! Yes, we’re open on Saturday. Would you like me to book you in?' },
+  { id: 'thu', q: 'Can I move my appointment to Thursday?', a: 'Of course! What time works for you on Thursday?' },
+  { id: 'walk', q: 'Do you take walk-ins?', a: 'Yes, when there’s a gap in the schedule. Want me to check what’s open today?' },
+];
+const data = JSON.stringify(asks);
+const AV = 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0';
+---
+
+<div class="tt" data-thread data-json={data}>
+  <div class="tt__win app">
+    <header class="tt__head">
+      <span class="tt__back" aria-hidden="true"><Icon name="chevronLeft" size={16} /></span>
+      <b>Guest 1024</b>
+      <label class="tt__auto">
+        <span id="tt-auto">Auto Reply</span>
+        <button type="button" class="tt__switch" role="switch" aria-checked="true" aria-labelledby="tt-auto" data-auto><i></i></button>
+      </label>
+    </header>
+    <ol class="tt__log" data-log aria-live="polite">
+      <li class="tt__day">Today</li>
+      <li class="tt__row tt__row--in">
+        <span class="tt__av"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d={AV} /></svg></span>
+        <span class="tt__col"><span class="tt__meta"><b>Guest 1024</b> 11:46 AM</span><span class="tt__b">Hello, I was wondering if you would be able to change my appointment to June 15 instead. Same time.</span></span>
+      </li>
+      <li class="tt__row tt__row--out">
+        <span class="tt__col"><span class="tt__meta"><b>Clip AI</b> 11:46 AM</span><span class="tt__b">Of course! Can I get your first name, last name and phone number?</span><span class="tt__by">Sent by AI Assistant</span></span>
+        <span class="tt__av tt__av--bot"><Icon name="bot" size={17} /></span>
+      </li>
+    </ol>
+    <footer class="tt__foot" aria-hidden="true">
+      <span class="tt__in">Send via text message</span>
+      <span class="tt__send"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z" /><path d="M22 2 11 13" /></svg></span>
+    </footer>
+  </div>
+
+  <div class="tt__try" role="group" aria-label="Simulate a client text">
+    <p>Simulate a text from the client</p>
+    <div class="tt__chips" data-chips>
+      {asks.map((a) => <button type="button" data-ask={a.id}>{a.q}</button>)}
+    </div>
+  </div>
+</div>
+<p class="demo-note">Tap a text to send it, then flip Auto Reply. Sample client and answers.</p>
+
+<style is:global>
+  .tt { display: grid; gap: 14px; max-width: 480px; margin: 0 auto; }
+  .tt__win { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 440px; border-radius: 16px; font-size: 13.5px; }
+  .tt__head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #eef0f2; }
+  .tt__head > b { font-size: 15px; font-weight: 700; margin-right: auto; }
+  .tt__back { display: grid; place-items: center; width: 26px; height: 26px; }
+  .tt__auto { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: #4a5565; cursor: pointer; }
+  .tt__switch { position: relative; width: 36px; height: 21px; border: 0; padding: 0; border-radius: 999px; background: #c9ced4; transition: background-color 200ms ease, transform 160ms var(--ease-out); flex: none; }
+  .tt__switch:active { transform: scale(0.95); }
+  .tt__switch i { position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transition: translate 220ms var(--ease-out); }
+  .tt__switch[aria-checked='true'] { background: var(--app); }
+  .tt__switch[aria-checked='true'] i { translate: 15px 0; }
+  .tt__switch:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .tt__log { list-style: none; margin: 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .tt__day { align-self: center; font-size: 11px; font-weight: 600; color: #6a7282; }
+  .tt__row { display: flex; align-items: flex-end; gap: 8px; max-width: 92%; animation: tt-in 0.35s var(--ease) both; }
+  .tt__row--in { align-self: flex-start; }
+  .tt__row--out { align-self: flex-end; justify-content: flex-end; }
+  .tt__col { display: grid; gap: 3px; min-width: 0; }
+  .tt__row--out .tt__col { justify-items: end; }
+  .tt__meta { font-size: 11.5px; color: #6a7282; }
+  .tt__meta b { color: #111; font-weight: 700; margin-right: 3px; }
+  .tt__b { padding: 9px 13px; border-radius: 14px; background: #f2f2f2; line-height: 1.45; }
+  .tt__row--out .tt__b { background: #f0fbfe; }
+  .tt__by { font-size: 11px; color: #8a93a0; }
+  .tt__av { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #e3f1fe; color: #7ab4ee; align-self: flex-start; }
+  .tt__av--bot { align-self: flex-start; }
+  .tt__row--out .tt__av { margin-top: 0; }
+  .tt__wait { align-self: flex-end; font-size: 11.5px; color: #8a6200; background: #fdf3dc; padding: 4px 10px; border-radius: 999px; animation: tt-in 0.3s var(--ease) both; }
+  .tt__typing { align-self: flex-end; display: flex; gap: 4px; padding: 12px 14px; border-radius: 14px; background: #f0fbfe; animation: tt-in 0.25s var(--ease) both; }
+  .tt__typing i { width: 6px; height: 6px; border-radius: 50%; background: #9aa0a5; animation: cx-dot 1s infinite; }
+  .tt__typing i:nth-child(2) { animation-delay: 0.15s; }
+  .tt__typing i:nth-child(3) { animation-delay: 0.3s; }
+  .tt__foot { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-top: 1px solid #eef0f2; }
+  .tt__in { flex: 1; padding: 9px 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px #d6d8da; background: #f9fafb; color: #8a93a0; font-size: 13px; }
+  .tt__send { width: 38px; height: 38px; border-radius: 8px; background: var(--app); color: #fff; display: grid; place-items: center; }
+  .tt__try { display: grid; gap: 8px; }
+  .tt__try p { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+  .tt__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tt__chips button { border: 0; padding: 8px 13px; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 12.5px; font-weight: 500; box-shadow: inset 0 0 0 1px #d6d8da; text-align: left; transition: box-shadow 150ms ease, opacity 150ms ease, transform 160ms var(--ease-out); }
+  .tt__chips button:active:not(:disabled) { transform: scale(0.97); }
+  .tt__chips button:disabled { opacity: 0.45; }
+  .tt__chips button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .tt__chips button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px #111; } }
+  @keyframes tt-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .tt__row, .tt__wait, .tt__typing { animation: none; } .tt__switch i { transition: none; } }
+</style>
+
+<script>
+  import { wait, reduce } from './chat';
+  document.querySelectorAll<HTMLElement>('[data-thread]').forEach((root) => {
+    const asks = JSON.parse(root.dataset.json!) as { id: string; q: string; a: string }[];
+    const log = root.querySelector<HTMLElement>('[data-log]')!;
+    const sw = root.querySelector<HTMLButtonElement>('[data-auto]')!;
+    const AV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0"/></svg>';
+    const BOT = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg>';
+    let waiting: { a: string; tag: HTMLElement }[] = [];
+    let busy = false;
+    const time = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const scroll = () => log.scrollTo({ top: log.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+    const push = (html: string, cls = '') => {
+      const li = document.createElement('li');
+      li.className = cls;
+      li.innerHTML = html;
+      log.append(li);
+      scroll();
+      return li;
+    };
+    const incoming = (q: string) => push(`<span class="tt__av">${AV}</span><span class="tt__col"><span class="tt__meta"><b>Guest 1024</b> ${time()}</span><span class="tt__b"></span></span>`, 'tt__row tt__row--in');
+    const reply = async (a: string) => {
+      const t = push('<i></i><i></i><i></i>', 'tt__typing');
+      await wait(900);
+      t.remove();
+      push(`<span class="tt__col"><span class="tt__meta"><b>Clip AI</b> ${time()}</span><span class="tt__b"></span><span class="tt__by">Sent by AI Assistant</span></span><span class="tt__av tt__av--bot">${BOT}</span>`, 'tt__row tt__row--out')
+        .querySelector('.tt__b')!.textContent = a;
+    };
+
+    root.querySelector('[data-chips]')!.addEventListener('click', async (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ask]');
+      if (!btn || busy) return;
+      const ask = asks.find((x) => x.id === btn.dataset.ask)!;
+      busy = true;
+      btn.disabled = true;
+      incoming(ask.q).querySelector('.tt__b')!.textContent = ask.q;
+      if (sw.getAttribute('aria-checked') === 'true') {
+        await wait(500);
+        await reply(ask.a);
+      } else {
+        await wait(400);
+        const tag = push('Waiting for a reply from you', 'tt__wait');
+        waiting.push({ a: ask.a, tag });
+      }
+      busy = false;
+    });
+
+    sw.addEventListener('click', async () => {
+      const on = sw.getAttribute('aria-checked') !== 'true';
+      sw.setAttribute('aria-checked', String(on));
+      if (on && waiting.length) {
+        busy = true;
+        const queue = waiting; waiting = [];
+        for (const w of queue) { w.tag.remove(); await reply(w.a); }
+        busy = false;
+      }
+    });
+  });
+</script>

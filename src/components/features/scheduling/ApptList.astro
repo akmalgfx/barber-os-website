@@ -1,0 +1,152 @@
+---
+// The Appts tab of the Barber-OS admin app: every appointment in one searchable list, with
+// status filters and export. Mirrors "Assets/Appointment Scheduling - 1.png". Sample data.
+import Icon from '../../ui/Icon.astro';
+
+const rows = [
+  { id: 123456, who: 'John Wilson', walk: true, by: 'Zahra Khalid', when: 'Dec 17 at 2:00 PM', st: 'Pending', total: 76.29 },
+  { id: 123457, who: 'Christopher Mackenzie', by: 'Tyrone Anderson', when: 'Dec 17 at 4:00 PM', st: 'Confirmed', total: 16.07 },
+  { id: 123458, who: 'Matthew Wilcox', walk: true, by: 'Tyrone Anderson', when: 'Dec 17 at 11:00 AM', st: 'Completed', total: 29.12 },
+  { id: 123459, who: 'Anna Marie', by: 'Charles Williams', when: 'Dec 16 at 3:30 PM', st: 'Canceled', total: 54.17 },
+  { id: 123460, who: 'Cam Pizzo', by: 'Tyrone Anderson', when: 'Dec 16 at 1:00 PM', st: 'No Show', total: 42.35 },
+  { id: 123461, who: 'Omar Haddad', by: 'Zahra Khalid', when: 'Dec 18 at 10:15 AM', st: 'Confirmed', total: 45.0 },
+  { id: 123462, who: 'Leo Martin', walk: true, by: 'Nia Brooks', when: 'Dec 16 at 5:45 PM', st: 'Completed', total: 38.4 },
+  { id: 123463, who: 'Priya Raman', by: 'Charles Williams', when: 'Dec 19 at 9:30 AM', st: 'Pending', total: 25.0 },
+];
+const statuses = ['All', 'Pending', 'Confirmed', 'Completed', 'Canceled', 'No Show'];
+const slug = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
+---
+
+<div class="app al" data-appts>
+  <div class="app__bar">
+    <img src="/img/bos-mark-light.png" alt="" class="al__logo" />
+    <span class="app__icons"><Icon name="chat" /><Icon name="bell" /><Icon name="help" /></span>
+  </div>
+  <div class="al__tools">
+    <label class="al__search">
+      <Icon name="search" size={15} />
+      <span class="sr-only">Search appointments</span>
+      <input type="search" placeholder="Search by appointment # or client" autocomplete="off" data-al-q />
+    </label>
+    <button type="button" class="app-btn app-btn--line al__exp" data-al-export><Icon name="download" size={15} />Export</button>
+  </div>
+  <div class="al__tabs" role="radiogroup" aria-label="Status">
+    {statuses.map((s, i) => (
+      <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-al-st={s}>{s} <span class="num" data-al-n={s}></span></button>
+    ))}
+  </div>
+  <div class="al__table">
+    <table>
+      <thead><tr><th class="al__id">Appt #</th><th>Client</th><th class="al__team">Team member</th><th class="al__date">Date</th><th>Status</th><th class="al__r">Total</th></tr></thead>
+      <tbody data-al-body>
+        {rows.map((r) => (
+          <tr data-st={r.st} data-text={`${r.id} ${r.who}`.toLowerCase()}>
+            <td class="num al__id">{r.id}</td>
+            <td><span class="al__who">{r.who}{r.walk && <span class="al__walk">Walk-in</span>}</span></td>
+            <td class="al__team">{r.by}</td>
+            <td class="al__date">{r.when.replace(' at ', ', ')}</td>
+            <td><span class={`al__st al__st--${slug(r.st)}`}>{r.st}</span></td>
+            <td class="al__r num">${r.total.toFixed(2)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="al__empty" data-al-empty hidden>No appointments match.</p>
+  </div>
+  <p class="al__toast" role="status" data-al-toast></p>
+</div>
+<p class="demo-note">Search, filter by status, or export the list. Sample data.</p>
+
+<style is:global>
+  .al { position: relative; --al-line: #eceef0; container-type: inline-size; }
+  .al__logo { height: 18px; width: auto; }
+  .al__tools { display: flex; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--al-line); }
+  .al__search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 6px; box-shadow: inset 0 0 0 1px #d6d8da; color: #6b7378; transition: box-shadow 150ms ease; }
+  .al__search:focus-within { box-shadow: inset 0 0 0 2px var(--blue); }
+  .al__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 13px; color: #111; }
+  .al__search input::placeholder { color: #8a9196; }
+  .al__exp { height: 34px; padding: 0 12px; }
+
+  .al__tabs { display: flex; gap: 4px; padding: 10px 14px 0; overflow-x: auto; scrollbar-width: none; }
+  .al__tabs button { flex: none; border: 0; background: none; padding: 7px 10px; border-radius: 6px; font-size: 12px; color: #4b5257; white-space: nowrap; transition: background-color 150ms ease, color 150ms ease; }
+  .al__tabs button span { color: #8a9196; margin-left: 2px; }
+  .al__tabs button[aria-checked='true'] { background: #e8f1f5; color: #0e4a5c; font-weight: 600; }
+  @media (hover: hover) and (pointer: fine) { .al__tabs button:hover { background: #f3f5f6; } }
+
+  .al__table { padding: 4px 6px 10px; min-height: 330px; overflow-x: auto; scrollbar-width: thin; }
+  .al table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .al th { text-align: left; font-weight: 650; padding: 10px 6px; border-bottom: 1px solid var(--al-line); white-space: nowrap; }
+  .al td { padding: 9px 6px; white-space: nowrap; }
+  .al tbody tr { transition: background-color 150ms ease; }
+  .al tbody tr + tr td { border-top: 1px solid #f3f4f5; }
+  @media (hover: hover) and (pointer: fine) { .al tbody tr:hover { background: #f8fafb; } }
+  .al tbody tr[hidden] { display: none; }
+  .al__r { text-align: right !important; }
+  .al__who { display: inline-flex; align-items: center; gap: 6px; }
+  .al__walk { padding: 2px 8px; border-radius: 999px; background: #ececec; font-size: 10.5px; color: #3b3b3b; }
+  .al__st { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+  .al__st--pending { background: #c9f0fb; color: #0d5b75; }
+  .al__st--confirmed { background: #dfe3fb; color: #3442a0; }
+  .al__st--completed { background: #c9f2e4; color: #0e6a4a; }
+  .al__st--canceled { background: #fbd9d9; color: #9b2c2c; }
+  .al__st--no-show { background: #fde0c8; color: #9a4a0b; }
+  .al__empty { padding: 32px 8px; text-align: center; color: #6b7378; font-size: 12.5px; }
+  .al__empty[hidden] { display: none; }
+  .al__toast {
+    position: absolute; left: 50%; bottom: 14px; display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px;
+    background: #10232b; color: #fff; font-size: 12px; white-space: nowrap; box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.5);
+    transform: translate(-50%, 8px); opacity: 0; pointer-events: none; transition: opacity 200ms ease, transform 240ms var(--ease-out);
+  }
+  .al__toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Columns drop by the card's own width, since the list sits in cards of different sizes */
+  @container (max-width: 640px) { .al__team { display: none; } }
+  @container (max-width: 430px) {
+    .al__date, .al__walk, .al__id { display: none; }
+    .al__who { display: block; max-width: 34cqi; overflow: hidden; text-overflow: ellipsis; }
+    .al__exp { padding: 0 10px; font-size: 0; gap: 0; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-appts]')!;
+  const q = root.querySelector<HTMLInputElement>('[data-al-q]')!;
+  const rows = [...root.querySelectorAll<HTMLTableRowElement>('[data-al-body] tr')];
+  const empty = root.querySelector<HTMLElement>('[data-al-empty]')!;
+  const toast = root.querySelector<HTMLElement>('[data-al-toast]')!;
+  let st = 'All';
+
+  const apply = () => {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    rows.forEach((r) => {
+      const ok = (st === 'All' || r.dataset.st === st) && (!term || r.dataset.text!.includes(term));
+      r.hidden = !ok;
+      if (ok) shown++;
+    });
+    empty.hidden = shown > 0;
+    // Counts follow the search, so each tab says what it would show.
+    root.querySelectorAll<HTMLElement>('[data-al-n]').forEach((n) => {
+      const s = n.dataset.alN!;
+      n.textContent = String(rows.filter((r) => (s === 'All' || r.dataset.st === s) && (!term || r.dataset.text!.includes(term))).length);
+    });
+    return shown;
+  };
+  q.addEventListener('input', apply);
+  root.querySelectorAll<HTMLButtonElement>('[data-al-st]').forEach((b) =>
+    b.addEventListener('click', () => {
+      st = b.dataset.alSt!;
+      root.querySelectorAll('[data-al-st]').forEach((o) => o.setAttribute('aria-checked', String(o === b)));
+      apply();
+    })
+  );
+  let timer = 0;
+  root.querySelector('[data-al-export]')!.addEventListener('click', () => {
+    const n = rows.filter((r) => !r.hidden).length;
+    toast.textContent = `${n} appointment${n === 1 ? '' : 's'} exported to CSV`;
+    toast.classList.add('is-on');
+    clearTimeout(timer);
+    timer = window.setTimeout(() => toast.classList.remove('is-on'), 2200);
+  });
+  apply();
+</script>

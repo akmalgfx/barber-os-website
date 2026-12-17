@@ -1,0 +1,96 @@
+---
+// Which plans include Google Booking, straight from the pricing comparison in src/data/plans.ts.
+import Icon from '../../ui/Icon.astro';
+import { plans, comparison } from '../../../data/plans';
+
+const want = ['Online Booking', 'Appointment Reminders', 'Google Booking', 'No Show Protection (Card On File)', 'Point Of Sale (POS)', 'Reporting & Analytics'];
+const all = comparison.flatMap((g) => g.rows).filter((r): r is Extract<typeof r, { cells: unknown }> => 'cells' in r);
+const rows = want.map((label) => all.find((r) => r.label === label)!);
+const ids = ['free', 'solo', 'elite'] as const;
+const names: Record<string, string> = { 'No Show Protection (Card On File)': 'No-Show Protection', 'Point Of Sale (POS)': 'Point Of Sale', 'Reporting & Analytics': 'Reporting & Analytics' };
+const text = { y: 'Included', l: 'Limited', n: 'Not Included' };
+---
+
+<div class="gf" data-gplan data-json={JSON.stringify({ plans: Object.fromEntries(ids.map((id) => [id, { name: plans[id].name, note: plans[id].note, price: plans[id].price }])), cells: Object.fromEntries(rows.map((r) => [r.label, r.cells])), text })}>
+  <div class="gf__seg" role="radiogroup" aria-label="Plan">
+    <span class="gf__pill" aria-hidden="true"></span>
+    {ids.map((id) => <button type="button" role="radio" aria-checked={String(id === 'solo')} data-plan={id}>{plans[id].short}</button>)}
+  </div>
+  <div class="gf__card">
+    <header class="gf__head">
+      <span><b data-name></b><small data-note></small></span>
+      <span class="gf__price"><b class="num" data-price></b><small>/mo</small></span>
+    </header>
+    <ul class="gf__list">
+      {rows.map((r) => (
+        <li class:list={['gf__row', { 'is-key': r.label === 'Google Booking' }]} data-row={r.label}>
+          <span class="gf__mark" aria-hidden="true"><Icon name="check" size={13} /><Icon name="minus" size={13} /><Icon name="close" size={12} /></span>
+          <span class="gf__label">{names[r.label] ?? r.label}</span>
+          <span class="gf__state"></span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+<p class="demo-note">Choose a plan. From the Barber-OS pricing comparison.</p>
+
+<style is:global>
+  .gf { display: grid; gap: 14px; max-width: 420px; margin: 0 auto; }
+  .gf__seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 999px; background: rgb(0 0 0 / 0.06); }
+  .gf__pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(100% / 3 - 2.67px); border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); transition: transform 300ms var(--ease-in-out); }
+  .gf__seg:has([data-plan='solo'][aria-checked='true']) .gf__pill { transform: translateX(100%); }
+  .gf__seg:has([data-plan='elite'][aria-checked='true']) .gf__pill { transform: translateX(200%); }
+  .gf__seg button { position: relative; z-index: 1; height: 36px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--ink-2); transition: color 200ms ease, transform 160ms var(--ease-out); }
+  .gf__seg button:active { transform: scale(0.97); }
+  .gf__seg button[aria-checked='true'] { color: var(--ink); }
+  .gf__seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .gf__card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); font-size: 13px; }
+  .gf__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; background: var(--app); color: #fff; }
+  .gf__head span:first-child { display: grid; gap: 2px; }
+  .gf__head b { font-size: 15px; font-weight: 650; }
+  .gf__head small { font-size: 11.5px; color: rgb(255 255 255 / 0.7); }
+  .gf__price { display: flex; align-items: baseline; gap: 2px; }
+  .gf__price b { font-size: 26px; letter-spacing: -0.02em; }
+  .gf__list { list-style: none; margin: 0; padding: 6px 0; }
+  .gf__row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 11px 18px; border-top: 1px solid #f0f1f3; transition: background-color 250ms ease; }
+  .gf__row:first-child { border-top: 0; }
+  .gf__row.is-key { background: #f4f9ff; }
+  .gf__row.is-key .gf__label { font-weight: 650; }
+  .gf__mark { position: relative; width: 22px; height: 22px; border-radius: 50%; background: #e4f5ec; color: var(--ok); }
+  .gf__mark svg { position: absolute; inset: 0; margin: auto; opacity: 0; transform: scale(0.6); transition: opacity 200ms ease, transform 260ms var(--ease-out); }
+  .gf__row[data-s='y'] .gf__mark svg:nth-child(1), .gf__row[data-s='l'] .gf__mark svg:nth-child(2), .gf__row[data-s='n'] .gf__mark svg:nth-child(3) { opacity: 1; transform: none; }
+  .gf__row[data-s='l'] .gf__mark { background: #fff0dc; color: #c2570c; }
+  .gf__row[data-s='n'] .gf__mark { background: #f0f1f3; color: #8a93a0; }
+  .gf__mark { transition: background-color 250ms ease, color 250ms ease; }
+  .gf__state { font-size: 11.5px; font-weight: 600; color: var(--ok); }
+  .gf__row[data-s='l'] .gf__state { color: #c2570c; }
+  .gf__row[data-s='n'] .gf__state { color: #8a93a0; }
+  @media (prefers-reduced-motion: reduce) { .gf__pill, .gf__mark svg { transition: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  document.querySelectorAll<HTMLElement>('[data-gplan]').forEach((root) => {
+    const data = JSON.parse(root.dataset.json!) as { plans: Record<string, { name: string; note: string; price: string }>; cells: Record<string, string[]>; text: Record<string, string> };
+    const order = ['free', 'solo', 'elite'];
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-plan]')];
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    let first = true;
+    const set = (id: string) => {
+      btns.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.plan === id)));
+      const p = data.plans[id];
+      q('[data-name]').textContent = p.name;
+      q('[data-note]').textContent = p.note;
+      q('[data-price]').textContent = p.price;
+      root.querySelectorAll<HTMLElement>('[data-row]').forEach((li) => {
+        const s = data.cells[li.dataset.row!][order.indexOf(id)];
+        li.dataset.s = s;
+        li.querySelector('.gf__state')!.textContent = data.text[s];
+      });
+      if (!first) tick(q('[data-price]'));
+      first = false;
+    };
+    btns.forEach((b) => b.addEventListener('click', () => set(b.dataset.plan!)));
+    set('solo');
+  });
+</script>

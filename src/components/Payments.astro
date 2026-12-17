@@ -14,7 +14,7 @@ const tabs = ['Quick Sale', 'Appointments', 'Products', 'Services', 'Gift cards'
 
 <article class="feature feature--flip" id="payments" data-reveal>
   <div class="feature__copy">
-    <p class="feature__tag">POS & Integrated Payments</p>
+    <p class="pill feature__tag"><Icon name="pos" size={15} /> POS & Integrated Payments</p>
     <h2 class="h2">Smooth, Simple, Lightning-Fast Checkout</h2>
     <p class="lede">Process payments in seconds with fewer clicks, faster tips and no client wait time. Online and in-person payments in one place.</p>
     <ul class="checks">
@@ -26,7 +26,7 @@ const tabs = ['Quick Sale', 'Appointments', 'Products', 'Services', 'Gift cards'
 
   <div class="feature__stage">
     <div class="pos app" data-pos role="group" aria-label="Sample point of sale. Tap tiles to build a sale, then check out.">
-      <div class="app__bar pos__bar"><span>Clip & Fade Barber Co.</span><Icon name="wifi" size={15} /></div>
+      <div class="app__bar pos__bar"><span>Steel Edge Barbershop</span><Icon name="wifi" size={15} /></div>
       <div class="pos__body">
         <div class="pos__left">
           <div class="pos__tabs">{tabs.map((t, i) => <span class:list={{ on: i === 0 }}>{t}</span>)}</div>
@@ -63,7 +63,7 @@ const tabs = ['Quick Sale', 'Appointments', 'Products', 'Services', 'Gift cards'
         </div>
         <div class="tap__card">
           <span class="tap__shop"><Icon name="bag" size={20} /></span>
-          <p>Clip & Fade Barber Co.</p>
+          <p>Steel Edge Barbershop</p>
           <b data-tap-amt>$0.00</b>
         </div>
         <button type="button" class="tap__btn" data-pay>Tap card</button>
@@ -87,7 +87,7 @@ const tabs = ['Quick Sale', 'Appointments', 'Products', 'Services', 'Gift cards'
     position: relative; text-align: left; display: grid; gap: 3px;
     padding: 10px 10px 10px 16px; border: 0; border-radius: 6px; background: #fff;
     box-shadow: inset 0 0 0 1px #e3e5e7; overflow: hidden;
-    transition: box-shadow 0.2s, transform 0.15s var(--ease);
+    transition: box-shadow 150ms ease, transform 160ms var(--ease-out);
   }
   .pos__tile::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; }
   .pos__tile--service::before { background: var(--tile-service); }
@@ -127,7 +127,9 @@ const tabs = ['Quick Sale', 'Appointments', 'Products', 'Services', 'Gift cards'
   }
   .tap[hidden] { display: none; opacity: 0; transition-duration: 0.2s; }
   @starting-style { .tap:not([hidden]) { opacity: 0; } }
-  .tap__x { position: absolute; left: 16px; bottom: 16px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgb(255 255 255 / 0.12); color: #fff; display: grid; place-items: center; }
+  .tap__x { position: absolute; left: 16px; bottom: 16px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgb(255 255 255 / 0.12); color: #fff; display: grid; place-items: center; transition: background-color 150ms ease, transform 160ms var(--ease-out); }
+  .tap__x:active { transform: scale(0.92); }
+  @media (hover: hover) and (pointer: fine) { .tap__x:hover { background: rgb(255 255 255 / 0.2); } }
   .tap__hold { display: grid; justify-items: center; gap: 6px; font-size: 15px; font-weight: 500; }
   .tap__card {
     width: min(280px, 100%); padding: 20px; border-radius: 22px; text-align: center;
@@ -137,7 +139,8 @@ const tabs = ['Quick Sale', 'Appointments', 'Products', 'Services', 'Gift cards'
   .tap__shop { width: 44px; height: 44px; border-radius: 50%; background: #f5b400; color: #fff; display: grid; place-items: center; }
   .tap__card p { font-size: 13px; color: #d8d8d8; }
   .tap__card b { font-size: 40px; font-weight: 650; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .tap__btn { height: 40px; padding: 0 22px; border-radius: 999px; border: 0; background: #fff; color: #111; font-weight: 600; font-size: 13px; }
+  .tap__btn { height: 40px; padding: 0 22px; border-radius: 999px; border: 0; background: #fff; color: #111; font-weight: 600; font-size: 13px; transition: transform 160ms var(--ease-out); }
+  .tap__btn:active { transform: scale(0.97); }
   .tap__fee { font-size: 11.5px; color: #a8abb0; min-height: 1em; }
   .tap.is-paid .tap__hold { color: #4fd1a1; }
 

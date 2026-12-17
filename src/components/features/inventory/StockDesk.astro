@@ -1,0 +1,221 @@
+---
+// Barber-OS Inventory, recreated from "Product & Inventory Managment.png" and "Retail & Inventory
+// -Smart Inventory.png": products with supplier, price and stock, a search by name or barcode,
+// scan-to-sell, and a low-stock alert the moment a product runs low. Sample products and stock.
+import Icon from '../../ui/Icon.astro';
+
+const products = [
+  { id: 'agiva-spray', name: 'Agiva Sea Salt Texturizing Spray 300 mL', stock: 32, min: 5, code: '6291108740012' },
+  { id: 'agiva-dust', name: 'Agiva Styling Hair Powder Wax Strong Black 02 20g', stock: 5, min: 4, code: '6291108740029' },
+  { id: 'hanz-claymation', name: 'Hanz De Fuko Claymation 2oz', stock: 4, min: 3, code: '0850012345678' },
+  { id: 'slick-gorilla', name: 'Slick Gorilla Curl Cream 100 ml', stock: 14, min: 4, code: '5060189450032' },
+  { id: 'immortal-tobacco', name: 'Immortal NYC Tobacco Perfumed Matte Pomade 100ML', stock: 5, min: 4, code: '0850004567891' },
+];
+const side = [['home', 'Home'], ['calendar', 'Calendar'], ['bag', 'Checkout'], ['clients', 'Clients'], ['tag', 'Sales'], ['box', 'Products'], ['more', 'More']];
+const sub = ['Inventory', 'Stocktake', 'Stock orders', 'Suppliers', 'Gift cards'];
+---
+
+<div class="sd" data-desk>
+  <div class="sd__wrap">
+    <div class="app sd__app" role="group" aria-label="Sample inventory. Search products, or scan one to sell it.">
+      <div class="app__bar">
+        <img src="/img/bos-mark-light.png" alt="" class="sd__logo" />
+        <span class="app__icons"><Icon name="chat" /><Icon name="bell" /><Icon name="help" /></span>
+      </div>
+      <div class="sd__body">
+        <aside class="sd__side" aria-hidden="true">
+          {side.map(([ico, label]) => <span class:list={['sd__nav', { on: label === 'Products' }]}><Icon name={ico} size={18} />{label}</span>)}
+        </aside>
+        <nav class="sd__sub" aria-hidden="true">
+          {sub.map((s, i) => <span class:list={{ on: i === 0 }}>{s}</span>)}
+        </nav>
+        <div class="sd__main">
+          <div class="sd__tools">
+            <label class="sd__search">
+              <Icon name="search" size={16} />
+              <input type="search" placeholder="Search by name or barcode" aria-label="Search by name or barcode" data-q autocomplete="off" />
+            </label>
+            <button type="button" class="app-btn app-btn--line sd__low" data-lowbtn aria-pressed="false"><Icon name="filter" size={14} /><span data-lowtxt>Low stock</span></button>
+            <button type="button" class="app-btn" data-scan>Scan barcode</button>
+          </div>
+          <div class="sd__scroll">
+            <table class="sd__table">
+              <thead><tr><th>Product Name</th><th>Supplier</th><th>Retail Price</th><th>Total Stock</th></tr></thead>
+              <tbody>
+                {products.map((p) => (
+                  <tr data-row={p.id} data-stock={p.stock} data-min={p.min} data-name={p.name} data-code={p.code}>
+                    <td>
+                      <span class="sd__prod">
+                        <img src={`/img/products/${p.id}.webp`} alt="" width="160" height="155" loading="lazy" />
+                        <span><b>{p.name}</b><small class="num">{p.code}</small></span>
+                      </span>
+                    </td>
+                    <td>Empire Barber Supply</td>
+                    <td class="num">$19.99</td>
+                    <td><span class="sd__stock num" data-count>{p.stock}</span><span class="sd__chip" data-chip hidden>Low</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="sd__none" data-none hidden>No products match that search.</p>
+          </div>
+        </div>
+      </div>
+      <div class="sd__toasts" data-toasts aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Search by name or barcode, or press “Scan barcode” to sell a product. Sample stock.</p>
+
+<style is:global>
+  .sd__wrap { container-type: inline-size; }
+  .sd__app { position: relative; }
+  .sd__logo { height: 18px; width: auto; }
+  .sd__body { display: grid; grid-template-columns: 76px 140px minmax(0, 1fr); min-height: 470px; }
+  .sd__side { border-right: 1px solid #eceeef; padding: 10px 7px; display: grid; gap: 4px; align-content: start; }
+  .sd__nav { display: grid; justify-items: center; gap: 3px; padding: 8px 2px; border-radius: 8px; font-size: 10.5px; color: #4b5257; }
+  .sd__nav.on { background: var(--app-mint); color: var(--app); font-weight: 600; }
+  .sd__sub { border-right: 1px solid #eceeef; padding: 12px 8px; display: grid; gap: 2px; align-content: start; }
+  .sd__sub span { padding: 8px 10px; border-radius: 6px; font-size: 12.5px; color: #2a3034; }
+  .sd__sub .on { background: var(--app-mint); font-weight: 500; }
+  .sd__main { min-width: 0; padding: 12px 16px 16px; display: flex; flex-direction: column; }
+  .sd__tools { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+  .sd__search { flex: 1 1 200px; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 6px; box-shadow: inset 0 0 0 1px #d6d8da; color: #8a9196; transition: box-shadow 150ms ease; }
+  .sd__search:focus-within { box-shadow: inset 0 0 0 1.5px var(--app); }
+  .sd__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 12.5px; color: #111; }
+  .sd__search input::-webkit-search-cancel-button { appearance: none; }
+  .sd__low[aria-pressed='true'] { background: #fdecea; color: #b42318; box-shadow: inset 0 0 0 1px #f3b4ad; }
+  .sd__scroll { overflow-x: auto; flex: 1; }
+  .sd__table { width: 100%; min-width: 440px; border-collapse: collapse; font-size: 12.5px; }
+  .sd__table th { text-align: left; font-weight: 600; padding: 12px 8px; border-bottom: 1px solid #eceeef; white-space: nowrap; }
+  .sd__table td { padding: 8px; border-bottom: 1px solid #f0f1f2; color: #2a3034; }
+  .sd__table tr { transition: background-color 0.4s; }
+  .sd__table tr.is-hit { background: #f1fbff; }
+  .sd__table tr[hidden] { display: none; }
+  .sd__prod { display: flex; align-items: center; gap: 12px; max-width: 320px; }
+  .sd__prod > span { display: grid; min-width: 0; }
+  .sd__prod b { font-weight: 400; }
+  .sd__prod small { font-size: 10.5px; color: #8a9196; }
+  .sd__prod img { width: 46px; height: 44px; object-fit: contain; flex: none; border-radius: 4px; }
+  .sd__stock { display: inline-block; min-width: 2.2em; font-weight: 500; }
+  .sd__stock.is-low { color: var(--danger); }
+  .sd__chip { margin-left: 4px; font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: #fdecea; color: #b42318; animation: sd-pop 260ms var(--ease-out) both; }
+  .sd__chip[hidden] { display: none; }
+  @keyframes sd-pop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+  .sd__none { padding: 28px 8px; text-align: center; color: #6b7176; font-size: 12.5px; }
+
+  .sd__toasts { position: absolute; right: 14px; top: 100px; z-index: 4; display: grid; gap: 8px; width: min(340px, calc(100% - 28px)); pointer-events: none; }
+  .sd__toast {
+    transform-origin: top right;
+    display: grid; grid-template-columns: auto 1fr auto; gap: 2px 12px; align-items: center;
+    padding: 12px 14px; border-radius: 16px; background: rgb(30 30 32 / 0.96); color: #fff;
+    box-shadow: 0 16px 32px -12px rgb(0 0 0 / 0.5);
+    animation: sd-toast 0.45s var(--ease) both;
+  }
+  /* The app mark always sits on the dark tile */
+  .sd__toast .sd__tile { grid-row: span 2; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+  .sd__toast img { width: 20px; height: auto; }
+  .sd__toast b { font-size: 14px; font-weight: 600; }
+  .sd__toast time { font-size: 11.5px; color: #a8abb0; }
+  .sd__toast p { grid-column: 2 / -1; font-size: 13px; color: #e8e8e8; }
+  @keyframes sd-toast { from { opacity: 0; transform: translateY(-10px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+  @container (max-width: 860px) {
+    .sd__side, .sd__sub { display: none; }
+    .sd__body { grid-template-columns: 1fr; }
+  }
+  @container (max-width: 620px) {
+    .sd__table th:nth-child(2), .sd__table td:nth-child(2) { display: none; }
+    .sd__table { min-width: 0; }
+  }
+  @container (max-width: 460px) {
+    .sd__main { padding: 10px 12px 14px; }
+    .sd__table th:nth-child(3), .sd__table td:nth-child(3) { display: none; }
+    .sd__prod { gap: 8px; }
+    .sd__prod img { width: 36px; height: 34px; }
+    .sd__low [data-lowtxt] { display: none; }
+    .sd__low { padding: 0 10px; }
+    .sd__prod small { display: none; }
+    .sd__toasts { top: auto; bottom: 12px; }
+    .sd__toast { transform-origin: bottom right; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sd__toast, .sd__chip { animation: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  const root = document.querySelector<HTMLElement>('[data-desk]')!;
+  const rows = [...root.querySelectorAll<HTMLTableRowElement>('[data-row]')];
+  const toasts = root.querySelector<HTMLElement>('[data-toasts]')!;
+  const q = root.querySelector<HTMLInputElement>('[data-q]')!;
+  const lowBtn = root.querySelector<HTMLButtonElement>('[data-lowbtn]')!;
+  const none = root.querySelector<HTMLElement>('[data-none]')!;
+  const lowTxt = root.querySelector<HTMLElement>('[data-lowtxt]')!;
+  // A scan cycles through what sells most in a shop: clays and powders first.
+  const order = ['hanz-claymation', 'agiva-dust', 'immortal-tobacco', 'hanz-claymation', 'agiva-spray', 'agiva-dust', 'slick-gorilla'];
+  let i = 0;
+  let onlyLow = false;
+
+  const isLow = (r: HTMLElement) => Number(r.dataset.stock) <= Number(r.dataset.min);
+  const apply = () => {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    rows.forEach((r) => {
+      const match = !term || r.dataset.name!.toLowerCase().includes(term) || r.dataset.code!.includes(term);
+      const ok = match && (!onlyLow || isLow(r));
+      r.hidden = !ok;
+      if (ok) shown++;
+    });
+    none.hidden = shown > 0;
+    const n = rows.filter(isLow).length;
+    lowTxt.textContent = n ? `Low stock (${n})` : 'Low stock';
+  };
+
+  const notify = (name: string) => {
+    const t = document.createElement('div');
+    t.className = 'sd__toast';
+    t.innerHTML = `<span class="sd__tile"><img src="/img/bos-mark-light.png" alt=""></span><b>Barber-OS</b><time>Just now</time><p>Low stock for ${name.replace(/ \d.*$/, '')}.</p>`;
+    toasts.prepend(t);
+    while (toasts.children.length > 3) toasts.lastElementChild!.remove();
+    // It leaves the way it arrived: back up and out, rather than vanishing.
+    setTimeout(() => {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      t.animate(
+        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: reduce ? 'none' : 'translateY(-10px) scale(0.98)' }],
+        { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' }
+      ).finished.then(() => t.remove(), () => t.remove());
+    }, 6000);
+  };
+
+  const refreshRow = (row: HTMLElement) => {
+    const low = isLow(row);
+    row.querySelector('[data-count]')!.classList.toggle('is-low', low);
+    row.querySelector<HTMLElement>('[data-chip]')!.hidden = !low;
+  };
+  rows.forEach(refreshRow);
+
+  root.querySelector('[data-scan]')!.addEventListener('click', () => {
+    const id = order[i++ % order.length];
+    const row = rows.find((r) => r.dataset.row === id)!;
+    let stock = Number(row.dataset.stock);
+    if (stock <= 0) return;
+    stock -= 1;
+    row.dataset.stock = String(stock);
+    const cell = row.querySelector<HTMLElement>('[data-count]')!;
+    cell.textContent = String(stock);
+    tick(cell);
+    refreshRow(row);
+    row.classList.add('is-hit');
+    setTimeout(() => row.classList.remove('is-hit'), 700);
+    if (isLow(row)) notify(row.dataset.name!);
+    apply();
+  });
+
+  q.addEventListener('input', apply);
+  lowBtn.addEventListener('click', () => {
+    onlyLow = !onlyLow;
+    lowBtn.setAttribute('aria-pressed', String(onlyLow));
+    apply();
+  });
+  apply();
+</script>

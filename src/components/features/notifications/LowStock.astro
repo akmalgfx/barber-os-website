@@ -1,0 +1,130 @@
+---
+// Low-stock alerts. Sell a product and, the moment stock reaches its alert level, the Barber-OS
+// "Low Stock for…" push drops in. Product names and prices as in the homepage inventory demo; sample stock.
+import Icon from '../../ui/Icon.astro';
+import BannerStyles from './BannerStyles.astro';
+
+const products = [
+  { id: 'hanz-claymation', name: 'Hanz De Fuko Claymation', size: '2oz', stock: 5, min: 3 },
+  { id: 'agiva-dust', name: 'Agiva Styling Hair Powder Wax Strong', size: '20g', stock: 6, min: 4 },
+  { id: 'slick-gorilla', name: 'Slick Gorilla Curl Cream', size: '100 ml', stock: 8, min: 4 },
+];
+---
+
+<BannerStyles />
+<div class="nl" data-lowstock data-json={JSON.stringify(products)}>
+  <div class="nl__slot" aria-live="polite"><div class="nl__ban" data-ban></div></div>
+  <div class="app nl__app">
+    <div class="app__bar">
+      <span class="nl__tile"><img src="/img/bos-mark-light.png" alt="" width="40" height="40" /></span>
+      <span class="app__icons"><Icon name="chat" /><Icon name="bell" /><Icon name="help" /></span>
+    </div>
+    <div class="nl__body">
+      <p class="nl__h"><b>Products</b><button type="button" class="nl__reset" data-reset>Reset</button></p>
+      <ul class="nl__list">
+        {products.map((p) => (
+          <li class="nl__row" data-id={p.id}>
+            <img src={`/img/products/${p.id}.webp`} alt="" width="160" height="155" loading="lazy" />
+            <span class="nl__name"><b>{p.name}</b><small>{p.size} · Alert at {p.min} left</small></span>
+            <span class="nl__stock"><b class="num" data-count>{p.stock}</b><em data-tag>In Stock</em></span>
+            <button type="button" class="nl__sell" data-sell aria-label={`Sell one ${p.name}`}>Sell One</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Sell products until stock runs low. Sample stock.</p>
+
+<style is:global>
+  .nl { max-width: 440px; margin: 0 auto; display: grid; gap: 10px; container-type: inline-size; }
+  .nl__slot { min-height: 62px; display: grid; align-items: end; }
+  .nl__ban:empty { display: none; }
+  .nl__tile { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+  .nl__tile img { height: 12px; width: auto; }
+  .nl__body { padding: 12px 14px 14px; display: grid; gap: 8px; font-size: 12.5px; }
+  .nl__h { display: flex; align-items: center; justify-content: space-between; }
+  .nl__h b { font-size: 14px; }
+  .nl__reset { border: 0; background: none; color: var(--blue); font: inherit; font-size: 12px; font-weight: 600; padding: 4px 6px; border-radius: 6px; }
+  .nl__reset:active { transform: scale(0.97); }
+  .nl__reset:focus-visible, .nl__sell:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .nl__list { list-style: none; margin: 0; padding: 0; display: grid; border-radius: 10px; box-shadow: inset 0 0 0 1px #e8e8e8; overflow: hidden; }
+  .nl__row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid #f0f1f3; transition: background-color 400ms ease; }
+  .nl__row:first-child { border-top: 0; }
+  .nl__row.is-hit { background: #f4f9ff; }
+  .nl__row.is-low { background: #fff8f7; }
+  .nl__row img { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; background: #f7f7f7; }
+  .nl__name { display: grid; min-width: 0; }
+  .nl__name b { font-weight: 600; line-height: 1.3; }
+  .nl__name small { color: #6b7280; font-size: 11px; }
+  .nl__stock { display: grid; justify-items: end; gap: 2px; min-width: 62px; }
+  .nl__stock b { font-size: 18px; }
+  .nl__stock em { font-style: normal; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #e4f5ec; color: var(--ok); transition: background-color 250ms ease, color 250ms ease; }
+  .nl__row.is-low .nl__stock b { color: var(--danger); }
+  .nl__row.is-low .nl__stock em { background: var(--danger-soft); color: var(--danger); }
+  .nl__sell { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--app); color: #fff; font: inherit; font-size: 12px; font-weight: 600; transition: opacity 150ms ease, transform 160ms var(--ease-out); }
+  .nl__sell:active { transform: scale(0.96); }
+  .nl__sell:disabled { opacity: 0.4; cursor: not-allowed; }
+  @container (max-width: 400px) {
+    .nl__row { grid-template-columns: 38px minmax(0, 1fr) auto; row-gap: 8px; }
+    .nl__row img { width: 38px; height: 38px; }
+    .nl__sell { grid-column: 2 / -1; justify-self: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .nl__row { transition: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  import { banner } from './banner';
+  type P = { id: string; name: string; stock: number; min: number };
+  document.querySelectorAll<HTMLElement>('[data-lowstock]').forEach((root) => {
+    const products = JSON.parse(root.dataset.json!) as P[];
+    const ban = root.querySelector<HTMLElement>('[data-ban]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stock = Object.fromEntries(products.map((p) => [p.id, p.stock]));
+    let timer = 0;
+
+    const paint = (row: HTMLElement, p: P) => {
+      const n = stock[p.id];
+      const low = n <= p.min;
+      row.classList.toggle('is-low', low);
+      row.querySelector<HTMLElement>('[data-count]')!.textContent = String(n);
+      row.querySelector<HTMLElement>('[data-tag]')!.textContent = n === 0 ? 'Out Of Stock' : low ? 'Low Stock' : 'In Stock';
+      row.querySelector<HTMLButtonElement>('[data-sell]')!.disabled = n === 0;
+    };
+    const alert = (name: string) => {
+      clearTimeout(timer);
+      ban.innerHTML = `<div class="nt-ban is-in">${banner('low', name)}</div>`;
+      timer = window.setTimeout(() => {
+        const b = ban.firstElementChild as HTMLElement | null;
+        if (!b) return;
+        b.classList.remove('is-in');
+        b.classList.add('is-out');
+        setTimeout(() => (ban.innerHTML = ''), reduce ? 160 : 220);
+      }, 5200);
+    };
+
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('[data-reset]')) {
+        products.forEach((p) => { stock[p.id] = p.stock; paint(root.querySelector<HTMLElement>(`[data-id="${p.id}"]`)!, p); });
+        clearTimeout(timer);
+        ban.innerHTML = '';
+        return;
+      }
+      const sell = t.closest<HTMLElement>('[data-sell]');
+      if (!sell) return;
+      const row = sell.closest<HTMLElement>('[data-id]')!;
+      const p = products.find((x) => x.id === row.dataset.id)!;
+      if (stock[p.id] <= 0) return;
+      stock[p.id] -= 1;
+      paint(row, p);
+      tick(row.querySelector('[data-count]')!);
+      row.classList.add('is-hit');
+      setTimeout(() => row.classList.remove('is-hit'), 600);
+      // The alert fires when stock first reaches the alert level
+      if (stock[p.id] === p.min) alert(p.name);
+    });
+    products.forEach((p) => paint(root.querySelector<HTMLElement>(`[data-id="${p.id}"]`)!, p));
+  });
+</script>

@@ -1,0 +1,135 @@
+---
+// Tips for the day, split checkout by checkout. Run the next sample group checkout and every
+// barber's running total moves with their share. Sample barbers, tips and checkouts.
+import Icon from '../../ui/Icon.astro';
+
+const barbers = [
+  { id: 'tyrone', name: 'Tyrone Anderson', hue: 150 },
+  { id: 'michael', name: 'Michael Davis', hue: 200 },
+  { id: 'zahra', name: 'Zahra Khalid', hue: 330 },
+];
+// Each sample checkout: tip, how it splits and each barber's weight (minutes, dollars or 1).
+const runs = [
+  { tip: 18, by: 'Service Duration', w: { tyrone: 45, michael: 20, zahra: 30 } },
+  { tip: 12, by: 'Service Cost', w: { michael: 35, zahra: 25 } },
+  { tip: 24, by: 'Evenly', w: { tyrone: 1, michael: 1, zahra: 1 } },
+  { tip: 15, by: 'Service Duration', w: { tyrone: 30, zahra: 45 } },
+];
+---
+
+<div class="tt-wrap"><div class="app tt" data-tally data-json={JSON.stringify({ barbers, runs })}>
+  <div class="tt__top">
+    <span class="tt__ico"><Icon name="tipSplit" size={17} /></span>
+    <span class="tt__t"><b>Tips today</b><small data-count aria-live="polite">No group checkouts yet</small></span>
+    <button type="button" class="app-btn tt__next" data-next>Run group checkout</button>
+  </div>
+
+  <ul class="tt__rank">
+    {barbers.map((b) => (
+      <li data-b={b.id}>
+        <span class="tt__av" style={`--h:${b.hue}`}>{b.name.split(' ').map((w) => w[0]).join('')}</span>
+        <span class="tt__nm"><b>{b.name}</b><small class="num" data-last>No tips yet</small></span>
+        <b class="num tt__amt" data-amt>$0.00</b>
+        <i class="tt__meter" aria-hidden="true"><i data-meter></i></i>
+      </li>
+    ))}
+  </ul>
+
+  <div class="tt__log">
+    <p class="tt__lh">Group checkouts</p>
+    <ol data-log><li class="tt__none">Run a group checkout to split its tip.</li></ol>
+  </div>
+  <button type="button" class="tt__reset" data-reset hidden>Start over</button>
+</div></div>
+<p class="demo-note">Run a few group checkouts and watch each barber’s total. Sample tips.</p>
+
+<style is:global>
+  .tt-wrap { container-type: inline-size; }
+  .tt { padding: 16px; display: grid; gap: 14px; }
+  .tt__top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tt__ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--app-mint); color: var(--app); flex: none; }
+  .tt__t { display: grid; margin-right: auto; }
+  .tt__t b { font-size: 14px; font-weight: 600; }
+  .tt__t small { font-size: 11.5px; color: #5f6b72; }
+  .tt__next { background: var(--app-pos); }
+  .tt__rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .tt__rank li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 6px 0; }
+  .tt__av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: hsl(var(--h) 70% 93%); color: hsl(var(--h) 45% 32%); font-size: 10.5px; font-weight: 700; }
+  .tt__nm { display: grid; min-width: 0; }
+  .tt__nm b { font-weight: 500; font-size: 12.5px; }
+  .tt__nm small { font-size: 11px; color: #6b7176; }
+  .tt__amt { font-size: 18px; color: #137a45; display: inline-block; letter-spacing: -0.01em; }
+  .tt__meter { grid-column: 1 / -1; margin-top: 7px; height: 5px; border-radius: 999px; background: #eef0f2; overflow: hidden; }
+  .tt__meter i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--ok); transform-origin: left; transform: scaleX(0); transition: transform 460ms var(--ease-out); }
+  .tt__lh { font-size: 11.5px; font-weight: 600; color: #5f6b72; padding-bottom: 6px; }
+  .tt__log ol { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid #eceeef; }
+  .tt__log li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 8px 0; border-bottom: 1px solid #f0f1f2; font-size: 12px; color: #34414a; animation: tt-in 300ms var(--ease-out) both; }
+  .tt__log li b { font-weight: 600; color: #111; }
+  .tt__log li small { grid-column: 1 / -1; color: #6b7176; font-size: 11px; }
+  .tt__log .tt__none { display: block; color: #6b7176; animation: none; }
+  @keyframes tt-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .tt__reset { justify-self: end; border: 0; background: none; padding: 2px; font: inherit; font-size: 12px; color: var(--blue); }
+  .tt__reset[hidden] { display: none; }
+  .tt__reset:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @container (max-width: 420px) { .tt__next { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .tt__log li { animation: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type Run = { tip: number; by: string; w: Record<string, number> };
+  const root = document.querySelector<HTMLElement>('[data-tally]')!;
+  const { barbers, runs } = JSON.parse(root.dataset.json!) as { barbers: { id: string; name: string }[]; runs: Run[] };
+  const log = root.querySelector<HTMLElement>('[data-log]')!;
+  const count = root.querySelector<HTMLElement>('[data-count]')!;
+  const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!;
+  const money = (c: number) => `$${(c / 100).toFixed(2)}`;
+  const totals: Record<string, number> = Object.fromEntries(barbers.map((b) => [b.id, 0]));
+  let n = 0;
+
+  const split = (cents: number, w: number[]) => {
+    const sum = w.reduce((a, b) => a + b, 0) || 1;
+    const raw = w.map((x) => (cents * x) / sum);
+    const o = raw.map(Math.floor);
+    let left = cents - o.reduce((a, b) => a + b, 0);
+    raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left-- > 0) o[i]++; });
+    return o;
+  };
+  const paint = (last: Record<string, number> | null) => {
+    const max = Math.max(...Object.values(totals), 1);
+    barbers.forEach((b) => {
+      const li = root.querySelector<HTMLElement>(`[data-b="${b.id}"]`)!;
+      const amt = li.querySelector<HTMLElement>('[data-amt]')!;
+      const t = money(totals[b.id]);
+      if (amt.textContent !== t) { amt.textContent = t; tick(amt); }
+      li.querySelector<HTMLElement>('[data-meter]')!.style.transform = `scaleX(${totals[b.id] / max})`;
+      li.querySelector<HTMLElement>('[data-last]')!.textContent = last ? (last[b.id] ? `+${money(last[b.id])} from the last checkout` : 'Not on the last checkout') : 'No tips yet';
+    });
+  };
+
+  root.querySelector('[data-next]')!.addEventListener('click', () => {
+    const run = runs[n % runs.length];
+    n++;
+    const ids = barbers.map((b) => b.id).filter((id) => run.w[id]);
+    const shares = split(Math.round(run.tip * 100), ids.map((id) => run.w[id]));
+    const last: Record<string, number> = {};
+    ids.forEach((id, i) => { last[id] = shares[i]; totals[id] += shares[i]; });
+    log.querySelector('.tt__none')?.remove();
+    const li = document.createElement('li');
+    li.innerHTML = `<span>Group checkout ${n} · split by ${run.by.toLowerCase()}</span><b class="num">${money(run.tip * 100)} tip</b><small>${ids.map((id, i) => `${barbers.find((b) => b.id === id)!.name.split(' ')[0]} ${money(shares[i])}`).join(' · ')}</small>`;
+    log.prepend(li);
+    while (log.children.length > 4) log.lastElementChild!.remove();
+    count.textContent = `${n} group checkout${n === 1 ? '' : 's'}`;
+    reset.hidden = false;
+    paint(last);
+  });
+  reset.addEventListener('click', () => {
+    barbers.forEach((b) => (totals[b.id] = 0));
+    n = 0;
+    log.innerHTML = '<li class="tt__none">Run a group checkout to split its tip.</li>';
+    count.textContent = 'No group checkouts yet';
+    reset.hidden = true;
+    paint(null);
+  });
+  paint(null);
+</script>

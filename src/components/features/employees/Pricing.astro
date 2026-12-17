@@ -1,0 +1,114 @@
+---
+// "Select Staff" on the booking page, recreated from "Employee Management - Personalised
+// Pricing.png": each barber has their own price and duration for the same service. Sample data.
+import Icon from '../../ui/Icon.astro';
+
+const people = [
+  { name: 'James B.', hue: 210 },
+  { name: 'John W.', hue: 28 },
+  { name: 'Sam R.', hue: 150 },
+];
+const services: { name: string; rows: [number, number][] }[] = [
+  { name: 'Haircut', rows: [[40, 40], [25, 30], [30, 35]] },
+  { name: 'Skin Fade', rows: [[50, 45], [35, 38], [40, 42]] },
+  { name: 'Beard Trim', rows: [[20, 20], [15, 15], [20, 18]] },
+];
+---
+
+<div class="pr" data-pr data-json={JSON.stringify({ people, services })}>
+  <div class="pr__card">
+    <div class="pr__svc">
+      <span>Service</span>
+      <div class="pr__seg" role="radiogroup" aria-label="Service">
+        {services.map((s, i) => <button type="button" role="radio" aria-checked={String(i === 0)} data-svc={i}>{s.name}</button>)}
+      </div>
+    </div>
+    <p class="pr__h">Select Staff</p>
+    <ul class="pr__list" data-pr-list></ul>
+    <div class="pr__time" aria-live="polite">
+      <p class="pr__trow"><span><Icon name="clock" size={14} /><b data-pr-sel>Pick a barber</b></span><span class="num" data-pr-end></span></p>
+      <div class="pr__track" aria-hidden="true"><i data-pr-fill></i></div>
+      <p class="pr__scale" aria-hidden="true"><span>10:00</span><span>10:30</span><span>11:00</span></p>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Pick a service and a barber to compare time and price. Sample data.</p>
+
+<style is:global>
+  .pr { container-type: inline-size; display: flex; justify-content: center; }
+  .pr__card { width: min(100%, 420px); padding: 16px; border-radius: 18px; background: #f3f3f3; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); display: grid; gap: 12px; color: #111; font-size: 13px; }
+  .pr__svc { display: grid; gap: 8px; justify-items: center; padding: 10px 12px; border-radius: 16px; background: #fafafa; box-shadow: inset 0 0 0 1.5px #d4d0d0; }
+  .pr__svc > span { font-size: 12px; color: #55555a; }
+  .pr__seg { display: flex; gap: 3px; padding: 3px; border-radius: 999px; background: #ececec; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .pr__seg::-webkit-scrollbar { display: none; }
+  .pr__seg button { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 13px; font-weight: 700; color: #4b4b50; transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out); }
+  .pr__seg button:active { transform: scale(0.97); }
+  .pr__seg [aria-checked='true'] { background: #111; color: #fff; }
+  .pr__seg button:focus-visible, .pr__p:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .pr__h { text-align: center; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+  .pr__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .pr__p { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 16px 10px 10px; border: 0; border-radius: 999px; background: #fafafa; box-shadow: inset 0 0 0 1.5px #d4d0d0; text-align: left; font: inherit; color: inherit; transition: box-shadow 180ms ease, background-color 180ms ease, transform 160ms var(--ease-out); }
+  .pr__p:active { transform: scale(0.98); }
+  .pr__p.is-on { background: #fff; box-shadow: inset 0 0 0 2px #111; }
+  .pr__av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none; background: hsl(var(--h) 14% 82%); color: hsl(var(--h) 30% 24%); font-weight: 700; font-size: 14px; }
+  .pr__who { display: grid; gap: 1px; min-width: 0; }
+  .pr__who b { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .pr__meta { display: flex; align-items: baseline; gap: 10px; font-size: 14px; white-space: nowrap; }
+  .pr__meta .m { color: #14b24c; }
+  .pr__meta i { width: 1.5px; height: 14px; background: #55555a; align-self: center; }
+  .pr__meta .p { color: #f23d0d; font-weight: 700; display: inline-block; }
+  .pr__time { display: grid; gap: 6px; padding: 12px; border-radius: 14px; background: #fafafa; box-shadow: inset 0 0 0 1px #e0dcdc; }
+  .pr__trow { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: #4b4b50; }
+  .pr__trow span { display: inline-flex; align-items: center; gap: 6px; }
+  .pr__trow b { color: #111; font-weight: 600; }
+  .pr__trow > span:last-child { white-space: nowrap; }
+  .pr__track { height: 14px; border-radius: 7px; background: #e6e6e6; overflow: hidden; }
+  .pr__track i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--app); transform-origin: left; transform: scaleX(var(--w, 0)); transition: transform 380ms var(--ease-out); }
+  .pr__scale { display: flex; justify-content: space-between; font-size: 10.5px; color: #8a8a90; }
+  @media (hover: hover) and (pointer: fine) { .pr__p:not(.is-on):hover { box-shadow: inset 0 0 0 1.5px #8e8a8a; } .pr__seg [aria-checked='false']:hover { background: #fff; } }
+  @container (max-width: 360px) { .pr__card { padding: 12px; } .pr__meta { font-size: 13px; gap: 8px; } .pr__who b { font-size: 15px; } .pr__av { width: 40px; height: 40px; } }
+  @media (prefers-reduced-motion: reduce) { .pr__track i { transition: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type Data = { people: { name: string; hue: number }[]; services: { name: string; rows: [number, number][] }[] };
+  document.querySelectorAll<HTMLElement>('[data-pr]').forEach((root) => {
+    const { people, services } = JSON.parse(root.dataset.json!) as Data;
+    const list = root.querySelector<HTMLElement>('[data-pr-list]')!;
+    const sel = root.querySelector<HTMLElement>('[data-pr-sel]')!;
+    const end = root.querySelector<HTMLElement>('[data-pr-end]')!;
+    const fill = root.querySelector<HTMLElement>('[data-pr-fill]')!;
+    let svc = 0;
+    let who = 0;
+    const clock = (m: number) => { const t = 10 * 60 + m; const h = Math.floor(t / 60); return `${h > 12 ? h - 12 : h}:${String(t % 60).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; };
+
+    const render = (animate = false) => {
+      const rows = services[svc].rows;
+      list.innerHTML = people.map((p, i) => `
+        <li><button type="button" class="pr__p${i === who ? ' is-on' : ''}" data-who="${i}" aria-pressed="${i === who}">
+          <span class="pr__av" style="--h:${p.hue}">${p.name.split(' ').map((w) => w[0]).join('')}</span>
+          <span class="pr__who"><b>${p.name}</b><span class="pr__meta"><span class="m num">${rows[i][0]} mins</span><i></i><span class="p num">$${rows[i][1].toFixed(2)}</span></span></span>
+        </button></li>`).join('');
+      const [m, price] = rows[who];
+      sel.textContent = `${services[svc].name} with ${people[who].name}: ${m} mins, $${price.toFixed(2)}`;
+      end.textContent = `Ends ${clock(m)}`;
+      fill.style.setProperty('--w', String(Math.min(1, m / 60)));
+      if (animate) { tick(end); tick(sel); }
+    };
+
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const s = t.closest<HTMLElement>('[data-svc]');
+      const p = t.closest<HTMLElement>('[data-who]');
+      if (s) {
+        svc = Number(s.dataset.svc);
+        root.querySelectorAll('[data-svc]').forEach((b) => b.setAttribute('aria-checked', String(b === s)));
+        render(true);
+      } else if (p) { who = Number(p.dataset.who); render(true); }
+    });
+    render();
+    fill.style.setProperty('--w', '0');
+    requestAnimationFrame(() => requestAnimationFrame(() => render()));
+  });
+</script>

@@ -1,0 +1,725 @@
+---
+// The client booking page, recreated from the redesigned live page (booking.barber-os.com/landing)
+// in its light theme (colours from the page's own theme: #003242, #1EBBED, #F9FAFB, #E2E2E2).
+// Landing page with services, team and barber profiles, then the four booking steps:
+// Services, Staff, Date & Time, Checkout, with the Summary beside them and the
+// "Add an extra at a discount?" offer on Continue. Sample shop, staff and prices.
+import Icon from '../../ui/Icon.astro';
+
+const cats = ['All Services', 'Haircuts', 'Bundles', 'Facial Hair Grooming', 'Shaving'];
+const services = [
+  { id: 'fade', name: 'Skin Fade', mins: 45, price: 40, cat: 'Haircuts', note: 'Fade down to the skin, finished by hand.' },
+  { id: 'classic', name: 'Classic Haircut', mins: 35, price: 30, cat: 'Haircuts', note: 'Traditional haircut with styling.' },
+  { id: 'combo', name: 'Combo', mins: 50, price: 45.05, was: 53, cat: 'Bundles', note: 'Haircut & Beard Trim · Save 15%' },
+  { id: 'beard', name: 'Beard Trim', mins: 20, price: 20, cat: 'Facial Hair Grooming', note: 'Shape-up and line-up.' },
+  { id: 'kids', name: 'Kids Haircut', mins: 20, price: 15, cat: 'Haircuts', note: 'Haircut for children under 12.' },
+  { id: 'shave', name: 'Hot Towel Shave', mins: 45, price: 35, cat: 'Shaving', note: 'Straight razor with a hot towel.' },
+];
+const extras = [
+  { id: 'wash', name: 'Hair Wash', mins: 10, price: 8, was: 10 },
+  { id: 'lineup', name: 'Beard Line-Up', mins: 20, price: 10, was: 15 },
+];
+// days: JS getDay() numbers (0 = Sunday). The shop is closed on Sundays.
+const staff = [
+  { id: 'zahra', name: 'Zahra Khalid', first: 'Zahra', ini: 'ZK', hue: 330, days: [2, 3, 4, 5, 6], avail: 'Tue–Sat', rating: true,
+    about: 'Skin fades and sharp line-ups are my thing. I take my time on the details so your cut grows out clean.',
+    langs: ['English', 'Urdu', 'Arabic'], socials: [['instagram', '@zahra.cuts'], ['tiktok', '@zahracuts']] },
+  { id: 'charles', name: 'Charles Williams', first: 'Charles', ini: 'CW', hue: 205, days: [1, 2, 3, 4, 5], avail: 'Mon–Fri', badge: 'Master Barber',
+    about: 'Classic cuts and hot towel shaves. Sit back, relax and leave feeling brand new.',
+    langs: ['English', 'French'], socials: [['instagram', '@charles.barber']] },
+  { id: 'tyrone', name: 'Tyrone Anderson', first: 'Tyrone', ini: 'TA', hue: 150, days: [3, 4, 5, 6], avail: 'Wed–Sat',
+    about: 'Tapers, crops and kids’ cuts. Bring a photo of what you want and we’ll make it happen.',
+    langs: ['English', 'Spanish'], socials: [['instagram', '@ty.tapers'], ['tiktok', '@tytapers']] },
+];
+const hours = [
+  ['Monday', '10:00 AM – 7:00 PM'], ['Tuesday', '10:00 AM – 7:00 PM'], ['Wednesday', '10:00 AM – 7:00 PM'],
+  ['Thursday', '10:00 AM – 8:00 PM'], ['Friday', '10:00 AM – 8:00 PM'], ['Saturday', '10:00 AM – 5:00 PM'], ['Sunday', 'Closed'],
+];
+const data = JSON.stringify({ services, extras, staff });
+const money = (n: number) => `$${n.toFixed(2)}`;
+---
+
+<div class="bp" data-bpage data-json={data}>
+  <div class="bp__win">
+    <div class="bp__chrome" aria-hidden="true">
+      <span class="bp__dots"><i></i><i></i><i></i></span>
+      <span class="bp__url"><Icon name="lock" size={11} />booking.barber-os.com/landing</span>
+      <span></span>
+    </div>
+
+    <header class="bp__bar">
+      <span class="bp__logo" aria-hidden="true">SE</span>
+      <span class="bp__shopname"><b>Steel Edge Barbershop</b><small>123 King Street West · Mon–Sat · Powered by BARBER-OS</small></span>
+      <span class="bp__pill"><Icon name="share" size={13} /><span>Share</span></span>
+      <span class="bp__pill"><Icon name="user" size={13} /><span>Log in</span></span>
+    </header>
+
+    <div class="bp__body">
+      <!-- ============ Landing ============ -->
+      <div class="bp__view bp__landing" data-view="landing">
+        <div class="bp__main">
+          <h3 class="bp__title">Steel Edge Barbershop</h3>
+          <p class="bp__rate"><b>5.0</b><span class="bp__stars">{[1, 2, 3, 4, 5].map(() => <Icon name="star" size={12} fill />)}</span><u>(34)</u><span>·</span>Open until 7:00 PM<span>·</span><b class="bp__dir">Get directions</b></p>
+
+          <p class="bp__h">Services</p>
+          <div class="bp__chiprow">
+            <div class="bp__chips" role="tablist" aria-label="Service category" data-chips="landing">
+              {cats.map((c, i) => <button type="button" role="tab" aria-selected={String(i === 0)} data-cat={c}>{c}</button>)}
+            </div>
+            <span class="bp__listbtn" aria-hidden="true"><Icon name="list" size={16} /></span>
+          </div>
+          <ul class="bp__svcs" data-svcs="landing">
+            {services.map((s) => (
+              <li class="bp__svc" data-in={s.cat}>
+                <span class="bp__svchead"><b>{s.name}</b><Icon name="help" size={15} /></span>
+                <small>{s.mins} min</small>
+                <small class="bp__note">{s.note}</small>
+                <span class="bp__price">{s.was && <s>{money(s.was)}</s>}{money(s.price)}</span>
+                <button type="button" class="bp__add" data-add={s.id} aria-label={`Add ${s.name}`}><Icon name="plus" size={16} /></button>
+              </li>
+            ))}
+          </ul>
+
+          <p class="bp__h">Our team</p>
+          <div class="bp__team">
+            <div class="bp__member">
+              <span class="bp__av bp__av--any">A</span>
+              <b>Anyone</b><small>for maximum availability</small>
+              <span class="bp__mbtns"><button type="button" class="bp__btn" data-book="any">Book</button></span>
+            </div>
+            {staff.map((p) => (
+              <div class="bp__member">
+                <span class="bp__av" style={`--h:${p.hue}`}>{p.ini}{p.rating && <em>5.0<Icon name="star" size={9} fill /></em>}</span>
+                <b>{p.name}</b>
+                {p.badge && <span class="bp__badge">{p.badge}</span>}
+                <small>{p.avail}</small>
+                <span class="bp__mbtns">
+                  <button type="button" class="bp__btn bp__btn--line" data-profile={p.id}>Profile</button>
+                  <button type="button" class="bp__btn" data-book={p.id}>Book</button>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <aside class="bp__side" aria-label="Shop details">
+          <div class="bp__card bp__loc">
+            <p class="bp__locname"><Icon name="pin" size={14} /><span><b>Steel Edge Barbershop</b>123 King Street West, Suite 450, Toronto, ON</span></p>
+            <div class="bp__map" aria-hidden="true"><i class="bp__road bp__road--h"></i><i class="bp__road bp__road--v"></i><i class="bp__road bp__road--d"></i><span class="bp__pin"><Icon name="pin" size={24} fill /></span></div>
+          </div>
+          <div class="bp__card bp__hours">
+            <p class="bp__open"><Icon name="clock" size={14} /><b>Open now · 10:00 AM – 7:00 PM</b></p>
+            <ul>{hours.map(([d, h]) => <li class:list={[{ 'is-closed': h === 'Closed' }]}><span>{d}</span><span>{h}</span></li>)}</ul>
+          </div>
+          <div class="bp__card bp__contact">
+            <b>Contact Us</b>
+            <span><i><Icon name="phone" size={17} /></i><i><Icon name="mail" size={17} /></i></span>
+          </div>
+          <button type="button" class="bp__cta" data-book="none">Book Now</button>
+          <span class="bp__ghost"><Icon name="bag" size={15} />View Product Store</span>
+        </aside>
+      </div>
+
+      <!-- ============ Booking flow ============ -->
+      <div class="bp__view bp__flow" data-view="flow" hidden>
+        <div class="bp__fmain">
+          <div class="bp__nav">
+            <button type="button" class="bp__back" data-back><Icon name="chevronLeft" size={14} /><span>Back</span></button>
+            <ol class="bp__steps" data-steps></ol>
+          </div>
+          <div class="bp__stage" data-stage aria-live="polite"></div>
+        </div>
+        <aside class="bp__card bp__sum" aria-label="Summary">
+          <div class="bp__sumhead"><span><b>Summary</b><small data-count></small></span><button type="button" class="bp__clear" data-clear>Clear all</button></div>
+          <div class="bp__sumbody" data-sumlines></div>
+          <dl class="bp__totals">
+            <div><dt>Subtotal</dt><dd class="num" data-sub></dd></div>
+            <div><dt>Tax</dt><dd class="num" data-tax></dd></div>
+            <div class="bp__total"><dt>Total</dt><dd class="num" data-total></dd></div>
+          </dl>
+          <button type="button" class="bp__cta bp__cta--sm" data-next></button>
+        </aside>
+      </div>
+    </div>
+
+    <div class="bp__layer" data-layer hidden>
+      <div class="bp__modal" data-modal role="dialog" aria-modal="true" tabindex="-1"></div>
+    </div>
+  </div>
+
+  <div hidden>
+    <template data-i="close"><Icon name="close" size={18} /></template>
+    <template data-i="check"><Icon name="check" size={13} /></template>
+    <template data-i="big-check"><Icon name="check" size={28} /></template>
+    <template data-i="plus"><Icon name="plus" size={16} /></template>
+    <template data-i="minus"><Icon name="minus" size={16} /></template>
+    <template data-i="trash"><Icon name="close" size={14} /></template>
+    <template data-i="clock"><Icon name="clock" size={14} /></template>
+    <template data-i="user"><Icon name="user" size={13} /></template>
+    <template data-i="users"><Icon name="users" size={16} /></template>
+    <template data-i="lang"><Icon name="languages" size={14} /></template>
+    <template data-i="search"><Icon name="search" size={15} /></template>
+    <template data-i="info"><Icon name="help" size={15} /></template>
+    <template data-i="list"><Icon name="list" size={16} /></template>
+    <template data-i="instagram"><Icon name="instagram" size={14} /></template>
+    <template data-i="tiktok"><Icon name="tiktok" size={14} /></template>
+  </div>
+</div>
+<p class="demo-note">Add a service, open a barber’s profile or tap Book Now. Sample shop.</p>
+
+<style is:global>
+  .bp {
+    --b-ink: #101828; --b-ink2: #4a5565; --b-mute: #6a7282; --b-line: #e2e2e2; --b-bg: #f9fafb; --b-hi: #f5faff;
+    --b-pri: #003242; --b-sec: #1ebbed;
+    container-type: inline-size; max-width: 1120px; margin: 0 auto;
+  }
+  .bp__win {
+    position: relative; height: 660px; display: grid; grid-template-rows: auto auto minmax(0, 1fr);
+    border-radius: 18px; overflow: hidden; background: var(--b-bg); color: var(--b-ink); font-size: 13px; line-height: 1.4;
+    box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.06);
+  }
+  .bp button { font: inherit; }
+  .bp__chrome { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; height: 38px; padding: 0 14px; background: #ececee; border-bottom: 1px solid #dedee1; }
+  .bp__dots { display: flex; gap: 6px; }
+  .bp__dots i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
+  .bp__dots i:nth-child(2) { background: #febc2e; }
+  .bp__dots i:nth-child(3) { background: #28c840; }
+  .bp__url { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 14px; border-radius: 7px; background: #fff; font-size: 11.5px; color: #444; white-space: nowrap; overflow: hidden; max-width: 100%; }
+  .bp__url svg { color: #888; flex: none; }
+
+  .bp__bar { display: flex; align-items: center; gap: 12px; padding: 12px clamp(14px, 3cqi, 28px); background: var(--b-pri); color: #fff; }
+  .bp__logo { flex: none; width: 34px; height: 34px; border-radius: 9px; background: #fff; color: var(--b-pri); display: grid; place-items: center; font-weight: 800; font-size: 13px; letter-spacing: -0.02em; }
+  .bp__shopname { display: grid; min-width: 0; margin-right: auto; line-height: 1.25; }
+  .bp__shopname b { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bp__shopname small { font-size: 11px; color: rgb(255 255 255 / 0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bp__pill { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); }
+
+  .bp__body { position: relative; min-height: 0; }
+  .bp__view { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; padding: 18px clamp(14px, 3cqi, 28px) 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; animation: bp-in 260ms var(--ease-out) both; }
+  .bp__view[hidden] { display: none; }
+  .bp__main, .bp__fmain { min-width: 0; padding-bottom: 24px; }
+  .bp__side, .bp__sum { position: sticky; top: 0; align-self: start; display: grid; gap: 10px; margin-bottom: 24px; }
+
+  .bp__title { font-size: clamp(22px, 3cqi, 30px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .bp__rate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; color: var(--b-ink2); font-size: 12.5px; }
+  .bp__rate b { color: var(--b-ink); }
+  .bp__stars { display: inline-flex; color: #f5b400; }
+  .bp__rate u { text-underline-offset: 2px; }
+  .bp__dir { text-decoration: underline; text-underline-offset: 2px; }
+  .bp__h { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; margin: 20px 0 12px; padding-top: 18px; border-top: 1px solid var(--b-line); }
+
+  .bp__chiprow { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .bp__chips { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .bp__chips button { flex: none; height: 34px; padding: 0 15px; border: 0; border-radius: 999px; background: #fff; color: var(--b-ink); font-size: 12.5px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--b-line); transition: background-color 180ms ease, color 180ms ease; }
+  .bp__chips [aria-selected='true'] { background: var(--b-pri); color: #fff; box-shadow: none; }
+  .bp__listbtn { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1px var(--b-line); }
+  .bp__search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 9px; background: #fff; box-shadow: inset 0 0 0 1px var(--b-line); color: var(--b-mute); }
+
+  .bp__svcs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .bp__svc { position: relative; display: grid; gap: 2px; align-content: start; padding: 14px 14px 12px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--b-line); transition: box-shadow 180ms ease, background-color 180ms ease; }
+  .bp__svc[hidden] { display: none; }
+  .bp__svc.is-in { box-shadow: inset 0 0 0 1.5px var(--b-sec); background: var(--b-hi); }
+  .bp__svchead { display: flex; justify-content: space-between; gap: 8px; }
+  .bp__svchead b { font-size: 14px; font-weight: 700; }
+  .bp__svchead svg { flex: none; color: var(--b-mute); }
+  .bp__svc small { font-size: 12px; color: var(--b-ink2); }
+  .bp__note { color: var(--b-mute) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bp__price { margin-top: 10px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bp__price s { font-size: 12px; font-weight: 400; color: var(--b-mute); margin-right: 6px; }
+  .bp__add, .bp__qty button { width: 32px; height: 32px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--b-ink); box-shadow: inset 0 0 0 1px var(--b-line); transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+  .bp__add { position: absolute; right: 12px; bottom: 12px; }
+  .bp__add:active, .bp__qty button:active { transform: scale(0.9); }
+  .bp__qty { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; }
+  .bp__qty button { background: var(--b-pri); color: #fff; box-shadow: none; }
+  .bp__count { position: absolute; top: 13px; right: 36px; min-width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center; background: var(--b-pri); color: #fff; font-size: 11px; font-weight: 700; }
+
+  .bp__team { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .bp__member { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 16px 12px 12px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--b-line); text-align: center; }
+  .bp__member b { font-size: 13.5px; font-weight: 700; margin-top: 6px; }
+  .bp__member small { font-size: 12px; color: var(--b-ink2); }
+  .bp__badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #e6f3ff; color: #1f6fbf; }
+  .bp__mbtns { display: flex; gap: 6px; width: 100%; margin-top: auto; padding-top: 10px; }
+  .bp__btn { flex: 1; height: 32px; border: 0; border-radius: 999px; background: var(--b-pri); color: #fff; font-size: 12.5px; font-weight: 600; transition: transform 160ms var(--ease-out), opacity 150ms ease; }
+  .bp__btn--line { background: #fff; color: var(--b-pri); box-shadow: inset 0 0 0 1px var(--b-pri); }
+  .bp__btn:active { transform: scale(0.96); }
+  .bp__av { --h: 210; position: relative; flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 16px; color: #fff; background: linear-gradient(150deg, hsl(var(--h) 45% 55%), hsl(var(--h) 50% 30%)); }
+  .bp__av--any { background: #e8f6fc; color: #1a8fb8; }
+  .bp__av em { position: absolute; bottom: -6px; left: 50%; translate: -50% 0; display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 6px; background: #fff; color: #333; font-size: 10px; font-weight: 700; font-style: normal; line-height: 1.5; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+  .bp__av em svg { color: #f5b400; }
+
+  .bp__card { background: #fff; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--b-line); }
+  .bp__loc { overflow: hidden; }
+  .bp__locname { display: flex; gap: 8px; padding: 12px 14px; font-size: 12px; color: var(--b-ink2); }
+  .bp__locname svg { flex: none; margin-top: 2px; color: var(--b-pri); }
+  .bp__locname span { display: grid; }
+  .bp__locname b { color: var(--b-pri); font-size: 12px; }
+  .bp__map { position: relative; height: 120px; background: #eef1ea; background-image: linear-gradient(#e2e6dc 1px, transparent 1px), linear-gradient(90deg, #e2e6dc 1px, transparent 1px); background-size: 24px 24px; }
+  .bp__road { position: absolute; background: #fff; box-shadow: 0 0 0 1px #d9ddd3; }
+  .bp__road--h { left: 0; right: 0; top: 44%; height: 8px; }
+  .bp__road--v { top: 0; bottom: 0; left: 36%; width: 7px; }
+  .bp__road--d { width: 160%; height: 6px; left: -30%; top: 52%; rotate: -20deg; background: #fdf1c9; }
+  .bp__pin { position: absolute; left: 52%; top: 50%; translate: -50% -90%; color: #e5483b; }
+  .bp__pin svg { stroke: #fff; }
+  .bp__hours { padding: 12px 14px; }
+  .bp__open { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 6px; }
+  .bp__open svg { color: var(--b-sec); }
+  .bp__hours ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+  .bp__hours li { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding-left: 14px; position: relative; color: var(--b-ink); }
+  .bp__hours li::before { content: ''; position: absolute; left: 2px; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--b-sec); }
+  .bp__hours li.is-closed { color: var(--b-mute); }
+  .bp__hours li.is-closed::before { background: #cfd4da; }
+  .bp__contact { display: grid; justify-items: center; gap: 10px; padding: 14px; font-size: 13px; }
+  .bp__contact span { display: flex; gap: 10px; }
+  .bp__contact i { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--b-line); }
+  .bp__cta { height: 46px; border: 0; border-radius: 999px; background: var(--b-pri); color: #fff; font-size: 15px; font-weight: 700; transition: transform 160ms var(--ease-out), opacity 150ms ease; }
+  .bp__cta:active { transform: scale(0.98); }
+  .bp__cta:disabled { opacity: 0.4; cursor: not-allowed; }
+  .bp__cta--sm { height: 40px; font-size: 13.5px; margin: 0 14px 14px; }
+  .bp__cta[hidden] { display: none; }
+  .bp__ghost { height: 42px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; background: #fff; box-shadow: inset 0 0 0 1px var(--b-line); }
+  @media (hover: hover) and (pointer: fine) {
+    .bp__chips [aria-selected='false']:hover, .bp__add:hover { background: #f2f4f6; }
+    .bp__btn:hover, .bp__cta:not(:disabled):hover { opacity: 0.9; }
+    .bp__btn--line:hover { background: var(--b-hi); opacity: 1; }
+  }
+
+  /* Booking flow */
+  .bp__nav { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .bp__back { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px 0 8px; border: 0; border-radius: 9px; background: #fff; color: var(--b-ink); font-size: 12.5px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--b-line); }
+  .bp__steps { list-style: none; margin: 0; padding: 4px; display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+  .bp__steps li { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--b-mute); white-space: nowrap; }
+  .bp__steps li + li::before { content: ''; width: 14px; height: 1px; background: #cfd4da; }
+  .bp__steps i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; background: #eef0f2; color: var(--b-ink2); }
+  .bp__steps .is-done { color: var(--b-pri); }
+  .bp__steps .is-done i { background: var(--b-sec); color: #fff; }
+  .bp__steps .is-now { color: var(--b-pri); font-weight: 700; }
+  .bp__steps .is-now i { background: var(--b-pri); color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--b-pri); }
+  .bp__stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+  .bp__stage > * { animation: bp-in 260ms var(--ease-out) both; }
+  .bp__stitle { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+
+  .bp__pickstaff { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .bp__pickstaff button { display: grid; justify-items: center; gap: 4px; padding: 16px 10px; border: 0; border-radius: 14px; background: #fff; color: var(--b-ink); box-shadow: inset 0 0 0 1px var(--b-line); }
+  .bp__pickstaff button b { font-weight: 700; font-size: 13.5px; margin-top: 6px; }
+  .bp__pickstaff button small { font-size: 12px; color: var(--b-ink2); }
+  .bp__pickstaff [aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--b-pri); background: var(--b-hi); }
+
+  .bp__weekhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .bp__weekhead > span:nth-child(2) { display: grid; text-align: center; flex: 1; font-size: 11.5px; color: var(--b-mute); }
+  .bp__weekhead b { font-size: 14px; color: var(--b-ink); }
+  .bp__round { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--b-line); background: #fff; color: var(--b-mute); font-size: 18px; line-height: 1; }
+  .bp__week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding-top: 22px; }
+  .bp__day { position: relative; display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--b-ink); }
+  .bp__day small { font-size: 11.5px; color: var(--b-mute); }
+  .bp__day b { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 700; background: #fff; box-shadow: inset 0 0 0 1px var(--b-line); transition: background-color 180ms ease, color 180ms ease; }
+  .bp__day em { font-style: normal; font-size: 10.5px; color: var(--b-mute); height: 14px; }
+  .bp__day:disabled { cursor: not-allowed; }
+  .bp__day:disabled b { color: #b8bec6; background: #f3f4f6; box-shadow: none; }
+  .bp__day[aria-pressed='true'] b { background: var(--b-pri); color: #fff; box-shadow: none; }
+  .bp__tip { position: absolute; top: -24px; left: 50%; translate: -50% 0; white-space: nowrap; font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--b-pri); color: #fff; }
+  .bp__day:first-child .bp__tip { left: 0; translate: 0 0; }
+  .bp__day:last-child .bp__tip { left: auto; right: 0; translate: 0 0; }
+  .bp__dayline { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 6px; }
+  .bp__dayline b { font-size: 15px; }
+  .bp__dayline small { font-size: 11.5px; color: var(--b-mute); }
+  .bp__part { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--b-mute); margin-top: 4px; }
+  .bp__slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .bp__slot { display: grid; gap: 1px; padding: 8px 4px; border: 0; border-radius: 10px; background: #fff; color: var(--b-ink); box-shadow: inset 0 0 0 1px var(--b-line); transition: background-color 160ms ease; }
+  .bp__slot b { font-size: 13px; font-weight: 700; }
+  .bp__slot small { font-size: 11px; color: var(--b-mute); }
+  .bp__slot[aria-pressed='true'] { background: var(--b-pri); color: #fff; box-shadow: none; }
+  .bp__slot[aria-pressed='true'] small { color: rgb(255 255 255 / 0.8); }
+  .bp__fields { display: grid; gap: 10px; }
+  .bp__field { display: grid; gap: 4px; font-size: 12px; color: var(--b-ink2); }
+  .bp__field span { height: 40px; display: flex; align-items: center; padding: 0 12px; border-radius: 9px; background: #fff; box-shadow: inset 0 0 0 1px var(--b-line); color: var(--b-ink); font-size: 13px; }
+  .bp__hint { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--b-hi); color: var(--b-pri); font-size: 12.5px; }
+  .bp__done { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 40px 10px; }
+  .bp__done i { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: #16a34a; color: #fff; animation: bp-pop 420ms var(--ease-out) both; }
+  .bp__done b { font-size: 22px; font-weight: 700; }
+  .bp__done p { color: var(--b-ink2); max-width: 34ch; }
+  .bp__done .bp__btn { flex: none; padding: 0 22px; height: 38px; margin-top: 8px; }
+  @media (hover: hover) and (pointer: fine) {
+    .bp__pickstaff button:hover, .bp__slot:hover { box-shadow: inset 0 0 0 1px #9aa3ad; }
+    .bp__pickstaff [aria-pressed='true']:hover { box-shadow: inset 0 0 0 2px var(--b-pri); }
+    .bp__slot[aria-pressed='true']:hover { box-shadow: none; }
+    .bp__day:not(:disabled):not([aria-pressed='true']):hover b { background: #f2f4f6; }
+  }
+
+  /* Summary */
+  .bp__sum { gap: 0; }
+  .bp__sumhead { display: flex; justify-content: space-between; align-items: start; padding: 14px; border-bottom: 1px solid #eef0f2; }
+  .bp__sumhead > span { display: grid; }
+  .bp__sumhead b { font-size: 17px; }
+  .bp__sumhead small { font-size: 12px; color: var(--b-ink2); }
+  .bp__clear { border: 0; background: none; padding: 0; font-size: 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; color: var(--b-ink); }
+  .bp__sumbody { display: grid; gap: 8px; padding: 12px 14px; }
+  .bp__sumlbl { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--b-ink2); }
+  .bp__line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; box-shadow: inset 0 0 0 1px #eef0f2; animation: bp-in 240ms var(--ease-out) both; }
+  .bp__line .bp__av { width: 28px; height: 28px; font-size: 10px; }
+  .bp__line .bp__av--any svg { width: 14px; height: 14px; }
+  .bp__line > span:nth-child(2) { display: grid; min-width: 0; }
+  .bp__line small { font-size: 11px; color: var(--b-mute); }
+  .bp__line b { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bp__line .is-extra { color: #0f8f7e; }
+  .bp__lineend { display: grid; justify-items: end; gap: 2px; font-weight: 700; font-size: 13px; }
+  .bp__flow.is-done .bp__rm, .bp__flow.is-done .bp__clear { visibility: hidden; }
+  .bp__rm { width: 22px; height: 22px; border: 0; border-radius: 6px; display: grid; place-items: center; background: none; color: #d14343; }
+  .bp__when { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 10px; background: var(--b-hi); box-shadow: inset 0 0 0 1px #cfe8f5; color: var(--b-pri); font-weight: 600; font-size: 12.5px; }
+  .bp__sumempty { color: var(--b-mute); font-size: 12.5px; padding: 6px 0; }
+  .bp__totals { margin: 0; padding: 12px 14px; display: grid; gap: 6px; border-top: 1px solid #eef0f2; }
+  .bp__totals div { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--b-ink2); }
+  .bp__totals dd { margin: 0; }
+  .bp__totals .bp__total { padding-top: 8px; border-top: 1px solid #eef0f2; color: var(--b-ink); font-weight: 700; font-size: 15px; }
+
+  /* Modals: barber profile and the add-on offer */
+  .bp__layer { position: absolute; inset: 38px 0 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: rgb(16 24 40 / 0.4); animation: bp-fade 200ms ease both; }
+  .bp__layer[hidden] { display: none; }
+  .bp__modal { position: relative; width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: 18px; box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.45); outline: none; animation: bp-up 320ms var(--ease-out) both; }
+  .bp__modal--sm { width: min(440px, 100%); }
+  .bp__x { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--b-ink); display: grid; place-items: center; z-index: 1; }
+  .bp__pfhead { display: flex; align-items: center; gap: 14px; padding: 22px 20px 14px; }
+  .bp__pfhead .bp__av { width: 64px; height: 64px; font-size: 20px; }
+  .bp__pfhead > span:last-child { display: grid; gap: 2px; }
+  .bp__pfhead b { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .bp__pfhead small { color: var(--b-ink2); font-size: 12.5px; }
+  .bp__mbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 20px 16px; display: grid; grid-auto-rows: max-content; gap: 8px; scrollbar-width: thin; }
+  .bp__mbody h4 { font-size: 14px; font-weight: 700; margin-top: 8px; }
+  .bp__mbody p { color: var(--b-ink2); line-height: 1.55; }
+  .bp__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bp__tag { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: #f2f4f6; font-size: 12px; }
+  .bp__tag svg { color: var(--b-ink2); }
+  .bp__prow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--b-line); }
+  .bp__prow > span { flex: 1; display: grid; }
+  .bp__prow b { font-size: 13px; font-weight: 700; }
+  .bp__prow small { font-size: 12px; color: var(--b-ink2); }
+  .bp__prow .bp__btn { flex: none; padding: 0 16px; height: 30px; }
+  .bp__mfoot { padding: 12px 20px 18px; border-top: 1px solid #eef0f2; }
+  .bp__mfoot .bp__cta { width: 100%; }
+  .bp__offer { padding: 22px 20px 8px; display: grid; gap: 4px; }
+  .bp__offer b { font-size: 18px; font-weight: 700; padding-right: 30px; }
+  .bp__offer p { color: var(--b-ink2); font-size: 12.5px; }
+  .bp__xrow { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid #eef0f2; }
+  .bp__xrow > span { flex: 1; display: grid; }
+  .bp__xrow b { font-size: 13.5px; font-weight: 700; }
+  .bp__xrow small { font-size: 12px; color: var(--b-ink2); display: flex; gap: 6px; align-items: baseline; }
+  .bp__xrow em { font-style: normal; font-weight: 700; color: #1689b5; }
+  .bp__xrow s { color: var(--b-mute); }
+  .bp__xadd { flex: none; height: 32px; min-width: 70px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: var(--b-ink); font-weight: 700; font-size: 12.5px; box-shadow: inset 0 0 0 1px var(--b-line); display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+  .bp__xadd[aria-pressed='true'] { background: #0f8f7e; color: #fff; box-shadow: none; }
+
+  @keyframes bp-fade { from { opacity: 0; } }
+  @keyframes bp-up { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
+  @keyframes bp-pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.08); } }
+  @keyframes bp-in { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .bp__view, .bp__stage > *, .bp__line, .bp__layer, .bp__modal, .bp__done i { animation: none; }
+  }
+
+  @container (max-width: 820px) {
+    .bp__view { grid-template-columns: minmax(0, 1fr); }
+    .bp__side { position: static; }
+    .bp__loc, .bp__ghost { display: none; }
+    .bp__sum { position: sticky; top: auto; bottom: 0; margin: 0 calc(-1 * clamp(14px, 3cqi, 28px)); border-radius: 0; box-shadow: 0 -8px 24px -12px rgb(0 0 0 / 0.25); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 10px 14px; }
+    .bp__sumhead, .bp__sumbody, .bp__totals > div:not(.bp__total) { display: none; }
+    .bp__totals { padding: 0; border: 0; }
+    .bp__totals .bp__total { border: 0; padding: 0; display: grid; gap: 0; }
+    .bp__totals .bp__total dt { font-size: 11px; font-weight: 500; color: var(--b-ink2); }
+    .bp__cta--sm { margin: 0; padding: 0 20px; }
+  }
+  @container (max-width: 560px) {
+    .bp__win { height: 640px; }
+    .bp__pill span { display: none; }
+    .bp__pill { width: 30px; padding: 0; justify-content: center; }
+    .bp__shopname small { display: none; }
+    .bp__svcs { grid-template-columns: minmax(0, 1fr); }
+    .bp__team, .bp__pickstaff { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bp__steps li:not(.is-now) span { display: none; }
+    .bp__steps li + li::before { width: 8px; }
+    .bp__back span { display: none; }
+    .bp__back { padding: 0; width: 32px; justify-content: center; }
+    .bp__day b { width: 36px; height: 36px; font-size: 14px; }
+    .bp__layer { padding: 8px; align-items: end; }
+  }
+</style>
+
+<script>
+  type Svc = { id: string; name: string; mins: number; price: number; was?: number; cat?: string; note?: string };
+  type Person = { id: string; name: string; first: string; ini: string; hue: number; days: number[]; avail: string; about: string; langs: string[]; socials: [string, string][] };
+
+  const root = document.querySelector<HTMLElement>('[data-bpage]');
+  if (root) {
+    const { services, extras, staff } = JSON.parse(root.dataset.json!) as { services: Svc[]; extras: Svc[]; staff: Person[] };
+    const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const ic = (k: string) => root.querySelector<HTMLTemplateElement>(`[data-i="${k}"]`)!.innerHTML;
+    const money = (n: number) => `$${n.toFixed(2)}`;
+    const byId = (id: string) => staff.find((p) => p.id === id);
+    const svc = (id: string) => services.find((x) => x.id === id) ?? extras.find((x) => x.id === id)!;
+    const av = (who: string) => {
+      const p = byId(who);
+      return p ? `<span class="bp__av" style="--h:${p.hue}">${p.ini}</span>` : `<span class="bp__av bp__av--any">${ic('users')}</span>`;
+    };
+    const TAX = 0.13;
+
+    const landing = $('[data-view="landing"]');
+    const flowView = $('[data-view="flow"]');
+    const layer = $('[data-layer]');
+    const modal = $('[data-modal]');
+
+    type State = { cart: Record<string, number>; extras: string[]; barber: string; staffSet: boolean; step: number; day: number | null; time: string | null; offered: boolean; done: boolean };
+    const reset = (): State => ({ cart: {}, extras: [], barber: 'any', staffSet: false, step: 1, day: null, time: null, offered: false, done: false });
+    let s = reset();
+
+    // ---------- Category chips ----------
+    const wireChips = (scope: HTMLElement) => {
+      const chips = scope.querySelector<HTMLElement>('[data-chips]');
+      const list = scope.querySelector<HTMLElement>('[data-svcs]');
+      if (!chips || !list) return;
+      chips.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-cat]');
+        if (!b) return;
+        chips.querySelectorAll('[data-cat]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+        list.querySelectorAll<HTMLElement>('[data-in]').forEach((li) => (li.hidden = b.dataset.cat !== 'All Services' && li.dataset.in !== b.dataset.cat));
+      });
+    };
+    wireChips(landing);
+
+    // ---------- Modal ----------
+    let opener: HTMLElement | null = null;
+    const openModal = (html: string, label: string, small = false) => {
+      opener = opener ?? (document.activeElement as HTMLElement);
+      modal.className = `bp__modal${small ? ' bp__modal--sm' : ''}`;
+      modal.innerHTML = html;
+      modal.setAttribute('aria-label', label);
+      layer.hidden = false;
+      modal.focus({ preventScroll: true });
+    };
+    const closeModal = () => {
+      layer.hidden = true;
+      modal.innerHTML = '';
+      opener?.focus({ preventScroll: true });
+      opener = null;
+    };
+    layer.addEventListener('click', (e) => { if (e.target === layer) closeModal(); });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !layer.hidden) closeModal(); });
+
+    const openProfile = (p: Person) => {
+      const list = services.filter((x) => x.cat !== 'Bundles').slice(0, 4);
+      openModal(`
+        <button type="button" class="bp__x" data-close aria-label="Close">${ic('close')}</button>
+        <div class="bp__pfhead">${av(p.id)}<span><b>${p.name}</b><small>Available: ${p.avail}</small></span></div>
+        <div class="bp__mbody">
+          <h4>About</h4><p>${p.about}</p>
+          <h4>Languages</h4><div class="bp__tags">${p.langs.map((l) => `<span class="bp__tag">${ic('lang')}${l}</span>`).join('')}</div>
+          <h4>Socials</h4><div class="bp__tags">${p.socials.map(([n, h]) => `<span class="bp__tag">${ic(n)}${h}</span>`).join('')}</div>
+          <h4>Services</h4>
+          ${list.map((x) => `<div class="bp__prow"><span><b>${x.name}</b><small>${x.mins} min · ${money(x.price)}</small></span><button type="button" class="bp__btn" data-pf-svc="${x.id}">Book</button></div>`).join('')}
+        </div>
+        <div class="bp__mfoot"><button type="button" class="bp__cta" data-pf-book>Book with ${p.first}</button></div>`, `${p.name}’s profile`);
+      modal.onclick = (e) => {
+        const t = e.target as HTMLElement;
+        if (t.closest('[data-close]')) return closeModal();
+        const b = t.closest<HTMLElement>('[data-pf-svc]');
+        if (b || t.closest('[data-pf-book]')) {
+          closeModal();
+          startFlow({ barber: p.id, add: b?.dataset.pfSvc });
+        }
+      };
+    };
+
+    const offerHtml = () => `
+      <button type="button" class="bp__x" data-close aria-label="Close">${ic('close')}</button>
+      <div class="bp__offer"><b>Add an extra at a discount?</b><p>Tack on a quick service to your appointment, added at a lower price than booking it on its own.</p></div>
+      <div class="bp__mbody">${extras.map((x) => {
+        const on = s.extras.includes(x.id);
+        return `<div class="bp__xrow"><span><b>${x.name}</b><small>${x.mins} min <em>${money(x.price)}</em><s>${money(x.was!)}</s></small></span><button type="button" class="bp__xadd" data-x="${x.id}" aria-pressed="${on}">${on ? `${ic('check')}Added` : 'Add'}</button></div>`;
+      }).join('')}</div>
+      <div class="bp__mfoot"><button type="button" class="bp__cta" data-x-go>${s.extras.length ? 'Continue' : 'No thanks'}</button></div>`;
+    const openOffer = () => {
+      openModal(offerHtml(), 'Add an extra at a discount', true);
+      modal.onclick = (e) => {
+        const t = e.target as HTMLElement;
+        if (t.closest('[data-close]')) return closeModal();
+        const x = t.closest<HTMLElement>('[data-x]');
+        if (x) {
+          const id = x.dataset.x!;
+          s.extras = s.extras.includes(id) ? s.extras.filter((v) => v !== id) : [...s.extras, id];
+          modal.innerHTML = offerHtml();
+          renderSummary();
+          modal.querySelector<HTMLElement>(`[data-x="${id}"]`)?.focus({ preventScroll: true });
+          return;
+        }
+        if (t.closest('[data-x-go]')) { closeModal(); advance(); }
+      };
+    };
+
+    // ---------- Flow ----------
+    const days = () => {
+      const out: Date[] = [];
+      const d = new Date(); d.setHours(12, 0, 0, 0);
+      for (let i = 1; i <= 7; i++) { const x = new Date(d); x.setDate(d.getDate() + i); out.push(x); }
+      return out;
+    };
+    const isOpen = (d: Date) => d.getDay() !== 0 && (s.barber === 'any' || !!byId(s.barber)?.days.includes(d.getDay()));
+    const parts: [string, string[]][] = [
+      ['Morning', ['10:00 AM', '10:30 AM', '11:30 AM']],
+      ['Afternoon', ['12:00 PM', '1:00 PM', '2:30 PM', '3:00 PM', '4:30 PM']],
+      ['Evening', ['5:00 PM', '6:00 PM', '6:30 PM']],
+    ];
+    const slotsFor = (i: number) => {
+      const d = days()[i];
+      const seed = i * 5 + (s.barber === 'any' ? 1 : staff.findIndex((p) => p.id === s.barber) * 3 + 2);
+      let n = 0;
+      return parts.map(([name, ts]) => [name, ts.filter(() => {
+        n++;
+        if (d.getDay() === 6 && name === 'Evening') return false; // Saturdays close at 5
+        return (n * 7 + seed) % 4 !== 0;
+      })] as [string, string[]]).filter(([, ts]) => ts.length);
+    };
+    const lines = () => Object.entries(s.cart).flatMap(([id, n]) => Array.from({ length: n }, () => svc(id))).concat(s.extras.map(svc));
+    const subtotal = () => lines().reduce((a, x) => a + x.price, 0);
+    const fmtDay = (d: Date, long = false) => d.toLocaleDateString('en-US', long ? { weekday: 'long', month: 'short', day: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' });
+
+    const renderSteps = () => {
+      const names = ['Services', 'Staff', 'Date & Time', 'Checkout'];
+      $('[data-steps]').innerHTML = names.map((n, i) => {
+        const k = i + 1;
+        const now = !s.done && k === s.step;
+        const done = !now && (s.done || k < s.step || (k === 2 && s.staffSet));
+        return `<li class="${now ? 'is-now' : done ? 'is-done' : ''}"${now ? ' aria-current="step"' : ''}><i>${done ? ic('check') : k}</i><span>${n}</span></li>`;
+      }).join('');
+    };
+
+    const renderSummary = () => {
+      const sub = subtotal();
+      const tax = Math.round(sub * TAX * 100) / 100;
+      const n = lines().length;
+      $('[data-count]').textContent = `${n} service${n === 1 ? '' : 's'}`;
+      const who = byId(s.barber)?.name ?? 'Anyone';
+      $('[data-sumlines]').innerHTML = n
+        ? `<p class="bp__sumlbl">${ic('user')}Services</p>` + Object.entries(s.cart).map(([id, q]) => {
+            const x = svc(id);
+            return `<div class="bp__line">${av(s.barber)}<span><small>${who}</small><b>${q > 1 ? `${q} × ` : ''}${x.name}</b><small>${x.mins * q} minutes</small></span><span class="bp__lineend">${money(x.price * q)}<button type="button" class="bp__rm" data-rm="${id}" aria-label="Remove ${x.name}">${ic('trash')}</button></span></div>`;
+          }).join('') + s.extras.map((id) => {
+            const x = svc(id);
+            return `<div class="bp__line">${av(s.barber)}<span><small class="is-extra">Extra at a discount</small><b>${x.name}</b><small>${x.mins} minutes</small></span><span class="bp__lineend">${money(x.price)}<button type="button" class="bp__rm" data-rmx="${id}" aria-label="Remove ${x.name}">${ic('trash')}</button></span></div>`;
+          }).join('') + (s.time && s.day !== null ? `<p class="bp__when">${ic('clock')}${fmtDay(days()[s.day])} · ${s.time}</p>` : '')
+        : `<p class="bp__sumempty">No services yet. Add one to get started.</p>`;
+      $('[data-sub]').textContent = money(sub);
+      $('[data-tax]').textContent = money(tax);
+      $('[data-total]').textContent = money(sub + tax);
+      const next = $<HTMLButtonElement>('[data-next]');
+      next.hidden = s.done;
+      next.textContent = s.step === 3 ? 'Continue to checkout' : s.step === 4 ? 'Book Now' : 'Continue';
+      next.disabled = !n || (s.step === 3 && !s.time);
+    };
+
+    const renderStage = () => {
+      const st = $('[data-stage]');
+      if (s.done) {
+        const what = [...Object.keys(s.cart), ...s.extras].map((id) => svc(id).name).join(' + ');
+        const who = byId(s.barber)?.first ?? 'the first available barber';
+        st.innerHTML = `<div class="bp__done"><i>${ic('big-check')}</i><b>You’re booked!</b><p>${what} with ${who}, ${fmtDay(days()[s.day!], true)} at ${s.time}.</p><p>It’s already on the shop’s calendar.</p><button type="button" class="bp__btn" data-home>Back to shop</button></div>`;
+        return;
+      }
+      if (s.step === 1) {
+        const cats = ['All Services', ...new Set(services.map((x) => x.cat!))];
+        st.innerHTML = `<p class="bp__stitle">Select Service</p>
+          <p class="bp__search">${ic('search')}Search services</p>
+          <div class="bp__chiprow"><div class="bp__chips" role="tablist" aria-label="Service category" data-chips>${cats.map((c, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-cat="${c}">${c}</button>`).join('')}</div><span class="bp__listbtn" aria-hidden="true">${ic('list')}</span></div>
+          <ul class="bp__svcs" data-svcs>${services.map((x) => {
+            const q = s.cart[x.id] ?? 0;
+            return `<li class="bp__svc ${q ? 'is-in' : ''}" data-in="${x.cat}"><span class="bp__svchead"><b>${x.name}</b>${ic('info')}</span>${q ? `<span class="bp__count">${q}</span>` : ''}<small>${x.mins} min</small><small class="bp__note">${x.note}</small><span class="bp__price">${x.was ? `<s>${money(x.was)}</s>` : ''}${money(x.price)}</span>${q
+              ? `<span class="bp__qty"><button type="button" data-dec="${x.id}" aria-label="Remove one ${x.name}">${ic('minus')}</button><button type="button" data-inc="${x.id}" aria-label="Add another ${x.name}">${ic('plus')}</button></span>`
+              : `<button type="button" class="bp__add" data-inc="${x.id}" aria-label="Add ${x.name}">${ic('plus')}</button>`}</li>`;
+          }).join('')}</ul>`;
+        wireChips(st);
+        return;
+      }
+      if (s.step === 2) {
+        const opts: [string, string, string][] = [['any', 'Anyone', 'for maximum availability'], ...staff.map((p) => [p.id, p.name, p.avail] as [string, string, string])];
+        st.innerHTML = `<p class="bp__stitle">Select a Staff Member</p><div class="bp__pickstaff">${opts.map(([id, nm, sub]) => `<button type="button" data-pick="${id}" aria-pressed="${s.barber === id}">${id === 'any' ? '<span class="bp__av bp__av--any">A</span>' : av(id)}<b>${nm}</b><small>${sub}</small></button>`).join('')}</div>`;
+        return;
+      }
+      if (s.step === 3) {
+        const ds = days();
+        if (s.day === null || !isOpen(ds[s.day])) s.day = ds.findIndex(isOpen);
+        const sl = slotsFor(s.day);
+        const count = sl.reduce((a, [, ts]) => a + ts.length, 0);
+        const price = money(subtotal());
+        st.innerHTML = `<p class="bp__stitle">Select date &amp; time</p>
+          <div class="bp__weekhead"><span class="bp__round" aria-hidden="true">‹</span><span>${ds[0].getFullYear()} · next 7 days<b>${ds[0].toLocaleDateString('en-US', { month: 'long' })}</b></span><span class="bp__round" aria-hidden="true">›</span></div>
+          <div class="bp__week">${ds.map((d, i) => `<button type="button" class="bp__day" data-day="${i}" aria-pressed="${s.day === i}" ${isOpen(d) ? '' : 'disabled'} aria-label="${fmtDay(d, true)}${isOpen(d) ? '' : ', unavailable'}">${s.day === i ? `<span class="bp__tip">${count} available slots</span>` : ''}<small>${d.toLocaleDateString('en-US', { weekday: 'short' })}</small><b>${d.getDate()}</b><em>${d.getDay() === 0 ? 'Closed' : isOpen(d) ? '' : 'Off'}</em></button>`).join('')}</div>
+          <div class="bp__dayline"><b>${fmtDay(ds[s.day], true)}</b><small>America/Toronto</small></div>
+          ${sl.map(([name, ts]) => `<p class="bp__part">${name}</p><div class="bp__slots">${ts.map((t) => `<button type="button" class="bp__slot" data-time="${t}" aria-pressed="${s.time === t}"><b>${t}</b><small>${price}</small></button>`).join('')}</div>`).join('')}`;
+        return;
+      }
+      st.innerHTML = `<p class="bp__stitle">Checkout</p>
+        <div class="bp__fields">
+          <p class="bp__field">Name<span>Jordan Lee</span></p>
+          <p class="bp__field">Phone<span>(416) 555-0142</span></p>
+        </div>
+        <p class="bp__hint">${ic('clock')}You’ll get a reminder before your appointment.</p>`;
+    };
+
+    const render = () => { flowView.classList.toggle('is-done', s.done); renderSteps(); renderStage(); renderSummary(); };
+    const show = (v: 'landing' | 'flow') => {
+      landing.hidden = v !== 'landing';
+      flowView.hidden = v !== 'flow';
+      (v === 'flow' ? flowView : landing).scrollTop = 0;
+    };
+    const startFlow = (o: { barber?: string; add?: string }) => {
+      s = reset();
+      if (o.barber && o.barber !== 'none') { s.barber = o.barber; s.staffSet = o.barber !== 'any'; }
+      if (o.add) s.cart[o.add] = 1;
+      show('flow');
+      render();
+    };
+    const advance = () => {
+      if (s.step === 1) s.step = s.staffSet ? 3 : 2;
+      else if (s.step === 4) s.done = true;
+      else s.step++;
+      flowView.scrollTop = 0;
+      render();
+    };
+
+    landing.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const a = t.closest<HTMLElement>('[data-add]');
+      if (a) return startFlow({ add: a.dataset.add });
+      const pf = t.closest<HTMLElement>('[data-profile]');
+      if (pf) return openProfile(byId(pf.dataset.profile!)!);
+      const bk = t.closest<HTMLElement>('[data-book]');
+      if (bk) return startFlow({ barber: bk.dataset.book });
+    });
+
+    flowView.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('[data-home]')) { s = reset(); return show('landing'); }
+      if (t.closest('[data-back]')) {
+        if (s.done || s.step === 1) { s = reset(); return show('landing'); }
+        s.step = s.step === 3 && s.staffSet ? 1 : s.step - 1;
+        return render();
+      }
+      const inc = t.closest<HTMLElement>('[data-inc]');
+      if (inc) { const id = inc.dataset.inc!; s.cart[id] = (s.cart[id] ?? 0) + 1; renderStage(); renderSummary(); return; }
+      const dec = t.closest<HTMLElement>('[data-dec]');
+      if (dec) { const id = dec.dataset.dec!; s.cart[id]--; if (!s.cart[id]) delete s.cart[id]; renderStage(); renderSummary(); return; }
+      const rm = t.closest<HTMLElement>('[data-rm]');
+      if (rm) { delete s.cart[rm.dataset.rm!]; if (!Object.keys(s.cart).length) s.extras = []; if (s.step === 1) renderStage(); renderSummary(); return; }
+      const rmx = t.closest<HTMLElement>('[data-rmx]');
+      if (rmx) { s.extras = s.extras.filter((v) => v !== rmx.dataset.rmx); renderSummary(); return; }
+      if (t.closest('[data-clear]')) { s.cart = {}; s.extras = []; s.time = null; s.step = 1; return render(); }
+      const pk = t.closest<HTMLElement>('[data-pick]');
+      if (pk) { s.barber = pk.dataset.pick!; s.day = null; s.time = null; renderStage(); renderSummary(); return; }
+      const dy = t.closest<HTMLButtonElement>('[data-day]');
+      if (dy && !dy.disabled) { s.day = +dy.dataset.day!; s.time = null; renderStage(); renderSummary(); return; }
+      const tm = t.closest<HTMLElement>('[data-time]');
+      if (tm) { s.time = tm.dataset.time!; renderStage(); renderSummary(); return; }
+      const nx = t.closest<HTMLButtonElement>('[data-next]');
+      if (nx && !nx.disabled) {
+        if (s.step === 1 && !s.offered) { s.offered = true; return openOffer(); }
+        advance();
+      }
+    });
+  }
+</script>

@@ -1,0 +1,90 @@
+---
+// Text That Gets Read. Write a text and see it as the client gets it, recreated from
+// "Blast Campaign - Text That Gets Reads.png": a dark message bubble, the link underlined and
+// "Text STOP to unsubscribe." at the end. Sample messages.
+import Icon from '../../ui/Icon.astro';
+
+const samples = [
+  { id: 'holiday', label: 'Holiday Greeting', text: 'Happy holidays from Steel Edge Barbershop! This season we’re offering exclusive discounts and special promotions just for you. Visit steeledge.example/book for more info.' },
+  { id: 'hours', label: 'New Hours', text: 'Steel Edge Barbershop is now open later on Thursdays. Grab your spot at steeledge.example/book' },
+  { id: 'chairs', label: 'Open Chairs', text: 'We have a few chairs open this weekend at Steel Edge Barbershop Book yours at steeledge.example/book' },
+];
+const data = JSON.stringify({ samples });
+---
+
+<div class="bt" data-bt data-json={data}>
+  <div class="bt__ctrl">
+    <p class="bt__lbl" id="bt-s">Start From A Sample</p>
+    <div class="bt__chips" role="radiogroup" aria-labelledby="bt-s" data-samples>
+      {samples.map((s, i) => <button type="button" role="radio" aria-checked={String(i === 0)} data-id={s.id}>{s.label}</button>)}
+    </div>
+    <label class="bt__f"><span>Your message</span><textarea rows="4" maxlength="320" data-text></textarea></label>
+    <p class="bt__meta"><span><b class="num" data-count></b> characters</span><span class="bt__stop"><Icon name="check" size={13} />Unsubscribe line added for you</span></p>
+  </div>
+
+  <div class="bt__view" aria-live="polite">
+    <p class="bt__from"><span class="bt__av" aria-hidden="true">SE</span>Steel Edge Barbershop</p>
+    <div class="bt__bub" data-bub></div>
+  </div>
+</div>
+<p class="demo-note">Edit the message and watch the text update. Sample messages.</p>
+
+<style is:global>
+  .bt { --t-pri: #003242; container-type: inline-size; display: grid; gap: 14px; max-width: 480px; margin: 0 auto; font-size: 13px; line-height: 1.4; color: #101828; }
+  .bt__ctrl { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); }
+  .bt__lbl { font-size: 12px; font-weight: 600; color: #1689b5; }
+  .bt__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bt__chips button { height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #fff; color: #101828; font: inherit; font-size: 12.5px; box-shadow: inset 0 0 0 1px #d5d8dc; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms var(--ease-out); }
+  .bt__chips button:active { transform: scale(0.97); }
+  .bt__chips [aria-checked='true'] { background: var(--t-pri); color: #fff; box-shadow: none; }
+  .bt__f { display: grid; gap: 5px; }
+  .bt__f span { font-size: 12px; font-weight: 600; color: #1689b5; }
+  .bt__f textarea { width: 100%; padding: 11px 13px; border: 0; border-radius: 10px; background: #fff; color: #101828; font: inherit; font-size: 14px; line-height: 1.45; resize: none; box-shadow: inset 0 0 0 1px #d0d3d6; transition: box-shadow 160ms ease; }
+  .bt__f textarea:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--t-pri); }
+  .bt__chips button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .bt__meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: #6b7280; }
+  .bt__meta b { color: #101828; }
+  .bt__stop { display: inline-flex; align-items: center; gap: 5px; color: #0b5d50; }
+
+  .bt__view { display: grid; gap: 8px; }
+  .bt__from { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #6b7280; }
+  .bt__av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--app); color: #fff; font-size: 9px; font-weight: 700; }
+  .bt__bub { max-width: 94%; padding: 16px 18px; border-radius: 24px 24px 24px 6px; background: linear-gradient(#001f29, #00141b); color: #fff; font-size: 15px; line-height: 1.45; box-shadow: 0 12px 26px -14px rgb(0 0 0 / 0.55); overflow-wrap: anywhere; min-height: 60px; transition: opacity 160ms ease; }
+  .bt__bub.is-swap { animation: bt-swap 260ms var(--ease-out) both; }
+  .bt__bub u { text-underline-offset: 3px; }
+  .bt__bub .bt__gap { display: block; height: 0.9em; }
+  @keyframes bt-swap { from { opacity: 0; transform: translateY(6px); } }
+  @media (hover: hover) and (pointer: fine) { .bt__chips [aria-checked='false']:hover { box-shadow: inset 0 0 0 1px #9aa0a5; } }
+  @media (prefers-reduced-motion: reduce) { .bt__bub.is-swap { animation: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-bt]').forEach((root) => {
+    const { samples } = JSON.parse(root.dataset.json!) as { samples: { id: string; text: string }[] };
+    const ta = root.querySelector<HTMLTextAreaElement>('[data-text]')!;
+    const bub = root.querySelector<HTMLElement>('[data-bub]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+    const render = () => {
+      const body = esc(ta.value).replace(/\b((?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?)/gi, '<u>$1</u>');
+      bub.innerHTML = `${body || '<span style="opacity:.5">Write your message</span>'}<span class="bt__gap"></span><span class="bt__gap"></span>Text STOP to unsubscribe.`;
+      count.textContent = String(ta.value.length);
+    };
+    const swap = () => { bub.classList.remove('is-swap'); void bub.offsetWidth; bub.classList.add('is-swap'); };
+
+    root.querySelector('[data-samples]')!.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
+      if (!b) return;
+      ta.value = samples.find((s) => s.id === b.dataset.id)!.text;
+      root.querySelectorAll('[data-samples] button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      render(); swap();
+    });
+    ta.addEventListener('input', () => {
+      root.querySelectorAll('[data-samples] button').forEach((x) => x.setAttribute('aria-checked', 'false'));
+      render();
+    });
+    ta.value = samples[0].text;
+    render();
+  });
+</script>

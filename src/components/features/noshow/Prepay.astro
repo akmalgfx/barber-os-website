@@ -1,0 +1,153 @@
+---
+// Prepay at booking, recreated from "NO SHOW PROTECTION - PRE PAY.png" in the booking page's
+// light theme: contact details, comments, tip chips and the totals the client pays before the
+// appointment. The card beside it shows what is already collected. Sample client and prices.
+import Icon from '../../ui/Icon.astro';
+
+const lines = [
+  { name: 'Skin Fade', price: 40 },
+  { name: 'Beard Trim', price: 20 },
+];
+const tips = [15, 20, 25, 30];
+const data = JSON.stringify({ lines, tips });
+---
+
+<div class="pp" data-prepay data-json={data}>
+  <div class="pp__grid">
+    <div class="pp__phone">
+      <div class="pp__screen">
+        <span class="pp__island" aria-hidden="true"></span>
+        <div class="pp__scroll">
+          <p class="pp__top"><span class="pp__back" aria-hidden="true"><Icon name="chevronLeft" size={13} /></span><b>Checkout</b></p>
+          <div class="pp__two" aria-hidden="true">
+            <p class="pp__field">Name<span>Jordan Lee</span></p>
+            <p class="pp__field">Email<span>jordan@example.com</span></p>
+          </div>
+          <p class="pp__field" aria-hidden="true">Comments (Optional)<span class="pp__area">I’m thinking a classic fade on the sides and a bit of texture up top.</span></p>
+
+          <div class="pp__tiphead"><b id="pp-tip">Tip</b><span class="num" data-tip-amt></span></div>
+          <div class="pp__tips" role="radiogroup" aria-labelledby="pp-tip">
+            {tips.map((t) => <button type="button" role="radio" aria-checked={String(t === 15)} data-tip={t}>{t}%</button>)}
+            <button type="button" role="radio" aria-checked="false" data-tip="custom">Custom</button>
+          </div>
+          <label class="pp__custom" data-custom hidden>
+            <span>Custom tip</span>
+            <span class="pp__money">$<input type="number" inputmode="decimal" min="0" max="200" step="1" value="10" data-custom-in /></span>
+          </label>
+
+          <dl class="pp__sum">
+            <div><dt>Subtotal</dt><dd class="num" data-sub></dd></div>
+            <div><dt>Tax</dt><dd class="num" data-tax></dd></div>
+            <div><dt>Tip</dt><dd class="num" data-tip-line></dd></div>
+            <div class="pp__total"><dt>Total</dt><dd class="num" data-total></dd></div>
+          </dl>
+          <span class="pp__cta">Continue to payment</span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="pp__card" aria-live="polite">
+      <p class="pp__lbl"><Icon name="shield" size={15} />Before they sit down</p>
+      <ul class="pp__list">
+        <li><span>Collected at booking</span><b class="num" data-paid></b></li>
+        <li><span>Includes tip</span><b class="num" data-paid-tip></b></li>
+        <li><span>Due at the chair</span><b class="num">$0.00</b></li>
+      </ul>
+      <div class="pp__bar" aria-hidden="true"><i></i></div>
+      <p class="pp__note">Prepaid appointments are paid in full by card when clients book.</p>
+    </aside>
+  </div>
+</div>
+<p class="demo-note">Pick a tip to see the total change. Sample client and prices.</p>
+
+<style is:global>
+  .pp { --p-ink: #101828; --p-ink2: #4a5565; --p-line: #e2e2e2; --p-pri: #003242; container-type: inline-size; }
+  .pp__grid { display: grid; grid-template-columns: 268px minmax(0, 200px); justify-content: center; align-items: center; gap: 16px; }
+  .pp__phone { padding: 9px; border-radius: 46px; background: linear-gradient(150deg, #3a3b3f, #121214); box-shadow: var(--shadow-ui), inset 0 0 0 1.5px #55575c; }
+  .pp__screen { position: relative; height: 540px; border-radius: 38px; overflow: hidden; background: #fff; color: var(--p-ink); font-size: 12px; line-height: 1.4; }
+  .pp__island { position: absolute; z-index: 2; top: 9px; left: 50%; translate: -50% 0; width: 82px; height: 23px; border-radius: 14px; background: #0b0b0c; }
+  .pp__scroll { height: 100%; overflow-y: auto; padding: 46px 14px 18px; display: grid; gap: 10px; align-content: start; scrollbar-width: none; }
+  .pp__scroll::-webkit-scrollbar { display: none; }
+  .pp__top { display: flex; align-items: center; gap: 10px; }
+  .pp__top b { font-size: 16px; font-weight: 700; }
+  .pp__back { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--p-line); }
+  .pp__two { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 8px; }
+  .pp__field { display: grid; gap: 4px; font-size: 11px; color: var(--p-ink2); min-width: 0; }
+  .pp__field span { display: block; padding: 8px 9px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--p-line); color: var(--p-ink); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pp__field .pp__area { white-space: normal; min-height: 50px; }
+  .pp__tiphead { display: flex; justify-content: space-between; align-items: baseline; margin-top: 2px; }
+  .pp__tiphead b { font-size: 13px; }
+  .pp__tiphead span { font-size: 12px; color: var(--p-ink2); }
+  .pp__tips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.4fr); gap: 5px; }
+  .pp__tips button { height: 34px; padding: 0; border: 0; border-radius: 8px; background: #fff; color: var(--p-ink); font: inherit; font-size: 12px; box-shadow: inset 0 0 0 1px var(--p-line); transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms var(--ease-out); }
+  .pp__tips button:active { transform: scale(0.95); }
+  .pp__tips [aria-checked='true'] { background: #eef1f4; box-shadow: inset 0 0 0 1.5px var(--p-pri); font-weight: 600; }
+  .pp__tips button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .pp__custom { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--p-ink2); }
+  .pp__custom[hidden] { display: none; }
+  .pp__money { display: flex; align-items: center; gap: 2px; height: 34px; padding: 0 10px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--p-pri); color: var(--p-ink); font-weight: 600; }
+  .pp__money input { width: 52px; border: 0; padding: 0; font: inherit; color: inherit; background: none; outline: none; }
+  .pp__sum { margin: 0; padding: 10px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--p-line); display: grid; gap: 5px; }
+  .pp__sum div { display: flex; justify-content: space-between; color: var(--p-ink2); }
+  .pp__sum dd { margin: 0; color: var(--p-ink); }
+  .pp__sum .pp__total { padding-top: 6px; border-top: 1px solid #eef0f2; font-weight: 700; font-size: 14px; color: var(--p-ink); }
+  .pp__cta { height: 42px; border-radius: 10px; display: grid; place-items: center; background: var(--p-pri); color: #fff; font-weight: 600; font-size: 13.5px; }
+  @media (hover: hover) and (pointer: fine) {
+    .pp__tips [aria-checked='false']:hover { box-shadow: inset 0 0 0 1px #9aa0a5; }
+  }
+
+  .pp__card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); color: var(--p-ink); font-size: 12.5px; display: grid; gap: 12px; }
+  .pp__lbl { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13.5px; }
+  .pp__lbl svg { color: var(--ok); }
+  .pp__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .pp__list li { display: flex; justify-content: space-between; gap: 8px; color: var(--p-ink2); }
+  .pp__list b { color: var(--p-ink); font-weight: 700; }
+  .pp__list li:first-child b { font-size: 18px; color: var(--ok); }
+  .pp__bar { height: 8px; border-radius: 999px; background: var(--ok); }
+  .pp__note { font-size: 11.5px; color: var(--p-ink2); }
+
+  @container (max-width: 500px) {
+    .pp__grid { grid-template-columns: 1fr; justify-items: center; }
+    .pp__phone, .pp__card { width: min(286px, 100%); }
+  }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  document.querySelectorAll<HTMLElement>('[data-prepay]').forEach((root) => {
+    const { lines } = JSON.parse(root.dataset.json!) as { lines: { name: string; price: number }[] };
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const money = (n: number) => `$${n.toFixed(2)}`;
+    const sub = lines.reduce((a, l) => a + l.price, 0);
+    const tax = Math.round(sub * 0.13 * 100) / 100;
+    const customBox = $('[data-custom]');
+    const customIn = $<HTMLInputElement>('[data-custom-in]');
+    let pick: number | 'custom' = 15;
+
+    const render = () => {
+      const custom = Math.max(0, Math.min(200, Number(customIn.value) || 0));
+      const tip = pick === 'custom' ? custom : Math.round(sub * pick) / 100;
+      const total = sub + tax + tip;
+      customBox.hidden = pick !== 'custom';
+      $('[data-tip-amt]').textContent = pick === 'custom' ? money(tip) : `${money(tip)} (${pick}%)`;
+      $('[data-sub]').textContent = money(sub);
+      $('[data-tax]').textContent = money(tax);
+      $('[data-tip-line]').textContent = money(tip);
+      $('[data-total]').textContent = money(total);
+      $('[data-paid]').textContent = money(total);
+      $('[data-paid-tip]').textContent = money(tip);
+    };
+
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
+      if (!b) return;
+      root.querySelectorAll('[data-tip]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      pick = b.dataset.tip === 'custom' ? 'custom' : Number(b.dataset.tip);
+      render();
+      tick($('[data-total]')); tick($('[data-paid]'));
+      if (pick === 'custom') customIn.focus({ preventScroll: true });
+    });
+    customIn.addEventListener('input', render);
+    render();
+  });
+</script>

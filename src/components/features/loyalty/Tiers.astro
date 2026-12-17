@@ -1,0 +1,187 @@
+---
+// Build your own reward tiers and choose what earns points. Edit a reward or its point
+// threshold, add or remove a tier, and drag the sample client to see which rewards unlock.
+// Tiers and the client are sample data.
+import Icon from '../../ui/Icon.astro';
+
+const tiers = [
+  { at: 100, reward: 'Free Beard Trim' },
+  { at: 250, reward: '$10 Off' },
+  { at: 500, reward: 'Free Haircut' },
+];
+---
+
+<div class="app lt" data-lt data-json={JSON.stringify(tiers)}>
+  <div class="lt__sec">
+    <p class="lt__h">Clients earn points on</p>
+    <div class="lt__earn" role="group" aria-label="What earns points">
+      <button type="button" aria-pressed="true" data-earn="visits"><Icon name="calendarCheck" size={14} />Visits</button>
+      <button type="button" aria-pressed="true" data-earn="services"><Icon name="scissors" size={14} />Services</button>
+      <button type="button" aria-pressed="true" data-earn="products"><Icon name="bag" size={14} />Products</button>
+    </div>
+  </div>
+
+  <div class="lt__sec">
+    <div class="lt__rowh"><p class="lt__h">Reward tiers</p><button type="button" class="lt__add" data-add><Icon name="plus" size={14} />Add tier</button></div>
+    <ul class="lt__list" data-list></ul>
+  </div>
+
+  <div class="lt__sec lt__client">
+    <label class="lt__sl">
+      <span class="lt__h">Sample client</span>
+      <span class="lt__pts"><b class="num" data-pts></b> points</span>
+      <input type="range" min="0" max="600" step="5" value="180" data-slider aria-label="Sample client points" />
+    </label>
+    <div class="lt__ladder" aria-hidden="true"><i data-fill></i><span data-dots></span></div>
+    <p class="lt__sum" data-sum aria-live="polite"></p>
+  </div>
+</div>
+<p class="demo-note">Edit the tiers, then drag the client’s points. Sample tiers and client.</p>
+
+<style is:global>
+  .lt { container-type: inline-size; padding: 14px; display: grid; gap: 14px; --lt-max: 600; }
+  .lt__sec { display: grid; gap: 8px; }
+  .lt__h { font-size: 12.5px; font-weight: 700; color: #1d2b33; }
+  .lt__rowh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .lt__earn { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lt__earn button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #d6d8da; font: inherit; font-size: 12.5px; color: #4b5257; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out); }
+  .lt__earn button:active { transform: scale(0.96); }
+  .lt__earn button[aria-pressed='true'] { background: var(--app); color: #fff; box-shadow: none; }
+  .lt__earn button:focus-visible, .lt__add:focus-visible, .lt__x:focus-visible, .lt__step button:focus-visible, .lt__name input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .lt__add { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border: 0; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #d6d8da; font: inherit; font-size: 12px; font-weight: 600; color: #111; transition: opacity 150ms ease, transform 160ms var(--ease-out), background-color 150ms ease; }
+  .lt__add:active { transform: scale(0.96); }
+  .lt__add:disabled { opacity: 0.4; transform: none; }
+  .lt__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .lt__tier { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 8px 8px 8px 10px; border-radius: 10px; background: #f6f8f9; transition: background-color 240ms ease; }
+  .lt__tier.is-got { background: var(--ok-soft); }
+  .lt__tier.is-new { animation: lt-in 280ms var(--ease-out); }
+  .lt__tier.is-out { animation: lt-out 180ms ease forwards; }
+  @keyframes lt-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  @keyframes lt-out { to { opacity: 0; transform: translateX(10px); } }
+  .lt__tick { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1.5px #c5cbcf; color: transparent; transition: background-color 220ms ease, color 220ms ease, box-shadow 220ms ease; }
+  .lt__tier.is-got .lt__tick { background: var(--ok); color: #fff; box-shadow: none; }
+  .lt__name input { width: 100%; min-width: 0; height: 30px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 12.5px; font-weight: 600; color: #111; transition: background-color 150ms ease, box-shadow 150ms ease; }
+  .lt__name input:focus { outline: 0; background: #fff; box-shadow: inset 0 0 0 2px var(--app); }
+  .lt__step { display: inline-flex; align-items: center; gap: 3px; }
+  .lt__step button { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px #d6d8da; display: grid; place-items: center; color: #111; transition: transform 160ms var(--ease-out), opacity 150ms ease, background-color 150ms ease; }
+  .lt__step button:active { transform: scale(0.9); }
+  .lt__step button:disabled { opacity: 0.35; transform: none; }
+  .lt__step output { min-width: 56px; text-align: center; font-size: 12px; font-weight: 700; }
+  .lt__x { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: none; color: #8a9196; display: grid; place-items: center; transition: background-color 150ms ease, color 150ms ease, opacity 150ms ease, transform 160ms var(--ease-out); }
+  .lt__x:active { transform: scale(0.9); }
+  .lt__x:disabled { opacity: 0.3; }
+  .lt__client { padding: 12px; border-radius: 12px; background: #f4f6f5; }
+  .lt__sl { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: baseline; }
+  .lt__sl input { grid-column: 1 / -1; width: 100%; margin: 4px 0 0; accent-color: var(--app); height: 22px; }
+  .lt__pts { font-size: 12.5px; color: #4b5257; }
+  .lt__pts b { font-size: 18px; color: #111; display: inline-block; }
+  .lt__ladder { position: relative; height: 8px; border-radius: 999px; background: #dfe5e8; }
+  .lt__ladder > i { position: absolute; inset: 0; border-radius: inherit; background: var(--app); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform 200ms var(--ease-out); }
+  .lt__ladder > span { position: absolute; inset: 0; }
+  .lt__dot { position: absolute; top: 50%; left: calc(var(--at) * 100%); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px #9aa5ab; transition: background-color 220ms ease, box-shadow 220ms ease; }
+  .lt__dot.is-got { background: var(--ok); box-shadow: 0 0 0 2px #fff; }
+  .lt__sum { font-size: 12.5px; color: #34414a; min-height: 36px; }
+  @media (hover: hover) and (pointer: fine) { .lt__earn button[aria-pressed='false']:hover { box-shadow: inset 0 0 0 1px #8a9196; } .lt__add:not(:disabled):hover, .lt__step button:not(:disabled):hover { background: #eef1f3; } .lt__x:not(:disabled):hover { background: #eceff0; color: #b42318; } }
+  @container (max-width: 400px) { .lt { padding: 10px; } .lt__tier { grid-template-columns: auto minmax(0, 1fr) auto; } .lt__x { grid-column: 3; grid-row: 1; } .lt__step { grid-column: 2 / -1; grid-row: 2; justify-self: start; } }
+  @media (prefers-reduced-motion: reduce) { .lt__ladder > i { transition: none; } .lt__tier.is-new { animation: none; } }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  type Tier = { at: number; reward: string; id: number };
+  const MIN = 25, MAX = 600, STEP = 25;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const X = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  const CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  const MINUS = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
+  const PLUS = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
+
+  document.querySelectorAll<HTMLElement>('[data-lt]').forEach((root) => {
+    let uid = 0;
+    const tiers: Tier[] = (JSON.parse(root.dataset.json!) as Omit<Tier, 'id'>[]).map((t) => ({ ...t, id: uid++ }));
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const list = $('[data-list]');
+    const slider = $<HTMLInputElement>('[data-slider]');
+    const addBtn = $<HTMLButtonElement>('[data-add]');
+    const earn: Record<string, boolean> = { visits: true, services: true, products: true };
+    let fresh = -1;
+
+    const sorted = () => tiers.sort((a, b) => a.at - b.at);
+    const status = () => {
+      const pts = Number(slider.value);
+      const got = tiers.filter((t) => pts >= t.at);
+      const next = tiers.find((t) => pts < t.at);
+      const on = Object.keys(earn).filter((k) => earn[k]);
+      const earnTxt = on.length === 0 ? 'Nothing earns points yet.' : `Clients earn points on ${on.length === 3 ? 'visits, services and product purchases' : on.join(' and ')}.`;
+      return `${got.length ? `Unlocked: ${got.map((t) => t.reward).join(', ')}.` : 'No rewards unlocked yet.'} ${next ? `${next.reward} is ${next.at - pts} points away.` : tiers.length ? 'Every reward unlocked.' : ''} ${earnTxt}`;
+    };
+    const paintClient = () => {
+      const pts = Number(slider.value);
+      const top = Math.max(MAX, ...tiers.map((t) => t.at));
+      const p = $('[data-pts]'); if (p.textContent !== String(pts)) p.textContent = String(pts);
+      $('[data-fill]').style.setProperty('--p', String(Math.min(1, pts / top)));
+      $('[data-dots]').innerHTML = tiers.map((t) => `<i class="lt__dot${pts >= t.at ? ' is-got' : ''}" style="--at:${t.at / top}"></i>`).join('');
+      list.querySelectorAll<HTMLElement>('.lt__tier').forEach((el, i) => el.classList.toggle('is-got', pts >= tiers[i].at));
+      $('[data-sum]').textContent = status();
+    };
+    const render = () => {
+      sorted();
+      list.innerHTML = tiers.map((t, i) => `
+        <li class="lt__tier${t.id === fresh ? ' is-new' : ''}" data-id="${t.id}">
+          <span class="lt__tick">${CHECK}</span>
+          <label class="lt__name"><span class="sr-only">Reward for tier ${i + 1}</span><input type="text" value="${esc(t.reward)}" maxlength="28" data-name /></label>
+          <span class="lt__step" role="group" aria-label="Points for tier ${i + 1}">
+            <button type="button" aria-label="Fewer points" data-s="-1"${t.at <= MIN ? ' disabled' : ''}>${MINUS}</button>
+            <output class="num">${t.at} pts</output>
+            <button type="button" aria-label="More points" data-s="1"${t.at >= MAX ? ' disabled' : ''}>${PLUS}</button>
+          </span>
+          <button type="button" class="lt__x" aria-label="Remove tier" data-rm${tiers.length <= 1 ? ' disabled' : ''}>${X}</button>
+        </li>`).join('');
+      addBtn.disabled = tiers.length >= 4;
+      fresh = -1;
+      paintClient();
+    };
+
+    list.addEventListener('input', (e) => {
+      const inp = e.target as HTMLInputElement;
+      if (!inp.matches('[data-name]')) return;
+      const t = tiers.find((x) => x.id === Number(inp.closest<HTMLElement>('.lt__tier')!.dataset.id))!;
+      t.reward = inp.value;
+      $('[data-sum]').textContent = status();
+    });
+    list.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!b || b.disabled) return;
+      const li = b.closest<HTMLElement>('.lt__tier')!;
+      const t = tiers.find((x) => x.id === Number(li.dataset.id))!;
+      if (b.dataset.s) {
+        t.at = Math.max(MIN, Math.min(MAX, t.at + Number(b.dataset.s) * STEP));
+        render();
+        const out = list.querySelector<HTMLElement>(`[data-id="${t.id}"] output`); if (out) tick(out);
+      } else if (b.hasAttribute('data-rm')) {
+        const drop = () => { tiers.splice(tiers.indexOf(t), 1); render(); };
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return drop();
+        li.classList.add('is-out');
+        li.addEventListener('animationend', drop, { once: true });
+      }
+    });
+    addBtn.addEventListener('click', () => {
+      if (tiers.length >= 4) return;
+      const at = Math.min(MAX, Math.max(...tiers.map((t) => t.at), 0) + 100);
+      const t = { at, reward: 'New Reward', id: uid++ };
+      tiers.push(t);
+      fresh = t.id;
+      render();
+      list.querySelector<HTMLInputElement>(`[data-id="${t.id}"] input`)?.select();
+    });
+    slider.addEventListener('input', paintClient);
+    root.querySelectorAll<HTMLButtonElement>('[data-earn]').forEach((b) =>
+      b.addEventListener('click', () => {
+        earn[b.dataset.earn!] = !earn[b.dataset.earn!];
+        b.setAttribute('aria-pressed', String(earn[b.dataset.earn!]));
+        $('[data-sum]').textContent = status();
+      })
+    );
+    render();
+  });
+</script>

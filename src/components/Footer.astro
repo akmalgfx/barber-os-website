@@ -6,7 +6,7 @@ const year = new Date().getFullYear();
 <footer class="foot">
   <div class="wrap foot__in">
     <div class="foot__brand">
-      <img src="/img/bos-logo-ink.png" alt="Barber-OS" width="1200" height="135" loading="lazy" />
+      <img src="/img/bos-logo-ink.png" alt="Barber-OS" width="480" height="54" loading="lazy" />
       <p>B.O.S, the Barber Operating System. Your all-in-one barbershop software.</p>
     </div>
     <nav class="foot__cols" aria-label="Footer">
@@ -49,14 +49,14 @@ const year = new Date().getFullYear();
   .foot__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
   .foot__cols div { display: grid; gap: 10px; align-content: start; }
   .foot__cols p { font-weight: 600; font-size: 0.9375rem; margin-bottom: 4px; }
-  .foot__cols a { color: var(--ink-2); text-decoration: none; font-size: 0.9375rem; width: fit-content; }
+  .foot__cols a { color: var(--ink-2); text-decoration: none; font-size: 0.9375rem; width: fit-content; transition: color 150ms ease; }
   @media (hover: hover) and (pointer: fine) { .foot__cols a:hover { color: var(--ink); } }
   .foot__base {
     grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
     padding-top: 24px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.875rem;
   }
   .foot__base span:last-child { display: flex; gap: 20px; }
-  .foot__base a { color: var(--ink-3); text-decoration: none; }
+  .foot__base a { color: var(--ink-3); text-decoration: none; transition: color 150ms ease; }
   @media (hover: hover) and (pointer: fine) { .foot__base a:hover { color: var(--ink); } }
   @media (max-width: 800px) {
     .foot__in { grid-template-columns: 1fr; }

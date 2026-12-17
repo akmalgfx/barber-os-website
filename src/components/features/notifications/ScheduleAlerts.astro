@@ -1,0 +1,111 @@
+---
+// A day on Tyrone's calendar. Tap an open slot to book it, or Cancel on an appointment, and the
+// matching Barber-OS alert drops in above ("New Appointment has been booked…" / "Appointment Cancelled…").
+// Sample barber, clients and services.
+import Icon from '../../ui/Icon.astro';
+import BannerStyles from './BannerStyles.astro';
+---
+
+<BannerStyles />
+<div class="ns" data-sched>
+  <div class="ns__slot" aria-live="polite"><div class="ns__ban" data-ban></div></div>
+  <div class="app ns__app">
+    <div class="app__bar">
+      <span class="ns__tile"><img src="/img/bos-mark-light.png" alt="" width="40" height="40" /></span>
+      <span class="app__icons"><Icon name="chat" /><Icon name="bell" /><Icon name="help" /></span>
+    </div>
+    <div class="ns__day">
+      <p class="ns__dh"><b>Tyrone’s Schedule</b><small>Today</small></p>
+      <ul class="ns__rows" data-rows></ul>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Book an open slot or cancel an appointment. Sample data.</p>
+
+<style is:global>
+  .ns { max-width: 400px; margin: 0 auto; display: grid; gap: 10px; }
+  .ns__slot { min-height: 62px; display: grid; align-items: end; }
+  .ns__ban:empty { display: none; }
+  .ns__tile { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+  .ns__tile img { height: 12px; width: auto; }
+  .ns__day { padding: 12px 14px 14px; display: grid; gap: 10px; font-size: 12.5px; }
+  .ns__dh { display: flex; align-items: baseline; justify-content: space-between; }
+  .ns__dh b { font-size: 14px; }
+  .ns__dh small { color: #6b7280; font-size: 11.5px; }
+  .ns__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .ns__r { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; min-height: 42px; }
+  .ns__r time { font-size: 11.5px; color: #6b7280; padding-top: 12px; }
+  .ns__r > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 6px 10px; border-radius: 8px; min-width: 0; }
+  .ns__r.is-open > div { box-shadow: inset 0 0 0 1px #eceef1; padding: 0; }
+  .ns__r.is-booked > div { background: var(--appt); box-shadow: inset 3px 0 0 var(--appt-edge); }
+  .ns__r.is-new > div { background: #d6f3e7; box-shadow: inset 3px 0 0 #19b39c; }
+  .ns__r.is-pop > div { animation: ns-land 600ms var(--ease-out) both; }
+  @keyframes ns-land { from { opacity: 0; transform: translateY(-5px) scale(0.98); } }
+  .ns__r span { display: grid; min-width: 0; }
+  .ns__r b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ns__r small { font-size: 11px; color: #3d6272; }
+  .ns__add { width: 100%; height: 100%; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 8px; background: none; color: #6b7280; font: inherit; font-size: 12px; transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out); }
+  .ns__add:active { transform: scale(0.97); }
+  .ns__x { flex: none; height: 28px; padding: 0 10px; border: 0; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; background: rgb(255 255 255 / 0.75); color: #8a2a20; font: inherit; font-size: 11.5px; font-weight: 600; transition: background-color 150ms ease, transform 160ms var(--ease-out); }
+  .ns__x:active { transform: scale(0.95); }
+  .ns__add:focus-visible, .ns__x:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .ns__add:hover { background: #f4f9ff; color: var(--blue); } .ns__x:hover { background: #fff; } }
+  @media (prefers-reduced-motion: reduce) { .ns__r.is-pop > div { animation: none; } }
+</style>
+
+<script>
+  import { banner, type Kind } from './banner';
+  const times = ['10:00 AM', '11:00 AM', '12:00 PM', '1:00 PM', '2:00 PM', '3:00 PM'];
+  const initial: Record<number, [string, string]> = { 0: ['Marcus T.', 'Classic Haircut'], 2: ['Devon R.', 'Beard Trim'], 4: ['Ali K.', 'Skin Fade'] };
+  const guests: [string, string][] = [['Jordan K.', 'Skin Fade'], ['Sam P.', 'Classic Haircut'], ['Noah B.', 'Beard Trim'], ['Eli W.', 'Skin Fade']];
+  document.querySelectorAll<HTMLElement>('[data-sched]').forEach((root) => {
+    const rows = root.querySelector<HTMLElement>('[data-rows]')!;
+    const ban = root.querySelector<HTMLElement>('[data-ban]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const state: ({ who: string; svc: string; fresh: boolean } | null)[] = times.map((_, i) => (initial[i] ? { who: initial[i][0], svc: initial[i][1], fresh: false } : null));
+    let g = 0;
+    let timer = 0;
+    let pop = -1;
+
+    const render = () => {
+      rows.innerHTML = times
+        .map((t, i) => {
+          const s = state[i];
+          if (!s) return `<li class="ns__r is-open"><time>${t}</time><div><button type="button" class="ns__add" data-add="${i}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Book this slot</button></div></li>`;
+          return `<li class="ns__r ${s.fresh ? 'is-new' : 'is-booked'}${i === pop ? ' is-pop' : ''}"><time>${t}</time><div><span><b>${s.who}</b><small>${s.svc}</small></span><button type="button" class="ns__x" data-x="${i}" aria-label="Cancel ${s.who}’s appointment">Cancel</button></div></li>`;
+        })
+        .join('');
+      pop = -1;
+    };
+    const alert = (kind: Kind) => {
+      clearTimeout(timer);
+      ban.innerHTML = `<div class="nt-ban is-in">${banner(kind)}</div>`;
+      timer = window.setTimeout(() => {
+        const b = ban.firstElementChild as HTMLElement | null;
+        if (!b) return;
+        b.classList.remove('is-in');
+        b.classList.add('is-out');
+        setTimeout(() => (ban.innerHTML = ''), reduce ? 160 : 220);
+      }, 5200);
+    };
+
+    rows.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const add = t.closest<HTMLElement>('[data-add]');
+      const x = t.closest<HTMLElement>('[data-x]');
+      if (add) {
+        const i = Number(add.dataset.add);
+        const [who, svc] = guests[g++ % guests.length];
+        state[i] = { who, svc, fresh: true };
+        pop = i;
+        render();
+        alert('booked');
+      } else if (x) {
+        state[Number(x.dataset.x)] = null;
+        render();
+        alert('cancelled');
+      }
+    });
+    render();
+  });
+</script>
