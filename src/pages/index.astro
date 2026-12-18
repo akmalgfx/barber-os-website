@@ -27,7 +27,7 @@ import { SITE } from '../data/site';
   <main id="main">
     <Hero />
     <section class="section features" id="features">
-      <div class="features__field" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="features__field" aria-hidden="true"></div>
       <div class="wrap">
         <div class="section-head section-head--center" data-reveal>
           <h2 class="h2">Powerful Features.<br />One Simple System</h2>
@@ -53,21 +53,6 @@ import { SITE } from '../data/site';
 
 <style>
   .features { position: relative; padding-top: 0; isolation: isolate; }
-  /* Soft colour field the glass cards sit on. Gradients only, so it costs nothing to paint. */
-  .features__field { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .features__field i {
-    position: absolute; width: 900px; height: 900px; border-radius: 50%;
-    background: radial-gradient(closest-side, var(--c), transparent);
-    opacity: 1;
-    animation: drift 26s ease-in-out infinite alternate;
-  }
-  .features__field i:nth-child(1) { --c: rgb(18 109 251 / 0.2); left: -220px; top: 4%; }
-  .features__field i:nth-child(2) { --c: rgb(30 187 236 / 0.26); right: -260px; top: 24%; animation-delay: -8s; }
-  .features__field i:nth-child(3) { --c: rgb(132 69 188 / 0.14); left: -160px; top: 50%; animation-delay: -14s; }
-  .features__field i:nth-child(4) { --c: rgb(18 109 251 / 0.18); right: -220px; top: 74%; animation-delay: -4s; }
-  @keyframes drift {
-    from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(60px, -40px, 0); }
-  }
-  @media (prefers-reduced-motion: reduce) { .features__field i { animation: none; } }
+  /* The still blue wash the glass cards sit on */
+  .features__field { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--wash); }
 </style>

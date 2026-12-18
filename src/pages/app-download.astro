@@ -29,7 +29,7 @@ const apps = [
   <Nav />
   <main id="main">
     <section class="page-hero">
-      <div class="page-hero__field" aria-hidden="true"><i></i><i></i></div>
+      <div class="page-hero__field" aria-hidden="true"></div>
       <div class="wrap">
         <div class="section-head section-head--center">
           <span class="pill"><Icon name="appGrid" size={15} /> Everything Your Shop Runs On</span>
@@ -40,7 +40,7 @@ const apps = [
     </section>
 
     <section class="apps-sec">
-      <div class="apps-sec__field" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="apps-sec__field" aria-hidden="true"></div>
       <div class="wrap apps">
         {apps.map((a, i) => (
           <AppCard name={a.name} role={a.role} accent={a.accent} text={a.text} img={a.img} w={a.w} h={a.h} kind={a.kind} index={i} mark={a.mark}>
@@ -63,20 +63,19 @@ const apps = [
 <style>
   .apps-sec { position: relative; isolation: isolate; padding: 24px 0 clamp(80px, 10vw, 128px); }
   /* Colour behind the glass, one glow per app. */
-  .apps-sec__field { position: absolute; inset: -80px 0 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .apps-sec__field i { position: absolute; top: 10%; width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); }
-  .apps-sec__field i:nth-child(1) { --c: rgb(18 109 251 / 0.22); left: -6%; }
-  .apps-sec__field i:nth-child(2) { --c: rgb(19 163 74 / 0.16); left: 27%; top: 22%; }
-  .apps-sec__field i:nth-child(3) { --c: rgb(217 154 6 / 0.18); right: -6%; }
+  /* A still wash in each app's accent (blue, green, amber), left to right */
+  .apps-sec__field {
+    position: absolute; inset: -80px 0 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(90deg, rgb(18 109 251 / 0.09), rgb(19 163 74 / 0.07), rgb(217 154 6 / 0.08));
+    -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 75%, transparent);
+    mask-image: linear-gradient(transparent, #000 20%, #000 75%, transparent);
+  }
 
   .app-card__stores { margin-top: 2px; }
   .apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
 
   @media (max-width: 980px) {
     .apps { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
-    .apps-sec__field i { width: 90%; }
-    .apps-sec__field i:nth-child(1) { left: -30%; top: 0; }
-    .apps-sec__field i:nth-child(2) { left: 30%; top: 33%; }
-    .apps-sec__field i:nth-child(3) { right: -30%; top: 66%; }
+    .apps-sec__field { background: linear-gradient(180deg, rgb(18 109 251 / 0.09), rgb(19 163 74 / 0.07), rgb(217 154 6 / 0.08)); }
   }
 </style>

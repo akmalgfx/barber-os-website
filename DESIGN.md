@@ -56,7 +56,7 @@ Every heading and label (h1–h3, feature tags, menu group titles, menu items, p
 - Container: max 1200px with a `clamp(20px, 4vw, 48px)` gutter.
 - Section padding: `clamp(80px, 11vw, 140px)` top and bottom.
 - Section heads: centred (`.section-head--center`) for page-level sections, left-aligned inside feature rows.
-- **Feature row** (`.feature`): a glass card. It's a translucent white gradient with `backdrop-filter: blur(22px) saturate(1.6)`, an inner white hairline and top highlight, a 7% frosted grain (`--grain`) and a soft blue-tinted drop shadow, at a 28px radius. A pointer-following light (`--mx`/`--my`) shows on hover for fine pointers only. Cards sit `clamp(56px, 8vw, 112px)` apart over the features colour field: slow-drifting radial gradients in blue, cyan and a little violet, which the glass needs in order to read. Copy (5fr) sits beside a stage (7fr). Alternate sides with `.feature--flip`. Use `.feature--wide` for table-heavy UIs (inventory, schedules): the heading and lede sit in two columns above a full-width stage.
+- **Feature row** (`.feature`): a glass card. It's a translucent white gradient with `backdrop-filter: blur(22px) saturate(1.6)`, an inner white hairline and top highlight, a 7% frosted grain (`--grain`) and a soft blue-tinted drop shadow, at a 28px radius. A pointer-following light (`--mx`/`--my`) shows on hover for fine pointers only. Cards sit `clamp(56px, 8vw, 112px)` apart over the features wash (`--wash`): one still, top-to-bottom tint of brand blue that the glass frosts. No radial spotlight glows, no drifting blobs and no cyan behind glass (cyan stays on the logo stripes and small accents). Copy (5fr) sits beside a stage (7fr). Alternate sides with `.feature--flip`. Use `.feature--wide` for table-heavy UIs (inventory, schedules): the heading and lede sit in two columns above a full-width stage.
 - **Stage** (`.feature__stage`): `--bg` panel, 20px radius, holding the app UI, plus a small `.demo-note` caption.
 - Rows collapse to one column under 960px.
 
@@ -86,7 +86,7 @@ Easing: `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` for entering and feedback,
 - In-UI feedback only: step slides, message rise, toast drop, row highlight. Nothing loops or decorates.
 - **Smooth scroll:** Lenis (`src/data/smooth.ts`, loaded in `Base.astro`) gives mouse-wheel and trackpad scrolling a soft glide (lerp 0.1) on every page. In-page links glide to their target and land 88px down, clear of the sticky nav. Touch keeps native scrolling. Areas with their own scroll (Clip AI chat, mobile menu, schedule table, form fields) opt out, the page freezes behind an open mobile menu, and smooth scroll is off for reduced motion.
 - **Spatial consistency:** things leave the way they came. The mobile sheet and the POS tap screen use transitions with `@starting-style` (not keyframes), so they exit along their entry path and reverse mid-flight from where they are. Inventory toasts lift back out before removal. Booking steps enter from the right going forward and from the left on Back. The mega menu grows from the Features trigger (`--ox`), not the panel's centre.
-- `prefers-reduced-motion` keeps short opacity fades and removes all movement, blur and the drifting field.
+- `prefers-reduced-motion` keeps short opacity fades and removes all movement and blur.
 - `prefers-reduced-transparency` turns glass (feature cards, `.glass`, plans, nav, pricing header, app cards) solid with no blur; `prefers-contrast: more` adds a defined `--ink-3` edge.
 - Hover styles are always gated by `(hover: hover) and (pointer: fine)` so taps never leave a sticky hover.
 
@@ -98,7 +98,7 @@ Only real Barber-OS material: the logo, the B mark, the hardware render on its o
 
 Every inner page (`/pricing`, `/app-download`, `/contact-us`, `/get-started`, `/login`) follows the same structure:
 
-- **Hero** (`.page-hero`): a soft colour field behind it, a blue pill label, a centred Title Case h1 and a lede, rising in sequence on load.
+- **Hero** (`.page-hero`): the still blue top wash (`--wash-top`) behind it, a blue pill label, a centred Title Case h1 and a lede, rising in sequence on load.
 - **Content:** glass panels (`.glass`) for cards and forms.
 - **Footer:** the shared footer.
 
@@ -117,7 +117,7 @@ Shared pieces:
 Every `/features/<slug>` page (slugs in `src/data/features.ts`) uses `src/layouts/FeaturePage.astro`:
 
 - **Hero:** the feature's icon and name as the pill (with its NEW/HOT tag), a Title Case h1, a lede, Get Started + Book a Demo, and an optional `note` line (price or trial). The page's signature working demo goes in the `demo` slot, under the hero, at full width.
-- **Feature rows:** the default slot takes `.feature` glass cards over the features colour field, same as the homepage. Two or three rows, each with its own working recreation of the product UI.
+- **Feature rows:** the default slot takes `.feature` glass cards over the features wash, same as the homepage. Two or three rows, each with its own working recreation of the product UI.
 - **`extra` slot:** anything page-specific. `src/components/AppBand.astro` is the slim glass band with an app icon and App Store / Google Play buttons (`.store` styles are global), used for the Walk-In Kiosk and Admin App.
 - **App logos:** a Barber-OS app mark always sits on the dark blue tile (`linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96))`, as in `AppCard` and `AppBand`), never on white or glass.
 - **Wide rows:** `.feature__copy--split` puts the heading left and the lede right above a full-width stage.

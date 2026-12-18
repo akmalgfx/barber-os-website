@@ -47,7 +47,7 @@ const schema: Record<string, unknown>[] = [
   <Nav />
   <main id="main">
     <section class="fp-hero">
-      <div class="fp-hero__field" aria-hidden="true"><i></i><i></i></div>
+      <div class="fp-hero__field" aria-hidden="true"></div>
       <div class="wrap fp-hero__copy">
         <p class="pill">
           <Icon name={feature.icon} size={15} /> {feature.name}
@@ -65,7 +65,7 @@ const schema: Record<string, unknown>[] = [
     </section>
 
     <section class="section features fp-rows">
-      <div class="features__field" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="features__field" aria-hidden="true"></div>
       <div class="wrap">
         <div class="feature-list">
           <slot />
@@ -132,10 +132,7 @@ const schema: Record<string, unknown>[] = [
 
 <style>
   .fp-hero { position: relative; isolation: isolate; padding: clamp(56px, 8vw, 104px) 0 clamp(48px, 6vw, 80px); }
-  .fp-hero__field { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .fp-hero__field i { position: absolute; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); }
-  .fp-hero__field i:nth-child(1) { --c: rgb(18 109 251 / 0.15); left: -220px; top: 60px; }
-  .fp-hero__field i:nth-child(2) { --c: rgb(30 187 236 / 0.18); right: -260px; top: 220px; }
+  .fp-hero__field { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--wash-top); }
 
   .fp-hero__copy { display: grid; justify-items: center; text-align: center; gap: 20px; }
   .fp-hero__copy .h1 { font-size: clamp(2.5rem, 5.6vw, 4.5rem); max-width: 12em; margin-top: 4px; }
@@ -155,24 +152,9 @@ const schema: Record<string, unknown>[] = [
   .fp-tag--hot { color: #ea580c; box-shadow: inset 0 0 0 1px #ea580c; }
 
   .fp-rows { padding-top: clamp(32px, 5vw, 64px); padding-bottom: clamp(48px, 6vw, 80px); }
-  /* The features colour field (same as the homepage) */
+  /* The still blue wash behind the glass cards (same as the homepage) */
   .features { position: relative; isolation: isolate; }
-  .features__field {
-    position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-    /* Fade out at the bottom so the colour never ends on a hard edge */
-    -webkit-mask-image: linear-gradient(#000 70%, transparent);
-    mask-image: linear-gradient(#000 70%, transparent);
-  }
-  .features__field i {
-    position: absolute; width: 900px; height: 900px; border-radius: 50%;
-    background: radial-gradient(closest-side, var(--c), transparent);
-    animation: fp-drift 26s ease-in-out infinite alternate;
-  }
-  .features__field i:nth-child(1) { --c: rgb(18 109 251 / 0.2); left: -220px; top: 4%; }
-  .features__field i:nth-child(2) { --c: rgb(30 187 236 / 0.26); right: -260px; top: 24%; animation-delay: -8s; }
-  .features__field i:nth-child(3) { --c: rgb(132 69 188 / 0.14); left: -160px; top: 50%; animation-delay: -14s; }
-  .features__field i:nth-child(4) { --c: rgb(18 109 251 / 0.18); right: -220px; top: 74%; animation-delay: -4s; }
-  @keyframes fp-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(60px, -40px, 0); } }
+  .features__field { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--wash); }
 
   .faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
   .faq__lede { margin-top: 16px; }
@@ -210,7 +192,6 @@ const schema: Record<string, unknown>[] = [
   @media (max-width: 900px) { .faq { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) {
     .fp-hero__copy > *, .fp-hero__demo { animation: fp-fade 300ms ease both; }
-    .features__field i { animation: none; }
     @keyframes fp-fade { from { opacity: 0; } to { opacity: 1; } }
   }
 </style>

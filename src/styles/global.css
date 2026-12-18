@@ -25,6 +25,9 @@
   --blue: #126dfb;
   --blue-hover: #0a5fe4;
   --blue-soft: #eaf2ff;
+  /* Colour behind glass: one still brand-blue wash. No spotlight glows, no cyan (cyan is for the logo). */
+  --wash: linear-gradient(180deg, rgb(18 109 251 / 0), rgb(18 109 251 / 0.075) 18%, rgb(18 109 251 / 0.055) 82%, rgb(18 109 251 / 0));
+  --wash-top: linear-gradient(180deg, rgb(18 109 251 / 0.07), rgb(18 109 251 / 0.035) 45%, rgb(18 109 251 / 0));
   --cyan: #1ebbec;
 
   /* Product palette, from the Barber-OS app */
@@ -292,10 +295,7 @@ details[open]::details-content { block-size: auto; }
   background: var(--blue-soft); box-shadow: inset 0 0 0 1px rgb(18 109 251 / 0.25);
 }
 .page-hero { position: relative; isolation: isolate; padding: clamp(56px, 8vw, 104px) 0 clamp(40px, 5vw, 64px); }
-.page-hero__field { position: absolute; inset: 0 0 -700px; z-index: -1; overflow: hidden; pointer-events: none; }
-.page-hero__field i { position: absolute; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); }
-.page-hero__field i:nth-child(1) { --c: rgb(18 109 251 / 0.15); left: -220px; top: 40px; }
-.page-hero__field i:nth-child(2) { --c: rgb(30 187 236 / 0.18); right: -260px; top: 160px; }
+.page-hero__field { position: absolute; inset: 0 0 -700px; z-index: -1; pointer-events: none; background: var(--wash-top); }
 .page-hero .section-head { margin-bottom: 0; }
 .page-hero .section-head > * { animation: page-rise 700ms var(--ease-out) both; }
 .page-hero .section-head > :nth-child(2) { animation-delay: 70ms; }

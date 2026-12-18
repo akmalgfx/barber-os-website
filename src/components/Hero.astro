@@ -112,11 +112,8 @@ const off = [{ col: 1, s: 5.5, l: 1.5 }, { col: 2, s: 5, l: 2 }, { col: 5, s: 4.
 <style>
   .hero { position: relative; padding: clamp(56px, 9vw, 112px) 0 clamp(72px, 9vw, 128px); isolation: isolate; }
   .hero::before {
-    content: ''; position: absolute; left: 50%; top: 42%; z-index: -1; width: min(1400px, 140vw); height: 900px;
-    transform: translateX(-50%); pointer-events: none;
-    background:
-      radial-gradient(closest-side at 30% 55%, rgb(18 109 251 / 0.16), transparent),
-      radial-gradient(closest-side at 72% 45%, rgb(30 187 236 / 0.18), transparent);
+    content: ''; position: absolute; inset: 0 0 -200px; z-index: -1; pointer-events: none;
+    background: var(--wash-top);
   }
 
   /* Opening: copy rises in sequence, then the calendar settles and fills. */

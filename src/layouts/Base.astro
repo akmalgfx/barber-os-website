@@ -103,13 +103,13 @@ const graph = { '@context': 'https://schema.org', '@graph': [org, website, ...ap
       );
       document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 
-      // Pause looping and one-off CSS animations while their block is off screen, so the drifting
-      // colour field and the "live" dots cost nothing until they can be seen.
+      // Pause looping and one-off CSS animations while their block is off screen, so the "live" dots
+      // and demo loops cost nothing until they can be seen.
       const pause = new IntersectionObserver(
         (entries) => entries.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting)),
         { rootMargin: '200px 0px' }
       );
-      document.querySelectorAll('.features__field i, .feature, .hero, .fp-hero__demo').forEach((el) => pause.observe(el));
+      document.querySelectorAll('.feature, .hero, .fp-hero__demo').forEach((el) => pause.observe(el));
 
       // Light on the glass feature cards follows the pointer. Written on the card itself, so only its glare repaints.
       if (matchMedia('(hover: hover) and (pointer: fine)').matches) {

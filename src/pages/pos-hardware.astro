@@ -24,7 +24,7 @@ const why = [
   <Nav />
   <main id="main">
     <section class="page-hero hx">
-      <div class="page-hero__field" aria-hidden="true"><i></i><i></i></div>
+      <div class="page-hero__field" aria-hidden="true"></div>
       <div class="wrap">
         <div class="section-head section-head--center">
           <span class="pill"><Icon name="pos" size={15} /> Hardware</span>
@@ -46,7 +46,7 @@ const why = [
     </section>
 
     <section class="section why" aria-labelledby="why-h">
-      <div class="why__field" aria-hidden="true"><i></i><i></i></div>
+      <div class="why__field" aria-hidden="true"></div>
       <div class="wrap">
         <div class="section-head section-head--center" data-reveal>
           <h2 class="h2" id="why-h">One System, Start To Finish</h2>
@@ -238,10 +238,7 @@ const why = [
   /* ---------- Why ---------- */
   /* Colour behind the glass, as on the other glass sections. */
   .why { position: relative; isolation: isolate; }
-  .why__field { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .why__field i { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); }
-  .why__field i:nth-child(1) { --c: rgb(18 109 251 / 0.16); left: -14%; top: 20%; }
-  .why__field i:nth-child(2) { --c: rgb(30 187 236 / 0.18); right: -14%; top: 34%; }
+  .why__field { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--wash); }
   .why__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto; gap: 20px; }
   /* Glass card; every picture sits in the same inset stage as the homepage feature cards. */
   .why__tile { display: grid; grid-template-rows: auto 1fr; gap: 12px; padding: 12px; }
@@ -409,9 +406,6 @@ const why = [
     .setup__in, .any__in { grid-template-columns: 1fr; }
     .why__grid { grid-template-columns: 1fr; }
     .why__tile--0 { grid-row: auto; }
-    .why__field i { width: 120%; }
-    .why__field i:nth-child(1) { left: -50%; top: 10%; }
-    .why__field i:nth-child(2) { right: -50%; top: 50%; }
     .terms__grid { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; row-gap: 56px; }
     .term { grid-row: auto; grid-template-rows: none; }
     .ct__tabs { grid-template-columns: 1fr; gap: 6px; }
