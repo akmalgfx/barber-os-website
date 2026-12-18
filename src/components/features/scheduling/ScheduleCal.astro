@@ -90,8 +90,7 @@ const nav = [
   @media (hover: hover) and (pointer: fine) { .sc__menu label:hover { background: #f3f5f6; } }
   .sc__menu input { accent-color: var(--app); width: 15px; height: 15px; }
   .sc__live { display: inline-flex; align-items: center; gap: 5px; color: #12a150; font-size: 11.5px; font-weight: 600; }
-  .sc__live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: sc-live 2s ease-in-out infinite; }
-  @keyframes sc-live { 50% { opacity: 0.35; } }
+  .sc__live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .sc__views { margin-left: auto; display: flex; border-radius: 6px; background: #eef4f7; }
   .sc__views button { border: 0; background: none; padding: 8px 14px; border-radius: 6px; font-size: 12.5px; color: #0e4a5c; transition: background-color 180ms ease, color 180ms ease; }
   .sc__views button[aria-checked='true'] { background: var(--app); color: #fff; }
@@ -201,7 +200,7 @@ const nav = [
     .sc__views button { padding: 7px 10px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .sc__live i, .sc__view, .sc__appt.is-in, .sc__appt.is-in::before { animation: none; }
+    .sc__view, .sc__appt.is-in, .sc__appt.is-in::before { animation: none; }
   }
 </style>
 

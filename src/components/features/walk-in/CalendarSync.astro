@@ -67,8 +67,7 @@ const NOW = 2.5;
   .cs__today { color: #0b7fae; font-weight: 600; }
   .cs__date { display: inline-flex; align-items: center; gap: 6px; }
   .cs__live { display: inline-flex; align-items: center; gap: 5px; color: #12a150; font-size: 11.5px; font-weight: 600; }
-  .cs__live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: cs-live 2s ease-in-out infinite; }
-  @keyframes cs-live { 50% { opacity: 0.35; } }
+  .cs__live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .cs__legend { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #5f6b72; }
   .cs__legend i { width: 10px; height: 10px; border-radius: 3px; }
   .cs__legend i.a { background: #fdf1d6; box-shadow: inset 3px 0 #c97b2b; }
@@ -130,7 +129,6 @@ const NOW = 2.5;
     .cs__legend { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cs__live i { animation: none; }
     .cs__cols .cs__walk.is-in, .cs__cols .cs__walk.is-in::after { animation: none; }
   }
 </style>

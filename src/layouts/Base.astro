@@ -103,8 +103,8 @@ const graph = { '@context': 'https://schema.org', '@graph': [org, website, ...ap
       );
       document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 
-      // Pause looping and one-off CSS animations while their block is off screen, so the "live" dots
-      // and demo loops cost nothing until they can be seen.
+      // Pause looping and one-off CSS animations while their block is off screen, so the demo loops
+      // cost nothing until they can be seen.
       const pause = new IntersectionObserver(
         (entries) => entries.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting)),
         { rootMargin: '200px 0px' }
