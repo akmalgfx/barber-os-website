@@ -330,7 +330,7 @@ details[open]::details-content { block-size: auto; }
 /* Forms */
 .form { display: grid; gap: 16px; }
 .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.field { display: grid; gap: 6px; }
+.field { display: grid; gap: 6px; align-content: start; }
 .field__label { font-size: 0.875rem; font-weight: 550; letter-spacing: 0.005em; color: var(--ink-2); }
 .field__label i { font-style: normal; color: var(--blue); }
 .field input, .field select, .field textarea {

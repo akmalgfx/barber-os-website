@@ -327,7 +327,6 @@ const steps = [
   .lp-proof__faces img + img { margin-left: -10px; }
 
   .lp-form { padding: clamp(24px, 3.2vw, 36px); scroll-margin-top: 92px; animation: page-rise 800ms var(--ease-out) 200ms both; color: var(--ink); }
-  .lp-hero .lp-form { background: rgb(255 255 255 / 0.97); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2), 0 40px 80px -30px rgb(0 0 0 / 0.6); }
   .lp-form__head { display: grid; gap: 6px; margin-bottom: 22px; }
   .lp-form__title { font-size: 1.625rem; font-weight: 650; letter-spacing: -0.025em; line-height: 1.15; }
   .lp-form__btn { width: 100%; height: 56px; font-size: 1.0625rem; margin-top: 4px; }
@@ -336,6 +335,93 @@ const steps = [
   .lp-form .form__status:empty { display: none; }
   .lp-form__alt { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgb(10 10 10 / 0.07); text-align: center; font-size: 0.9375rem; color: var(--ink-3); }
   .lp-form__alt .link { gap: 4px; }
+
+  /* Frosted glass over the hero loop. A smoked tint under the blur keeps a dark, even ground whatever
+     the video shows, so white type always reads; grain, a lit top edge and a soft sheen make it glass. */
+  .lp-hero .lp-form {
+    --glass-ink: #fff;
+    --glass-ink-2: rgb(255 255 255 / 0.78);
+    --glass-ink-3: rgb(255 255 255 / 0.62);
+    --glass-line: rgb(255 255 255 / 0.14);
+    --glass-accent: #7cbcff;
+    position: relative; isolation: isolate; color-scheme: dark; color: var(--glass-ink);
+    background:
+      radial-gradient(120% 70% at 0% 0%, rgb(255 255 255 / 0.14), transparent 60%),
+      linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03) 55%),
+      rgb(14 20 28 / 0.5);
+    -webkit-backdrop-filter: blur(30px) saturate(1.5) brightness(0.9);
+    backdrop-filter: blur(30px) saturate(1.5) brightness(0.9);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 0 0 1px rgb(0 0 0 / 0.25),
+      0 50px 100px -40px rgb(0 0 0 / 0.75),
+      0 20px 40px -24px rgb(0 0 0 / 0.5);
+  }
+  /* Grain: a fixed noise tile, faint enough to read as frosting rather than dirt. */
+  .lp-hero .lp-form::before,
+  .lp-hero .lp-form::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+  .lp-hero .lp-form::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.09; mix-blend-mode: overlay;
+  }
+  /* Edge light: a hairline that catches light on the top left and fades round the card. */
+  .lp-hero .lp-form::after {
+    padding: 1px;
+    background: linear-gradient(155deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12) 30%, rgb(255 255 255 / 0.05) 60%, rgb(160 205 255 / 0.28));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .lp-hero .lp-form .small { color: var(--glass-ink-2); }
+  .lp-hero .lp-form .field__label { color: var(--glass-ink); font-weight: 550; }
+  .lp-hero .lp-form .field__label i { color: var(--glass-accent); }
+  /* Fields are darker wells cut into the glass, with a light hairline edge. */
+  .lp-hero .lp-form .field :is(input, select) {
+    color: var(--glass-ink);
+    background-color: rgb(6 10 16 / 0.38);
+    box-shadow: inset 0 0 0 1px var(--glass-line), inset 0 1px 2px rgb(0 0 0 / 0.25);
+    transition: box-shadow 160ms ease, background-color 160ms ease;
+  }
+  .lp-hero .lp-form .field input::placeholder { color: rgb(255 255 255 / 0.46); }
+  .lp-hero .lp-form .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23ffffff' stroke-opacity='0.7' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  }
+  .lp-hero .lp-form .field select:has(option[value='']:checked) { color: rgb(255 255 255 / 0.62); }
+  .lp-hero .lp-form .field option { color: #fff; background: #141b23; }
+  @media (hover: hover) and (pointer: fine) {
+    .lp-hero .lp-form .field :is(input, select):hover { background-color: rgb(6 10 16 / 0.3); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.26), inset 0 1px 2px rgb(0 0 0 / 0.25); }
+  }
+  .lp-hero .lp-form .field :is(input, select):focus {
+    background-color: rgb(6 10 16 / 0.46);
+    box-shadow: inset 0 0 0 1.5px #4d9bff, 0 0 0 4px rgb(18 109 251 / 0.28);
+  }
+  .lp-hero .lp-form .field.is-invalid :is(input, select) { box-shadow: inset 0 0 0 1.5px #ff7a6b; }
+  .lp-hero .lp-form .field__err,
+  .lp-hero .lp-form .form__status.is-error { color: #ff9a8e; }
+  /* Browser autofill would paint a pale box with dark text; keep it on the glass. */
+  .lp-hero .lp-form .field input:-webkit-autofill {
+    -webkit-text-fill-color: var(--glass-ink);
+    box-shadow: inset 0 0 0 1px var(--glass-line), inset 0 0 0 100px rgb(22 34 50);
+    caret-color: var(--glass-ink);
+  }
+  .lp-hero .lp-form__btn { box-shadow: 0 14px 30px -14px rgb(18 109 251 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.22); }
+  .lp-hero .lp-form__legal { color: var(--glass-ink-3); }
+  .lp-hero .lp-form__alt { color: var(--glass-ink-2); border-top-color: var(--glass-line); }
+  .lp-hero .lp-form__alt .link { color: var(--glass-accent); }
+  .lp-hero .lp-form .form__done .h3 { color: var(--glass-ink); }
+  .lp-hero .lp-form .form__done .btn--ghost { background: rgb(255 255 255 / 0.08); color: var(--glass-ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3); }
+  @media (hover: hover) and (pointer: fine) {
+    .lp-hero .lp-form .form__done .btn--ghost:hover { background: rgb(255 255 255 / 0.14); box-shadow: inset 0 0 0 1px #fff; }
+  }
+  /* No see-through when the visitor asks for less transparency or more contrast: a solid dark card. */
+  @media (prefers-reduced-transparency: reduce) {
+    .lp-hero .lp-form { background: #121922; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (prefers-contrast: more) {
+    .lp-hero .lp-form { background: #0b1016; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6); }
+    .lp-hero .lp-form::before { display: none; }
+    .lp-hero .lp-form .field :is(input, select) { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6); }
+    .lp-hero .lp-form .small, .lp-hero .lp-form__legal, .lp-hero .lp-form__alt { color: #fff; }
+  }
 
   /* Stories */
   .lp-stories__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
