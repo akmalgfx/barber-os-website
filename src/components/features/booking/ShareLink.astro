@@ -1,6 +1,6 @@
 ---
-// One booking link, posted wherever clients find the shop. Copy the link and the page it opens
-// appears below: the shop's own Barber-OS booking landing page (the link is the live example
+// One booking link, posted wherever clients find the shop. The page it opens sits
+// below it: the shop's own Barber-OS booking landing page (the link is the live example
 // booking.barber-os.com/landing?companyId=3). Shop details, hours, bundle and team names are taken
 // from that page; the photos are neutral placeholders and the other services are sample data.
 import Icon from '../../ui/Icon.astro';
@@ -41,14 +41,13 @@ const hours: [string, string][] = [
     <div class="sl__field">
       <Icon name="link" size={15} />
       <span class="sl__url">{url}</span>
-      <button type="button" class="app-btn sl__copy" data-sl-copy data-url={`https://${url}`}><Icon name="copy" size={14} /><span>Copy</span></button>
     </div>
 
     <div class="sl__page" aria-label="The booking page this link opens">
       <div class="sl__bar">
         <span class="sl__shop">SE</span>
         <span class="sl__barname"><b>Steel Edge Barbershop - The One</b><small>123 King Street West, Suite 450 · Mon–Fri · Powered by BARBER-OS</small></span>
-        <span class="sl__pill" data-sl-hit data-sl-share><Icon name="share" size={12} />Share</span>
+        <span class="sl__pill"><Icon name="share" size={12} />Share</span>
         <span class="sl__pill sl__pill--login"><Icon name="user" size={12} />Log in</span>
       </div>
 
@@ -112,16 +111,14 @@ const hours: [string, string][] = [
     </div>
   </div>
 </div>
-<p class="demo-note">Copy the link to see the page it opens. Photos and the Haircuts and Shaving services are samples.</p>
+<p class="demo-note">Your link opens this page. Pick a category to browse it. Photos and the Haircuts and Shaving services are samples.</p>
 
 <style is:global>
   .sl { container: sl / inline-size; }
   .sl__card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); color: #111; font-size: 13px; line-height: 1.4; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .sl__lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #777; }
-  .sl__field { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px #dcdcdc; color: #555; }
+  .sl__field { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px #dcdcdc; color: #555; }
   .sl__url { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #111; font-weight: 500; }
-  .sl__copy { flex: none; min-width: 92px; }
-  .sl__copy.is-done { background: #16a34a; }
 
   /* The booking page the link opens: the shop's own dark landing page. */
   .sl__page { --pg: #0d1417; --pg-bd: #1e3339; --pg-tx: #e4f1f4; --pg-mu: #99b5be; --pg-fa: #6b8892; --pg-ac: #3fb7e3; --pg-bl: #107db6;
@@ -196,11 +193,9 @@ const hours: [string, string][] = [
 
   [data-sl-hit] { cursor: pointer; transition: transform 160ms var(--ease-out); }
   [data-sl-hit]:active { transform: scale(0.96); }
-  .is-ping { animation: sl-ping 900ms var(--ease-out) 2; }
   .sl__toast { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #fff; color: #111; font-size: 12px; font-weight: 600; white-space: nowrap; box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.5); animation: sl-in 260ms var(--ease-out) both; }
   .sl__toast[hidden] { display: none; }
   @keyframes sl-in { from { opacity: 0; transform: translateY(6px); } }
-  @keyframes sl-ping { 0% { box-shadow: 0 0 0 0 rgb(63 183 227 / 0.55); } 100% { box-shadow: 0 0 0 10px rgb(63 183 227 / 0); } }
 
   @container sl (min-width: 460px) {
     .sl__page { height: 600px; }
@@ -214,32 +209,14 @@ const hours: [string, string][] = [
     .sl__team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sl__tm:nth-child(3) { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { .sl__svc, .sl__toast, .is-ping { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .sl__svc, .sl__toast { animation: none; } }
 </style>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-share]').forEach((root) => {
-    const copy = root.querySelector<HTMLButtonElement>('[data-sl-copy]')!;
     const toast = root.querySelector<HTMLElement>('[data-sl-toast]')!;
     const svcs = [...root.querySelectorAll<HTMLElement>('[data-sl-svc]')];
-    let t: number | undefined;
     let tt: number | undefined;
-
-    const ping = () => {
-      root.querySelectorAll<HTMLElement>('[data-sl-hit]').forEach((h) => {
-        h.classList.remove('is-ping'); void h.offsetWidth; h.classList.add('is-ping');
-      });
-    };
-
-    const doCopy = async () => {
-      try { await navigator.clipboard.writeText(copy.dataset.url!); } catch { /* clipboard blocked: still show the state */ }
-      copy.classList.add('is-done');
-      copy.querySelector('span')!.textContent = 'Copied';
-      ping();
-      clearTimeout(t);
-      t = window.setTimeout(() => { copy.classList.remove('is-done'); copy.querySelector('span')!.textContent = 'Copy'; }, 1800);
-    };
-    copy.addEventListener('click', doCopy);
 
     const show = (cat: string) => {
       svcs.forEach((s) => (s.hidden = cat !== 'all' && s.dataset.slSvc !== cat));
@@ -251,7 +228,6 @@ const hours: [string, string][] = [
     root.addEventListener('click', (e) => {
       const hit = (e.target as HTMLElement).closest<HTMLElement>('[data-sl-hit]');
       if (!hit) return;
-      if (hit.hasAttribute('data-sl-share')) { doCopy(); return; }
       toast.hidden = false;
       toast.style.animation = 'none'; void toast.offsetWidth; toast.style.animation = '';
       clearTimeout(tt);
