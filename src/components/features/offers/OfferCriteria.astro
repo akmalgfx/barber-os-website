@@ -1,0 +1,139 @@
+---
+// A dated offer and what it covers: the start and end dates and "Set Offer Criteria" from the
+// offer admin. Drag the day and the shop's prices drop while the offer runs, then return to
+// normal. Sample menu and prices.
+import './admin.css';
+import Criteria from './Criteria.astro';
+import DateField from './DateField.astro';
+
+const services = [{ id: 'fade', name: 'Skin Fade', price: 40 }, { id: 'beard', name: 'Beard Trim', price: 20 }];
+const products = [{ id: 'pomade', name: 'Matte Pomade', price: 18 }, { id: 'oil', name: 'Beard Oil', price: 22 }];
+const menu = [
+  ...services.map((x) => ({ ...x, kind: 'Service' })),
+  ...products.map((x) => ({ ...x, kind: 'Product' })),
+  { id: 'gift', name: 'Gift Card', price: 50, kind: '' },
+];
+const pct = 20;
+const span = 28; // days the slider covers
+---
+
+<div class="oy" data-oy data-pct={pct} data-span={span}>
+  <div class="oa">
+    <div class="oa__body">
+      <section class="oa-card">
+        <p class="oa-h">Discount Configuration</p>
+        <div class="oa-two">
+          <DateField label="Start date" name="start" />
+          <DateField label="End date" name="end" />
+        </div>
+        <label class="oa-check"><input type="checkbox" data-forever />This offer does not end</label>
+      </section>
+
+      <section class="oa-card">
+        <p class="oa-h">Set Offer Criteria</p>
+        <div class="oa-two">
+          <Criteria id="oy-srv" label="Service criteria" items={services} selected={['fade', 'beard']} />
+          <Criteria id="oy-prd" label="Product criteria" items={products} selected={['pomade']} />
+        </div>
+        <label class="oa-check"><input type="checkbox" data-gift />Apply offer to gift cards</label>
+      </section>
+
+      <section class="oa-card oy__out">
+        <div class="oy__day"><label for="oy-day">Prices on <b data-day></b></label><span class="oy__tag" data-tag role="status"></span></div>
+        <div class="oy__track">
+          <span class="oy__run" data-run aria-hidden="true"></span>
+          <input id="oy-day" type="range" min="0" max={span} step="1" value="7" data-range />
+        </div>
+        <ul class="oy__list">
+          {menu.map((m) => <li data-id={m.id} data-price={m.price}><span>{m.name}{m.kind && <small>{m.kind}</small>}</span><span class="oy__p num"></span></li>)}
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Drag the day to see prices change on their own. Sample services, products and prices.</p>
+
+<style is:global>
+  .oy { container-type: inline-size; max-width: 520px; margin: 0 auto; }
+  .oy__out { gap: 8px; }
+  .oy__day { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 24px; }
+  .oy__tag { padding: 3px 9px; border-radius: 5px; background: #f1f2f3; color: #55595d; font-size: 12px; font-weight: 500; white-space: nowrap; transition: background-color 200ms ease, color 200ms ease; }
+  .oy__tag.is-on { background: var(--ok-soft); color: #0b6b43; }
+  .oy__track { --thumb: 20px; position: relative; height: 24px; }
+  .oy__track::before, .oy__run { content: ''; position: absolute; top: 9px; height: 6px; border-radius: 3px; }
+  .oy__track::before { inset-inline: 0; background: #e6eaec; }
+  .oy__run { background: #6fc9e4; transition: left 220ms var(--ease-out), right 220ms var(--ease-out); }
+  .oy__track input { appearance: none; position: absolute; inset: 0; width: 100%; height: 24px; margin: 0; background: none; cursor: pointer; }
+  .oy__track input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: var(--thumb); border: 3px solid #fff; border-radius: 50%; background: var(--oa-pri); box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+  .oy__track input::-moz-range-thumb { width: 14px; height: 14px; border: 3px solid #fff; border-radius: 50%; background: var(--oa-pri); box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+  .oy__track input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .oy__list { list-style: none; margin: 0 0 -8px; padding: 0; }
+  .oy__list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 36px; border-top: 1px solid #eef0f2; font-weight: 500; }
+  .oy__list li:first-child { border-top: 0; }
+  .oy__list small { margin-left: 8px; font-size: 11.5px; font-weight: 400; color: var(--oa-sub); }
+  @container (max-width: 360px) { .oy__list small { display: none; } }
+  .oy__p { font-weight: 600; white-space: nowrap; }
+  .oy__p s { margin-right: 7px; font-size: 12px; font-weight: 400; color: var(--oa-sub); }
+  .oy__p.is-ok { color: #0b6b43; }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  import { criteria, DAY, dateField, discount, fromIso, inDays, iso, money, shortDay } from './admin';
+  document.querySelectorAll<HTMLElement>('[data-oy]').forEach((root) => {
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const pct = Number(root.dataset.pct);
+    const span = Number(root.dataset.span);
+    const range = $<HTMLInputElement>('[data-range]');
+    const startIn = $<HTMLInputElement>('[data-date="start"]');
+    const endIn = $<HTMLInputElement>('[data-date="end"]');
+    const forever = $<HTMLInputElement>('[data-forever]');
+    const gift = $<HTMLInputElement>('[data-gift]');
+    const run = $('[data-run]');
+    const rows = [...root.querySelectorAll<HTMLElement>('.oy__list li')];
+
+    [startIn, endIn].forEach((i) => { i.min = iso(inDays(0)); i.max = iso(inDays(span)); });
+    // The dates push each other along, so the end is never before the start.
+    const start = dateField(startIn, inDays(4), () => { if (end.value < start.value) end.set(start.value); render(); });
+    const end = dateField(endIn, inDays(14), () => { if (end.value < start.value) start.set(end.value); render(); });
+    const picked = [...root.querySelectorAll<HTMLElement>('[data-crit]')].map((el) => criteria(el, () => render()));
+
+    // Where a day sits on the track, matching the centre of the slider's thumb.
+    const at = (n: number) => `calc(10px + ${Math.min(1, Math.max(0, n / span))} * (100% - 20px))`;
+    const dayNo = (s: string) => Math.round((fromIso(s).getTime() - inDays(0).getTime()) / DAY);
+
+    const render = () => {
+      const day = inDays(Number(range.value));
+      const d = iso(day);
+      const live = d >= start.value && (forever.checked || d <= end.value);
+      $('[data-day]').textContent = shortDay(day);
+      range.setAttribute('aria-valuetext', shortDay(day));
+      run.style.left = at(dayNo(start.value));
+      run.style.right = forever.checked ? '0px' : `calc(100% - ${at(dayNo(end.value))})`;
+      const tag = $('[data-tag]');
+      const label = live ? `${pct}% off is running` : d < start.value ? 'Offer hasn’t started' : 'Offer has ended';
+      if (tag.textContent !== label) tag.textContent = label;
+      tag.classList.toggle('is-on', live);
+      rows.forEach((li) => {
+        const id = li.dataset.id!;
+        const price = Number(li.dataset.price);
+        const off = live && (id === 'gift' ? gift.checked : picked.some((s) => s.has(id)));
+        const p = li.querySelector<HTMLElement>('.oy__p')!;
+        const html = off ? `<s>${money(price)}</s>${money(price - discount(price, 'pct', pct))}` : money(price);
+        if (p.innerHTML === html) return;
+        const first = !p.innerHTML;
+        p.innerHTML = html;
+        p.classList.toggle('is-ok', off);
+        if (!first) tick(p);
+      });
+    };
+    forever.addEventListener('change', () => {
+      endIn.disabled = forever.checked;
+      endIn.closest('.oa-f')!.classList.toggle('is-off', forever.checked);
+      render();
+    });
+    gift.addEventListener('change', render);
+    range.addEventListener('input', render);
+    render();
+  });
+</script>

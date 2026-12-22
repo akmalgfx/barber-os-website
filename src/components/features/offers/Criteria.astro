@@ -1,0 +1,17 @@
+---
+// A "2 selected / Edit" row from the offer admin; Edit opens its checklist. Wired up by criteria() in admin.ts.
+interface Props { id: string; label: string; items: { id: string; name: string; price?: number }[]; selected: string[] }
+const { id, label, items, selected } = Astro.props;
+---
+<div class="oa-f oa-crit" data-crit role="group" aria-labelledby={`${id}-l`}>
+  <span class="oa-lab" id={`${id}-l`}>{label}</span>
+  <div class="oa-crit__row">
+    <span class="oa-count" data-count role="status">{selected.length} selected</span>
+    <button type="button" class="oa-edit" aria-expanded="false" aria-controls={`${id}-p`} aria-describedby={`${id}-l`}>Edit</button>
+  </div>
+  <div class="oa-pick" id={`${id}-p`} hidden>
+    {items.map((it) => (
+      <label class="oa-check"><input type="checkbox" value={it.id} checked={selected.includes(it.id)} />{it.name}{it.price != null && <span class="num">${it.price}</span>}</label>
+    ))}
+  </div>
+</div>

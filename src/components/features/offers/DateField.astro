@@ -1,0 +1,10 @@
+---
+// A date field from the offer admin. Wired up by dateField() in admin.ts.
+import Icon from '../../ui/Icon.astro';
+interface Props { label: string; name: string }
+const { label, name } = Astro.props;
+---
+<label class="oa-f">
+  <span class="oa-lab">{label}</span>
+  <span class="oa-date"><i><Icon name="calendar" size={14} /></i><b></b><input type="date" data-date={name} required /></span>
+</label>

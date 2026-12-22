@@ -1,0 +1,15 @@
+---
+// Offer value with the % / $ switch. Wired up by unitSwitch() in admin.ts.
+interface Props { id: string; value: number }
+const { id, value } = Astro.props;
+---
+<div class="oa-f">
+  <label class="oa-lab" for={id}>Offer value</label>
+  <div class="oa-val">
+    <span class="oa-val__in is-pct"><i data-sign aria-hidden="true">%</i><input class="oa-in num" id={id} type="number" inputmode="decimal" min="1" step="1" value={value} data-val /></span>
+    <div class="oa-unit" role="radiogroup" aria-label="Value type" data-unit>
+      <button type="button" role="radio" aria-checked="true" data-v="pct" aria-label="Percent">%</button>
+      <button type="button" role="radio" aria-checked="false" data-v="amt" aria-label="Dollars">$</button>
+    </div>
+  </div>
+</div>

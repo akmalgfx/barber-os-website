@@ -1,55 +1,57 @@
 ---
-// Offers & Discounts, end to end. Left: the shop's "Create Your Offer" form, recreated from
-// "Offers and Discounts - Automated Time Based Discount.png" (name, value in % or $, code, start
-// date, "This program does not end", Go!). Right: the client's checkout on the booking page, where
-// the code is applied. Create the offer, then try its code. Sample shop, client and prices.
+// Offers & Discounts, end to end. Left: the shop's "Create Your Offer" admin, simplified from the
+// real screen (name, value in % or $, code, dates, online booking, service criteria, Save Offer).
+// Right: the client's checkout on the booking page, where the code is applied. Save the offer,
+// then try its code. Sample shop, client and prices.
+import './admin.css';
 import Icon from '../../ui/Icon.astro';
+import Criteria from './Criteria.astro';
+import DateField from './DateField.astro';
+import ValueField from './ValueField.astro';
 
-const price = 40;
-const today = new Date();
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const later = new Date(today); later.setDate(later.getDate() + 30);
-const data = JSON.stringify({ price, today: iso(today), later: iso(later) });
+const services = [
+  { id: 'fade', name: 'Skin Fade', price: 40 },
+  { id: 'cut', name: 'Classic Haircut', price: 30 },
+  { id: 'beard', name: 'Beard Trim', price: 20 },
+  { id: 'both', name: 'Haircut & Beard', price: 50 },
+];
+const booked = services[0];
 ---
 
-<div class="ob" data-ob data-json={data}>
+<div class="ob" data-ob data-booked={JSON.stringify(booked)}>
   <div class="ob__stage">
-    <form class="ob__set" data-form novalidate aria-label="Create your offer">
-      <div class="ob__bar">
-        <span class="ob__mark"><img src="/img/bos-mark-light.png" alt="" width="40" height="40" /></span>
+    <form class="oa" data-form novalidate aria-label="Create your offer">
+      <div class="oa__bar">
+        <span class="oa__mark"><img src="/img/bos-mark-light.png" alt="" width="40" height="40" /></span>
         <b>Offers</b>
-        <Icon name="offer" size={16} />
       </div>
-      <div class="ob__body">
-        <p class="ob__title">Create Your Offer</p>
+      <div class="oa__body">
+        <section class="oa-card">
+          <p class="oa-h">Create Your Offer</p>
+          <label class="oa-f"><span class="oa-lab">Offer name</span><input class="oa-in" type="text" data-name value="Welcome Offer" maxlength="32" autocomplete="off" /></label>
+        </section>
 
-        <label class="ob__f"><span>Offer name</span><input type="text" data-name value="Welcome Offer" maxlength="32" autocomplete="off" /></label>
-
-        <div class="ob__f"><span id="ob-val">Offer value</span>
-          <div class="ob__row">
-            <input type="number" inputmode="decimal" min="1" max="100" step="1" value="20" data-val aria-labelledby="ob-val" />
-            <div class="ob__unit" role="radiogroup" aria-label="Value type" data-unit>
-              <button type="button" role="radio" aria-checked="true" data-v="pct" aria-label="Percent">%</button>
-              <button type="button" role="radio" aria-checked="false" data-v="amt" aria-label="Dollars">$</button>
-            </div>
+        <section class="oa-card">
+          <p class="oa-h">Discount Configuration</p>
+          <div class="oa-two">
+            <ValueField id="ob-val" value={20} />
+            <label class="oa-f"><span class="oa-lab">Offer code</span><input class="oa-in" type="text" data-code value="WELCOME20" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+            <DateField label="Start date" name="start" />
+            <DateField label="End date" name="end" />
           </div>
-        </div>
+          <label class="oa-check"><input type="checkbox" data-forever />This offer does not end</label>
+          <label class="oa-toggle"><span>Online booking<small>Let clients use this offer when they book online</small></span><input type="checkbox" role="switch" data-online checked /></label>
+        </section>
 
-        <label class="ob__f"><span>Offer code</span><input type="text" data-code value="WELCOME20" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+        <section class="oa-card">
+          <p class="oa-h">Set Offer Criteria</p>
+          <Criteria id="ob-srv" label="Service criteria" items={services} selected={['fade', 'cut']} />
+        </section>
 
-        <label class="ob__f"><span>Start date</span><input type="date" data-start /></label>
-        <label class="ob__check"><input type="checkbox" data-forever checked /><span class="ob__box" aria-hidden="true"><Icon name="check" size={13} /></span>This program does not end</label>
-        <label class="ob__f" data-end-wrap hidden><span>End date</span><input type="date" data-end /></label>
-
-        <p class="ob__err" data-err role="alert"></p>
-        <div class="ob__foot">
-          <p class="ob__live" data-live hidden><Icon name="check" size={15} /><span data-live-text></span><button type="button" data-try>Try it</button></p>
-          <button type="submit" class="ob__go">Go!</button>
-        </div>
+        <button type="submit" class="oa-save">Save Offer</button>
+        <p class="ob__status" data-status role="status">Save the offer, then try its code at checkout.</p>
       </div>
     </form>
-
-    <span class="ob__link" aria-hidden="true"><i></i><small>Client applies</small><i></i></span>
 
     <div class="ob__phone">
       <div class="ob__screen">
@@ -58,8 +60,8 @@ const data = JSON.stringify({ price, today: iso(today), later: iso(later) });
           <p class="ob__top"><span class="ob__back" aria-hidden="true"><Icon name="chevronLeft" size={13} /></span><b>Checkout</b></p>
           <div class="ob__appt">
             <span class="ob__av" aria-hidden="true">TA</span>
-            <span><b>Skin Fade</b><small>Tyrone Anderson</small><small data-when></small></span>
-            <b class="num">$40.00</b>
+            <span><b>{booked.name}</b><small>Tyrone Anderson</small><small data-when></small></span>
+            <b class="num">${booked.price}.00</b>
           </div>
 
           <form class="ob__promo" data-promo novalidate>
@@ -72,9 +74,9 @@ const data = JSON.stringify({ price, today: iso(today), later: iso(later) });
           </form>
 
           <dl class="ob__sum">
-            <div><dt>Subtotal</dt><dd class="num">$40.00</dd></div>
+            <div><dt>Subtotal</dt><dd class="num">${booked.price}.00</dd></div>
             <div class="ob__disc" data-disc-row hidden><dt data-disc-name>Discount</dt><dd class="num" data-disc></dd></div>
-            <div class="ob__total"><dt>Total</dt><dd class="num" data-total>$40.00</dd></div>
+            <div class="ob__total"><dt>Total</dt><dd class="num" data-total>${booked.price}.00</dd></div>
           </dl>
           <span class="ob__cta">Continue to payment</span>
         </div>
@@ -82,146 +84,103 @@ const data = JSON.stringify({ price, today: iso(today), later: iso(later) });
     </div>
   </div>
 </div>
-<p class="demo-note">Press Go!, then apply the code at checkout. Sample shop, client and prices.</p>
+<p class="demo-note">Press Save Offer, then apply the code at checkout. Sample shop, client and prices.</p>
 
 <style is:global>
-  .ob { --o-ink: #101828; --o-ink2: #4a5565; --o-line: #e2e2e2; --o-pri: #003242; --o-lab: #2f8fb0; container-type: inline-size; max-width: 980px; margin: 0 auto; }
+  .ob { --ob-ink: #101828; --ob-ink2: #4a5565; --ob-line: #e2e2e2; --ob-pri: #013d4c; container-type: inline-size; max-width: 980px; margin: 0 auto; }
   .ob__stage {
-    display: grid; grid-template-columns: minmax(0, 360px) auto 292px; justify-content: center; align-items: center; gap: 20px;
-    padding: clamp(18px, 4cqi, 48px); border-radius: 24px; text-align: left;
-    background: radial-gradient(110% 90% at 50% 0%, rgb(18 109 251 / 0.07), transparent 70%), rgb(240 243 248 / 0.7);
+    display: grid; grid-template-columns: minmax(0, 540px) 292px; justify-content: center; align-items: center; gap: clamp(20px, 4cqi, 40px);
+    padding: clamp(14px, 4cqi, 48px); border-radius: 24px; text-align: left;
+    background: rgb(240 243 248 / 0.7);
     box-shadow: inset 0 0 0 1px var(--line-2, #e6e8ec);
   }
-
-  /* Shop side */
-  .ob__set { border-radius: 14px; overflow: hidden; background: #f2f2f2; box-shadow: var(--shadow-ui), 0 0 0 1px rgb(0 0 0 / 0.05); font-size: 13px; line-height: 1.4; color: var(--o-ink); }
-  .ob__bar { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; background: var(--app); color: #fff; }
-  .ob__bar b { flex: 1; font-weight: 600; font-size: 13.5px; }
-  .ob__bar svg { opacity: 0.85; }
-  .ob__mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; background: linear-gradient(160deg, rgb(0 50 66 / 0.92), rgb(0 30 40 / 0.96)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
-  .ob__mark img { height: 12px; width: auto; }
-  .ob__body { display: grid; gap: 12px; padding: 16px; }
-  .ob__title { padding: 11px 14px; border-radius: 14px; text-align: center; background: #dfe9ec; box-shadow: inset 0 0 0 1.5px #a9bfc6; color: #2f4d57; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
-  .ob__f { display: grid; gap: 4px; }
-  .ob__f[hidden] { display: none; }
-  .ob__f > span { font-size: 12.5px; color: var(--o-lab); padding-left: 4px; }
-  .ob__f input, .ob__row input { height: 42px; padding: 0 13px; border: 0; border-radius: 12px; background: #fafafa; color: #3d4247; font: inherit; font-size: 14px; box-shadow: inset 0 0 0 1.5px #c9cbcd; min-width: 0; width: 100%; transition: box-shadow 160ms ease; }
-  .ob__f input:focus-visible, .ob__row input:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--o-pri); }
-  .ob__f.is-bad input, .ob__row.is-bad input { box-shadow: inset 0 0 0 2px var(--danger); }
-  .ob__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
-  .ob__unit { display: grid; grid-template-columns: 1fr 1fr; width: 104px; border-radius: 12px; overflow: hidden; background: #dce9ed; }
-  .ob__unit button { border: 0; background: none; color: var(--o-pri); font: inherit; font-size: 17px; font-weight: 600; transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out); }
-  .ob__unit button:active { transform: scale(0.94); }
-  .ob__unit [aria-checked='true'] { background: var(--o-pri); color: #fff; }
-  .ob__unit button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
-  .ob__check { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: #4a4f54; cursor: pointer; }
-  .ob__check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .ob__box { width: 22px; height: 22px; flex: none; border-radius: 6px; display: grid; place-items: center; background: #fafafa; color: transparent; box-shadow: inset 0 0 0 1.5px #c9cbcd; transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out); }
-  .ob__check:active .ob__box { transform: scale(0.9); }
-  .ob__check input:checked + .ob__box { color: #4a4f54; }
-  .ob__check input:focus-visible + .ob__box { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .ob__err { color: var(--danger); font-size: 12px; }
-  .ob__err:empty { display: none; }
-  .ob__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; }
-  .ob__live { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; flex: 1; min-width: 0; padding: 8px 11px; border-radius: 10px; background: var(--app-mint); color: #0b5d50; font-size: 12px; animation: ob-in 300ms var(--ease-out) both; }
-  .ob__live[hidden] { display: none; }
-  .ob__live svg { flex: none; }
-  .ob__live button { border: 0; padding: 0; background: none; color: #0a4a76; font: inherit; font-size: 12px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
-  .ob__go { margin-left: auto; height: 46px; min-width: 112px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--o-pri); color: #d7ebf0; font: inherit; font-size: 18px; font-weight: 600; box-shadow: 0 6px 14px -6px rgb(0 50 66 / 0.6); transition: transform 160ms var(--ease-out), opacity 150ms ease; }
-  .ob__go:active { transform: scale(0.97); }
-  .ob__go:focus-visible, .ob__apply:focus-visible, .ob__live button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-
-  .ob__link { display: grid; justify-items: center; gap: 6px; color: #8a93a0; }
-  .ob__link i { width: 1px; height: 36px; background: repeating-linear-gradient(#b9c0ca 0 4px, transparent 4px 8px); }
-  .ob__link small { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; writing-mode: vertical-rl; rotate: 180deg; }
+  .ob__status { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 7px; min-height: 22px; font-size: 12.5px; color: var(--oa-sub); text-align: center; }
+  .ob__status.is-ok { color: #0b6b43; font-weight: 500; }
+  .ob__status.is-bad { color: var(--danger); }
+  .ob__status svg { flex: none; }
+  .ob__status button { padding: 2px 0; border: 0; background: none; color: var(--oa-lab); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
   /* Client checkout (booking page, light theme) */
   .ob__phone { padding: 9px; border-radius: 46px; background: linear-gradient(150deg, #3a3b3f, #121214); box-shadow: var(--shadow-ui), inset 0 0 0 1.5px #55575c; }
-  .ob__screen { position: relative; height: 540px; border-radius: 38px; overflow: hidden; background: #fff; color: var(--o-ink); font-size: 12.5px; line-height: 1.4; }
+  .ob__screen { position: relative; height: 500px; border-radius: 38px; overflow: hidden; background: #fff; color: var(--ob-ink); font-size: 12.5px; line-height: 1.4; }
   .ob__island { position: absolute; z-index: 3; top: 9px; left: 50%; translate: -50% 0; width: 82px; height: 23px; border-radius: 14px; background: #0b0b0c; }
   .ob__scroll { height: 100%; overflow-y: auto; padding: 46px 14px 18px; display: grid; gap: 12px; align-content: start; scrollbar-width: none; }
   .ob__scroll::-webkit-scrollbar { display: none; }
   .ob__top { display: flex; align-items: center; gap: 10px; }
   .ob__top b { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
-  .ob__back { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--o-line); }
-  .ob__appt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #f9fafb; box-shadow: inset 0 0 0 1px var(--o-line); }
+  .ob__back { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--ob-line); }
+  .ob__appt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #f9fafb; box-shadow: inset 0 0 0 1px var(--ob-line); }
   .ob__appt > span:nth-child(2) { display: grid; }
-  .ob__appt small { font-size: 11px; color: var(--o-ink2); }
+  .ob__appt small { font-size: 11px; color: var(--ob-ink2); }
   .ob__av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 11px; color: #fff; background: linear-gradient(150deg, hsl(150 45% 55%), hsl(150 50% 30%)); }
   .ob__promo { display: grid; gap: 6px; }
   .ob__promo label { font-weight: 700; font-size: 13.5px; }
   .ob__pr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
-  .ob__pr input { height: 40px; padding: 0 11px; border: 0; border-radius: 10px; font: inherit; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; box-shadow: inset 0 0 0 1px var(--o-line); min-width: 0; transition: box-shadow 160ms ease; }
+  .ob__pr input { height: 40px; padding: 0 11px; border: 0; border-radius: 10px; font: inherit; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; box-shadow: inset 0 0 0 1px var(--ob-line); min-width: 0; transition: box-shadow 160ms ease; }
+  @media (pointer: coarse) { .ob__pr input { font-size: 16px; } }
   .ob__pr input::placeholder { text-transform: none; letter-spacing: 0; color: #9aa0a5; }
-  .ob__pr input:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px var(--o-pri); }
+  .ob__pr input:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px var(--ob-pri); }
   .ob__pr.is-bad input { box-shadow: inset 0 0 0 1.5px var(--danger); }
-  .ob__apply { height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--o-pri); color: #fff; font: inherit; font-size: 13px; font-weight: 600; transition: transform 160ms var(--ease-out), opacity 150ms ease; }
+  .ob__apply { height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--ob-pri); color: #fff; font: inherit; font-size: 13px; font-weight: 600; transition: transform 160ms var(--ease-out), opacity 150ms ease; }
   .ob__apply:active { transform: scale(0.97); }
   .ob__msg { min-height: 1.4em; font-size: 11.5px; }
   .ob__msg.is-bad { color: var(--danger); animation: ob-shake 320ms var(--ease-out); }
   .ob__msg.is-ok { color: #0b6b43; font-weight: 600; }
-  .ob__sum { margin: 0; padding: 11px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--o-line); display: grid; gap: 6px; }
-  .ob__sum div { display: flex; justify-content: space-between; gap: 8px; color: var(--o-ink2); }
-  .ob__sum dd { margin: 0; color: var(--o-ink); }
+  .ob__sum { margin: 0; padding: 11px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--ob-line); display: grid; gap: 6px; }
+  .ob__sum div { display: flex; justify-content: space-between; gap: 8px; color: var(--ob-ink2); }
+  .ob__sum dd { margin: 0; color: var(--ob-ink); }
   .ob__sum .ob__disc { color: #0b6b43; font-weight: 600; animation: ob-in 260ms var(--ease-out) both; }
   .ob__sum .ob__disc dd { color: #0b6b43; }
   .ob__sum .ob__disc[hidden] { display: none; }
-  .ob__sum .ob__total { padding-top: 7px; border-top: 1px solid #eef0f2; font-weight: 700; font-size: 15px; color: var(--o-ink); }
-  .ob__cta { height: 44px; border-radius: 10px; display: grid; place-items: center; background: var(--o-pri); color: #fff; font-weight: 600; font-size: 13.5px; }
+  .ob__sum .ob__total { padding-top: 7px; border-top: 1px solid #eef0f2; font-weight: 700; font-size: 15px; color: var(--ob-ink); }
+  .ob__cta { height: 44px; border-radius: 10px; display: grid; place-items: center; background: var(--ob-pri); color: #fff; font-weight: 600; font-size: 13.5px; }
 
   @keyframes ob-in { from { opacity: 0; transform: translateY(-4px); } }
   @keyframes ob-shake { 0%, 100% { translate: 0; } 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
-  @media (hover: hover) and (pointer: fine) {
-    .ob__go:hover, .ob__apply:hover { opacity: 0.92; }
-    .ob__unit [aria-checked='false']:hover { background: #cfe0e6; }
-    .ob__f input:hover:not(:focus-visible) { box-shadow: inset 0 0 0 1.5px #9aa0a5; }
-  }
-  @media (prefers-reduced-motion: reduce) { .ob__live, .ob__disc, .ob__msg.is-bad { animation: none; } }
-
-  @container (max-width: 760px) {
-    .ob__stage { grid-template-columns: minmax(0, 360px); justify-items: center; }
-    .ob__set { width: 100%; }
-    .ob__link { grid-auto-flow: column; align-items: center; }
-    .ob__link i { width: 36px; height: 1px; background: repeating-linear-gradient(90deg, #b9c0ca 0 4px, transparent 4px 8px); }
-    .ob__link small { writing-mode: horizontal-tb; rotate: none; }
+  .ob__apply:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .ob__apply:hover { opacity: 0.92; } }
+  @media (prefers-reduced-motion: reduce) { .ob__disc, .ob__msg.is-bad { animation: none; } }
+  @container (max-width: 780px) {
+    .ob__stage { grid-template-columns: minmax(0, 540px); justify-items: center; }
+    .ob__stage > .oa { width: 100%; }
+    .ob__phone { width: min(292px, 100%); }
   }
 </style>
 
 <script>
   import { tick } from '../../../data/tick';
-  type Offer = { name: string; code: string; unit: 'pct' | 'amt'; val: number };
+  import { criteria, dateField, discount, fromIso, inDays, iso, money, shortDay, unitSwitch, type Unit } from './admin';
+  type Offer = { name: string; code: string; unit: Unit; val: number; start: string; online: boolean; services: Set<string> };
   document.querySelectorAll<HTMLElement>('[data-ob]').forEach((root) => {
-    const { price, today, later } = JSON.parse(root.dataset.json!) as { price: number; today: string; later: string };
+    const booked = JSON.parse(root.dataset.booked!) as { id: string; name: string; price: number };
+    const price = booked.price;
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
-    const money = (n: number) => `$${n.toFixed(2)}`;
     const form = $<HTMLFormElement>('[data-form]');
     const name = $<HTMLInputElement>('[data-name]');
     const val = $<HTMLInputElement>('[data-val]');
     const code = $<HTMLInputElement>('[data-code]');
-    const start = $<HTMLInputElement>('[data-start]');
-    const end = $<HTMLInputElement>('[data-end]');
+    const startIn = $<HTMLInputElement>('[data-date="start"]');
+    const endIn = $<HTMLInputElement>('[data-date="end"]');
     const forever = $<HTMLInputElement>('[data-forever]');
-    const endWrap = $('[data-end-wrap]');
-    const err = $('[data-err]');
-    const live = $('[data-live]');
+    const online = $<HTMLInputElement>('[data-online]');
+    const crit = $('[data-crit]');
+    const status = $('[data-status]');
     const pcode = $<HTMLInputElement>('[data-pcode]');
     const msg = $('[data-msg]');
-    let unit: 'pct' | 'amt' = 'pct';
     let offer: Offer | null = null;
     let applied = false;
 
-    start.value = today;
-    end.value = later;
-    start.min = today;
-    $('[data-when]').textContent = new Date(Date.now() + 2 * 864e5).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' · 10:00 AM';
-
-    const discountOf = (o: Offer) => Math.min(price, o.unit === 'pct' ? Math.round(price * o.val) / 100 : o.val);
+    startIn.min = endIn.min = iso(new Date());
+    const start = dateField(startIn, inDays(0));
+    const end = dateField(endIn, inDays(30));
+    const unit = unitSwitch(form);
+    const chosen = criteria(crit);
+    $('[data-when]').textContent = `${shortDay(inDays(2))} · 10:00 AM`;
 
     const renderTotals = (animate = false) => {
-      const row = $('[data-disc-row]');
       const total = $('[data-total]');
-      const d = applied && offer ? discountOf(offer) : 0;
-      row.hidden = !applied;
+      const d = applied && offer ? discount(price, offer.unit, offer.val) : 0;
+      $('[data-disc-row]').hidden = !applied;
       if (applied && offer) {
         $('[data-disc-name]').textContent = `${offer.name} (${offer.code})`;
         $('[data-disc]').textContent = `-${money(d)}`;
@@ -229,73 +188,68 @@ const data = JSON.stringify({ price, today: iso(today), later: iso(later) });
       total.textContent = money(price - d);
       if (animate) tick(total);
     };
-
     const setMsg = (text: string, kind: '' | 'ok' | 'bad') => {
       msg.textContent = text;
       msg.className = `ob__msg${kind ? ` is-${kind}` : ''}`;
       $('.ob__pr').classList.toggle('is-bad', kind === 'bad');
     };
 
-    const apply = () => {
+    // Why the typed code can't be used, or an empty string when it can.
+    const problem = () => {
       const c = pcode.value.trim().toUpperCase();
-      if (!c) { applied = false; setMsg('Enter a promo code first.', 'bad'); renderTotals(true); return; }
-      if (offer && c === offer.code) {
-        applied = true;
-        setMsg(`${offer.code} applied. You save ${money(discountOf(offer))}.`, 'ok');
-      } else {
-        applied = false;
-        setMsg('That code isn’t valid.', 'bad');
-      }
+      if (!c) return 'Enter a promo code first.';
+      if (!offer || c !== offer.code) return 'That code isn’t valid.';
+      if (!offer.online) return 'That code can’t be used online.';
+      if (offer.start > iso(new Date())) return `This offer starts ${shortDay(fromIso(offer.start))}.`;
+      if (!offer.services.has(booked.id)) return `That code doesn’t cover ${booked.name}.`;
+      return '';
+    };
+    const apply = () => {
+      const why = problem();
+      applied = !why;
+      setMsg(why || `${offer!.code} applied. You save ${money(discount(price, offer!.unit, offer!.val))}.`, why ? 'bad' : 'ok');
       renderTotals(true);
     };
-
     $('[data-promo]').addEventListener('submit', (e) => { e.preventDefault(); apply(); });
 
-    // Offer form
+    // Admin form
     code.addEventListener('input', () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
-    $('[data-unit]').addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-v]');
-      if (!b) return;
-      unit = b.dataset.v as 'pct' | 'amt';
-      root.querySelectorAll('[data-unit] button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-      val.max = unit === 'pct' ? '100' : String(price);
+    forever.addEventListener('change', () => {
+      endIn.disabled = forever.checked;
+      endIn.closest('.oa-f')!.classList.toggle('is-off', forever.checked);
     });
-    forever.addEventListener('change', () => { endWrap.hidden = forever.checked; });
-
+    const clearBad = () => form.querySelectorAll('.is-bad').forEach((x) => x.classList.remove('is-bad'));
     const bad = (el: HTMLElement, text: string) => {
-      form.querySelectorAll('.is-bad').forEach((x) => x.classList.remove('is-bad'));
-      (el.closest('.ob__f, .ob__row') as HTMLElement | null)?.classList.add('is-bad');
-      err.textContent = text;
+      el.closest('.oa-f')?.classList.add('is-bad');
+      status.className = 'ob__status is-bad';
+      status.textContent = text;
       el.focus({ preventScroll: true });
     };
-
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      clearBad();
       const v = Number(val.value);
-      form.querySelectorAll('.is-bad').forEach((x) => x.classList.remove('is-bad'));
-      err.textContent = '';
       if (!name.value.trim()) return bad(name, 'Give the offer a name.');
-      if (!(v >= 1) || (unit === 'pct' && v > 100)) return bad(val, unit === 'pct' ? 'Enter a value from 1 to 100.' : 'Enter a dollar amount of at least 1.');
+      if (!(v >= 1) || (unit.value === 'pct' && v > 100)) return bad(val, unit.value === 'pct' ? 'Enter a value from 1 to 100.' : 'Enter an amount of at least $1.');
       if (!code.value) return bad(code, 'Add a code for clients to enter.');
-      if (!start.value) return bad(start, 'Choose a start date.');
-      if (!forever.checked && (!end.value || end.value <= start.value)) return bad(end, 'The end date has to come after the start date.');
+      if (!forever.checked && end.value < start.value) return bad(endIn, 'The end date can’t be before the start date.');
+      if (!chosen.size) return bad(crit.querySelector<HTMLElement>('.oa-edit')!, 'Choose at least one service.');
 
-      offer = { name: name.value.trim(), code: code.value, unit, val: v };
-      const label = unit === 'pct' ? `${v}% off` : `${money(v)} off`;
-      $('[data-live-text]').textContent = `${label} is live with code ${offer.code}.`;
-      live.hidden = false;
-      // Replay the entrance when it's updated again.
-      live.style.animation = 'none'; void live.offsetWidth; live.style.animation = '';
-      // A code that was applied earlier follows the offer's new value, or drops if the code changed.
-      if (applied) {
-        if (pcode.value.trim().toUpperCase() === offer.code) apply(); else { applied = false; setMsg('', ''); renderTotals(true); }
-      }
-    });
-
-    $('[data-try]').addEventListener('click', () => {
-      if (!offer) return;
-      pcode.value = offer.code;
-      apply();
+      offer = { name: name.value.trim(), code: code.value, unit: unit.value, val: v, start: start.value, online: online.checked, services: new Set(chosen) };
+      status.className = 'ob__status is-ok';
+      status.textContent = `Offer saved: ${unit.value === 'pct' ? `${v}%` : money(v)} off with ${offer.code}.`;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = 'Try it at checkout';
+      b.addEventListener('click', () => {
+        pcode.value = offer!.code;
+        apply();
+        $('.ob__phone').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+      status.append(b);
+      tick(status);
+      // A code already applied at checkout follows the saved changes.
+      if (applied) apply();
     });
     renderTotals();
   });

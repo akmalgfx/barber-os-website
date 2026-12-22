@@ -1,0 +1,144 @@
+---
+// "Limit Offer Use" from the offer admin, and what it does. Each tick changes which of three
+// sample checkouts the code works on. Sample clients, services and prices.
+import './admin.css';
+import Icon from '../../ui/Icon.astro';
+import ValueField from './ValueField.astro';
+
+// In the order they check out; Jordan comes back a second time.
+const visits = [
+  { who: 'Jordan M.', av: 'JM', hue: 205, what: 'Skin Fade', note: '1st visit', price: 40 },
+  { who: 'Jordan M.', av: 'JM', hue: 205, what: 'Classic Haircut', note: '2nd visit', price: 30 },
+  { who: 'Chris L.', av: 'CL', hue: 28, what: 'Beard Trim', note: '1st visit', price: 20 },
+];
+const steppers = {
+  total: { label: 'total uses', value: '2' },
+  min: { label: 'minimum purchase', value: '$25' },
+};
+const limits = [
+  { id: 'once', title: 'Limit to One Use Per Client', sub: 'Each client can only redeem this promotion once.', on: true },
+  { id: 'total', title: 'Limit Total Number of Uses', sub: 'Caps total uses for the promotion.', step: steppers.total },
+  { id: 'min', title: 'Set Minimum Purchase Amount', sub: 'Clients must spend a certain amount to qualify.', step: steppers.min },
+];
+---
+
+<div class="ol" data-ol data-visits={JSON.stringify(visits)}>
+  <div class="oa">
+    <div class="oa__body">
+      <section class="oa-card">
+        <p class="oa-h">Discount Configuration</p>
+        <div class="oa-two">
+          <ValueField id="ol-val" value={20} />
+          <label class="oa-f"><span class="oa-lab">Offer code</span><input class="oa-in" type="text" data-code value="HOLIDAY20" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+        </div>
+      </section>
+
+      <section class="oa-card ol__limits">
+        <p class="oa-h">Limit Offer Use</p>
+        {limits.map((l) => (
+          <div class="oa-opt">
+            <label class="oa-opt__l"><input type="checkbox" data-limit={l.id} checked={l.on} /><span>{l.title}<small>{l.sub}</small></span></label>
+            {l.step && (
+              <div class="oa-step" role="group" aria-label={l.step.label} data-step={l.id} hidden>
+                <button type="button" aria-label={`Lower ${l.step.label}`} data-d="-1"><Icon name="minus" size={13} /></button>
+                <b class="num" data-n aria-live="polite">{l.step.value}</b>
+                <button type="button" aria-label={`Raise ${l.step.label}`} data-d="1"><Icon name="plus" size={13} /></button>
+              </div>
+            )}
+          </div>
+        ))}
+      </section>
+
+      <section class="oa-card ol__out">
+        <p class="ol__t"><b>At checkout</b><span data-used role="status"></span></p>
+        <ul class="ol__list">
+          {visits.map((v) => (
+            <li>
+              <span class="ol__av" style={`--h:${v.hue}`} aria-hidden="true">{v.av}</span>
+              <span class="ol__who">{v.who}<small>{v.what}, {v.note}</small></span>
+              <span class="ol__p num"></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+<p class="demo-note">Tick a limit to see which checkouts the code still works on. Sample clients and prices.</p>
+
+<style is:global>
+  .ol { container-type: inline-size; max-width: 520px; margin: 0 auto; }
+  .ol__limits { gap: 8px; }
+  .ol__limits .oa-h { margin-bottom: 4px; }
+  .ol__out { gap: 4px; }
+  .ol__t { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .ol__t span { font-size: 12px; color: var(--oa-sub); }
+  .ol__list { list-style: none; margin: 0; padding: 0; }
+  .ol__list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; border-top: 1px solid #eef0f2; }
+  .ol__list li:first-child { border-top: 0; }
+  .ol__list li:last-child { margin-bottom: -8px; }
+  .ol__av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; background: hsl(var(--h) 45% 38%); }
+  .ol__who { font-weight: 600; }
+  .ol__who small, .ol__p small { display: block; font-size: 11.5px; font-weight: 400; color: var(--oa-sub); }
+  .ol__p { text-align: right; font-weight: 700; }
+  .ol__p s { margin-right: 6px; font-size: 12px; font-weight: 400; color: var(--oa-sub); }
+  .ol__p.is-ok { color: #0b6b43; }
+  .ol__p.is-ok small { color: #0b6b43; }
+</style>
+
+<script>
+  import { tick } from '../../../data/tick';
+  import { discount, money, unitSwitch } from './admin';
+  document.querySelectorAll<HTMLElement>('[data-ol]').forEach((root) => {
+    const visits = JSON.parse(root.dataset.visits!) as { who: string; price: number }[];
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const val = $<HTMLInputElement>('[data-val]');
+    const code = $<HTMLInputElement>('[data-code]');
+    const out = [...root.querySelectorAll<HTMLElement>('.ol__p')];
+    const on = (id: string) => $<HTMLInputElement>(`[data-limit="${id}"]`).checked;
+    const nums = { total: { v: 2, by: 1, lo: 1, hi: 3, show: (n: number) => String(n) }, min: { v: 25, by: 5, lo: 5, hi: 45, show: (n: number) => `$${n}` } };
+
+    const unit = unitSwitch(root, () => render());
+    const render = () => {
+      const max = unit.value === 'pct' ? 100 : Infinity;
+      const v = Math.min(max, Math.max(0, Number(val.value) || 0));
+      const usedBy = new Set<string>();
+      let uses = 0;
+      visits.forEach((c, i) => {
+        const why = !code.value || !v ? 'No offer set'
+          : on('once') && usedBy.has(c.who) ? 'Already used'
+            : on('min') && c.price < nums.min.v ? `Under $${nums.min.v}`
+              : on('total') && uses >= nums.total.v ? 'All uses taken' : '';
+        if (!why) { uses++; usedBy.add(c.who); }
+        const html = why ? `${money(c.price)}<small>${why}</small>` : `<s>${money(c.price)}</s>${money(c.price - discount(c.price, unit.value, v))}<small>Code applied</small>`;
+        if (out[i].innerHTML === html) return;
+        const first = !out[i].innerHTML;
+        out[i].innerHTML = html;
+        out[i].classList.toggle('is-ok', !why);
+        if (!first) tick(out[i]);
+      });
+      $('[data-used]').textContent = on('total') ? `Used ${uses} of ${nums.total.v}` : `Used ${uses} ${uses === 1 ? 'time' : 'times'}`;
+    };
+
+    root.querySelectorAll<HTMLElement>('[data-step]').forEach((el) => {
+      const n = nums[el.dataset.step as 'total' | 'min'];
+      const btns = el.querySelectorAll<HTMLButtonElement>('button');
+      const label = el.querySelector<HTMLElement>('[data-n]')!;
+      btns.forEach((b) => b.addEventListener('click', () => {
+        n.v = Math.min(n.hi, Math.max(n.lo, n.v + Number(b.dataset.d) * n.by));
+        label.textContent = n.show(n.v);
+        btns[0].disabled = n.v === n.lo;
+        btns[1].disabled = n.v === n.hi;
+        render();
+      }));
+    });
+    root.querySelectorAll<HTMLInputElement>('[data-limit]').forEach((b) => b.addEventListener('change', () => {
+      const s = root.querySelector<HTMLElement>(`[data-step="${b.dataset.limit}"]`);
+      if (s) s.hidden = !b.checked;
+      render();
+    }));
+    code.addEventListener('input', () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); render(); });
+    val.addEventListener('input', render);
+    render();
+  });
+</script>
