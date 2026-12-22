@@ -1,6 +1,6 @@
 ---
-// A Smart Link for a barber, a service or a promotion, with its built-in analytics. Pick one, copy the
-// link and read its four numbers: Conversion Rate, Total Link Visitors, Total Confirmed Booking and
+// A Smart Link for a barber, a service or a promotion, with its built-in analytics. Pick one
+// and read its link's four numbers: Conversion Rate, Total Link Visitors, Total Confirmed Booking and
 // Abandoned "Checkouts" (definitions from the Smart Links artwork). Shop, links and numbers are samples.
 import Icon from '../../ui/Icon.astro';
 
@@ -49,7 +49,6 @@ const metrics = [
         <div class="sk__field">
           <Icon name="link" size={15} />
           <span class="sk__url" data-sk-url></span>
-          <button type="button" class="app-btn sk__copy" data-sk-copy><Icon name="copy" size={14} /><span>Copy</span></button>
         </div>
       </section>
 
@@ -89,12 +88,10 @@ const metrics = [
   @media (hover: hover) and (pointer: fine) { .sk__opt[aria-checked='false']:hover { box-shadow: inset 0 0 0 1px #9aa0a6; } }
   @keyframes sk-in { from { opacity: 0; transform: translateY(5px); } }
   .sk__lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #777; margin-top: 4px; }
-  .sk__field { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px #dcdcdc; color: #555; min-width: 0; }
+  .sk__field { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px #dcdcdc; color: #555; min-width: 0; }
   .sk__field svg { flex: none; }
   .sk__url { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #111; font-weight: 500; }
   .sk__url b { color: var(--blue); font-weight: 600; display: inline-block; }
-  .sk__copy { flex: none; min-width: 92px; }
-  .sk__copy.is-done { background: #16a34a; }
 
   .sk__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .sk__card { padding: 14px; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), inset 0 0 0 1px #e3e5e8; display: grid; gap: 4px; align-content: start; min-width: 0; }
@@ -124,10 +121,8 @@ const metrics = [
     const q = (s: string) => root.querySelector<HTMLElement>(s)!;
     const opts = q('[data-sk-opts]');
     const url = q('[data-sk-url]');
-    const copy = q('[data-sk-copy]') as HTMLButtonElement;
     let kind = 'barber';
     let cur = all[0];
-    let t: number | undefined;
 
     const stats = (animate: boolean) => {
       const rate = (cur.b / cur.v) * 100;
@@ -162,14 +157,6 @@ const metrics = [
       cur = all.find((x) => x.kind === kind)!;
       list(); stats(true);
     }));
-
-    copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(`https://${url.textContent}`); } catch { /* clipboard blocked: still show the state */ }
-      copy.classList.add('is-done');
-      copy.querySelector('span')!.textContent = 'Copied';
-      clearTimeout(t);
-      t = window.setTimeout(() => { copy.classList.remove('is-done'); copy.querySelector('span')!.textContent = 'Copy'; }, 1800);
-    });
 
     list(); stats(false);
   });
