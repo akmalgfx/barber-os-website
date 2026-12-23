@@ -18,10 +18,11 @@ import { proof } from '../data/proof';
 const barbers = `${proof.stats[0].value.toLocaleString('en-US')}+`;
 // Real customers, cropped to the whole head from a clean frame of their story video: left, top and
 // size of the crop on a 640-wide image. The first two sit a little left, clear of the next circle.
+// Each one plays that customer's video in the stories section (or opens it on YouTube without script).
 const faces = [
-  { src: 'pqFbRn1Buy0/maxres1', x: 88, y: 14, c: 308 },
-  { src: 'BoarpYocDMc/maxres3', x: 150, y: 0, c: 360 },
-  { src: 'Qj4Zr_AgNLI/maxres2', x: 330, y: 30, c: 144 },
+  { id: 'pqFbRn1Buy0', shop: 'Barberista', frame: 'maxres1', x: 88, y: 14, c: 308 },
+  { id: 'BoarpYocDMc', shop: 'Zoblends', frame: 'maxres3', x: 150, y: 0, c: 360 },
+  { id: 'Qj4Zr_AgNLI', shop: 'Royal Fadez', frame: 'maxres2', x: 330, y: 30, c: 144 },
 ];
 
 const steps = [
@@ -42,8 +43,13 @@ const steps = [
       <section class="top">
         <div class="wrap top__copy">
           <div class="top__proof">
-            <div class="top__faces" aria-hidden="true">
-              {faces.map((f) => <span style={`--x:${f.x};--y:${f.y};--c:${f.c}`}><img src={`https://i.ytimg.com/vi/${f.src}.jpg`} alt="" width="1280" height="720" decoding="async" /></span>)}
+            <div class="top__faces">
+              {faces.map((f) => (
+                <a href={`https://www.youtube.com/watch?v=${f.id}`} data-story={f.id} aria-label={`Watch the ${f.shop} video`} style={`--x:${f.x};--y:${f.y};--c:${f.c}`}>
+                  <span class="top__face"><img src={`https://i.ytimg.com/vi/${f.id}/${f.frame}.jpg`} alt="" width="1280" height="720" decoding="async" /></span>
+                  <span class="top__name" aria-hidden="true"><Icon name="play" size={10} fill />{f.shop}</span>
+                </a>
+              ))}
             </div>
             <p><b>{barbers} barbers</b> run their chairs on Barber-OS</p>
           </div>
@@ -164,12 +170,23 @@ const steps = [
   .top__copy > :nth-child(3) { animation-delay: 140ms; }
   .top__copy > :nth-child(4) { animation-delay: 200ms; }
   .top__copy > :nth-child(5) { animation-delay: 250ms; }
-  .top__proof { display: flex; align-items: center; gap: 14px; text-align: left; }
+  .top__proof { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; text-align: left; }
   .top__proof p { font-size: 1rem; line-height: 1.35; color: rgb(255 255 255 / 0.86); text-wrap: balance; }
   .top__proof b { color: #fff; font-weight: 650; }
   .top__faces { --d: 46px; display: flex; flex: none; }
-  .top__faces span { position: relative; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden; background: #0a3aa4; border: 2px solid #fff; }
-  .top__faces span + span { margin-left: -8px; }
+  .top__faces a { position: relative; border-radius: 50%; color: inherit; }
+  .top__faces a + a { margin-left: -8px; }
+  .top__face { position: relative; display: block; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden; background: #0a3aa4; border: 2px solid #fff; transition: transform 220ms var(--ease-out), box-shadow 220ms ease; }
+  .top__faces a:active .top__face { transform: scale(0.96); }
+  /* The shop's name, above the face it belongs to. */
+  .top__name {
+    position: absolute; left: 50%; bottom: calc(100% + 12px); width: max-content; display: flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+    background: #fff; color: var(--ink); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none;
+    opacity: 0; transform: translate(-50%, 6px); transition: opacity 160ms ease, transform 220ms var(--ease-out);
+  }
+  .top__name :global(svg) { flex: none; color: var(--blue); }
+  .top__faces a:focus-visible { z-index: 1; }
+  .top__faces a:focus-visible .top__name { opacity: 1; transform: translate(-50%, 0); }
   .top__faces img { --k: calc((var(--d) - 4px) / var(--c)); position: absolute; max-width: none; height: auto; width: calc(640 * var(--k)); left: calc(var(--x) * -1 * var(--k)); top: calc(var(--y) * -1 * var(--k)); }
   .top__lede { max-width: 33em; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.5; color: rgb(255 255 255 / 0.9); }
   .top__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 4px; }
@@ -179,6 +196,10 @@ const steps = [
   @keyframes hero-settle { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }
   .top :focus-visible, .end :focus-visible, .sw__move :focus-visible { outline-color: #fff; }
   @media (hover: hover) and (pointer: fine) {
+    .top__faces a:hover { z-index: 1; }
+    .top__faces a:hover .top__face { transform: scale(1.18); box-shadow: 0 10px 24px -6px rgb(0 10 40 / 0.6); }
+    .top__faces a:hover:active .top__face { transform: scale(1.1); }
+    .top__faces a:hover .top__name { opacity: 1; transform: translate(-50%, 0); }
     .top__go:hover, .sw__btn:hover { background: #e3eeff; }
     .top__demo:hover { background: rgb(255 255 255 / 0.28); }
   }
@@ -226,6 +247,7 @@ const steps = [
     .home :global(header.nav .nav__in) { height: 58px; padding: 0 8px 0 18px; gap: 12px; }
     .top { margin-top: -68px; padding-top: 104px; }
     .top__proof p { max-width: 12.5em; font-size: 0.9375rem; }
+    .top__name { bottom: auto; top: calc(100% + 10px); }
     .top__copy .h1 { font-size: clamp(2.5rem, 11.4vw, 3.25rem); }
   }
   @media (prefers-reduced-motion: reduce) { .top__copy > * { animation: none; } }

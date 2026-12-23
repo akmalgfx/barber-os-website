@@ -120,7 +120,7 @@ const stories = [
   };
   tabs.forEach((t, i) => t.addEventListener('click', () => go(i)));
   root.querySelectorAll<HTMLElement>('[data-step]').forEach((b) => b.addEventListener('click', () => go(at + Number(b.dataset.step))));
-  root.querySelectorAll('[data-play]').forEach((b) => b.addEventListener('click', () => {
+  const play = () => {
     stop();
     const box = slides[at].querySelector<HTMLElement>('[data-video]')!;
     const f = document.createElement('iframe');
@@ -129,6 +129,23 @@ const stories = [
     f.allow = 'autoplay; encrypted-media; picture-in-picture';
     f.allowFullscreen = true;
     box.append(f);
-    f.focus();
+    f.focus({ preventScroll: true });
+    return box;
+  };
+  root.querySelectorAll('[data-play]').forEach((b) => b.addEventListener('click', play));
+
+  // The faces in the hero: bring up that customer's story, start it and glide down to the video.
+  document.querySelectorAll<HTMLAnchorElement>('a[data-story]').forEach((a) => a.addEventListener('click', (e) => {
+    const n = slides.findIndex((s) => s.querySelector(`[data-video="${a.dataset.story}"]`));
+    if (n < 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    go(n);
+    const r = play().getBoundingClientRect();
+    // Centred on screen, or just under the menu when the words sit below the video.
+    const stacked = matchMedia('(max-width: 900px)').matches;
+    const y = window.scrollY + r.top - (stacked ? 92 : Math.max(100, (window.innerHeight - r.height) / 2));
+    const { lenis } = window as unknown as { lenis?: { scrollTo: (y: number, o: object) => void } };
+    if (lenis) lenis.scrollTo(y, { duration: 1.1, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
+    else window.scrollTo({ top: y, behavior: 'instant' });
   }));
 </script>
