@@ -4,8 +4,8 @@
 import Icon from '../../ui/Icon.astro';
 
 const lines = [
-  { img: 'hanz-claymation', name: 'Hanz De Fuko Claymation 2oz', price: 19.99 },
-  { img: 'slick-gorilla', name: 'Slick Gorilla Curl Cream 100 ml', price: 19.99 },
+  { img: 'spray', name: 'Agiva Sea Salt Texturizing Spray 300 mL', price: 19.99 },
+  { img: 'claymation', name: 'Hanz De Fuko Claymation 2oz', price: 40.99 },
 ];
 const total = lines.reduce((a, l) => a + l.price, 0);
 const steps = [
@@ -23,7 +23,7 @@ const steps = [
     </div>
     <ul class="of__lines">
       {lines.map((l) => (
-        <li><img src={`/img/products/${l.img}.webp`} alt="" width="160" height="155" loading="lazy" /><span>{l.name}</span><b class="num">${l.price.toFixed(2)}</b></li>
+        <li><img src={`/img/store/${l.img}.webp`} alt="" width="232" height="232" loading="lazy" /><span>{l.name}</span><b class="num">${l.price.toFixed(2)}</b></li>
       ))}
     </ul>
     <p class="of__total"><span>Order total</span><b class="num">${total.toFixed(2)}</b></p>
