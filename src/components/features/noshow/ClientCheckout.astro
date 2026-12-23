@@ -1,0 +1,195 @@
+---
+// The client's checkout on the live booking page (dark theme): payment choice, offer code, what is
+// due today, the late cancellation notice and the box clients must tick. `phone` adds the phone,
+// shop header, steps, cart bar and Confirm button; without it, only the payment part is shown.
+// The parent demo drives it through ./checkout.ts. Sample shop, client and prices.
+import { ChevronUp, Info, Share2 } from '@lucide/astro';
+import Icon from '../../ui/Icon.astro';
+interface Props { phone?: boolean; method?: 'person' | 'card'; items?: number }
+const { phone = false, method = 'person', items = 1 } = Astro.props;
+---
+
+<div class:list={['ck2', phone && 'ck2--phone']} data-checkout>
+  <div class="ck2__screen">
+    {phone && (
+      <Fragment>
+        <span class="ck2__island" aria-hidden="true"></span>
+        <div class="ck2__shop">
+          <span class="ck2__logo" aria-hidden="true">SE</span>
+          <span class="ck2__name"><b>Steel Edge Barbershop - The One</b><small>123 King Street West, Suite 450</small></span>
+          <span class="ck2__ic" aria-hidden="true"><Share2 size={11} /></span>
+          <span class="ck2__ic ck2__ic--me" aria-hidden="true"><i>JL</i><Icon name="chevronDown" size={9} /></span>
+        </div>
+        <div class="ck2__top">
+          <ol class="ck2__steps" aria-label="Step 4 of 4">
+            {[1, 2, 3].map(() => <li><Icon name="check" size={9} /></li>)}
+            <li class="is-now">4</li>
+          </ol>
+          <h3>Checkout</h3>
+        </div>
+      </Fragment>
+    )}
+
+    <div class="ck2__body" data-ck-body data-lenis-prevent={phone ? '' : undefined}>
+      <div class="ck2__card">
+        <p class="ck2__sec">{phone && <i>2</i>}Payment</p>
+        <p class="ck2__q">How would you like to pay?</p>
+        <div class="ck2__pay" role="radiogroup" aria-label="How would you like to pay?">
+          <button type="button" role="radio" aria-checked={String(method === 'person')} data-method="person">
+            <i></i><Icon name="store" size={14} /><span><b>Pay in person</b><small>Nothing is taken now. Pay at the shop.</small></span>
+          </button>
+          <button type="button" role="radio" aria-checked={String(method === 'card')} data-method="card">
+            <i></i><Icon name="card" size={14} /><span><b>Credit or Debit Card</b><small>Pay <span class="num" data-ck-total></span> in full today</small></span>
+          </button>
+        </div>
+        <slot name="extra" />
+        {phone && (
+          <div class="ck2__offer" aria-hidden="true">
+            <span>Offer code</span>
+            <p><span><Icon name="tag" size={12} />Enter promo code</span><b>Verify</b></p>
+          </div>
+        )}
+        <p class="ck2__due" aria-live="polite"><Icon name="shield" size={14} /><b class="num"><span data-ck-due></span> due today</b><span class="num">Total <span data-ck-total></span></span></p>
+        <div class="ck2__note">
+          <Info size={13} aria-hidden="true" />
+          <div><b>Late Cancellation Notice</b><p data-ck-policy aria-live="polite"></p></div>
+        </div>
+        <label class="ck2__agree">
+          <input type="checkbox" data-ck-agree />
+          <span class="ck2__box" aria-hidden="true"><Icon name="check" size={10} /></span>
+          <span>I have read and agree to the cancellation and no-show policy above.</span>
+        </label>
+        <p class="ck2__err" data-ck-err role="alert"></p>
+      </div>
+      {phone && (
+        <Fragment>
+          <p class="ck2__terms">By clicking 'Book Appointment,' you agree with our <b>Terms of Service</b> and acknowledging receipt of our <b>Privacy Policy.</b></p>
+          <p class="ck2__powered">Powered by BARBER-OS</p>
+        </Fragment>
+      )}
+    </div>
+
+    <div class="ck2__foot">
+      {phone && <p class="ck2__cart" aria-hidden="true"><Icon name="cart" size={13} /><b>{items} {items === 1 ? 'item' : 'items'}</b><b class="num" data-ck-total></b><ChevronUp size={11} /></p>}
+      <div class="ck2__acts">
+        {phone && <span class="ck2__back" aria-hidden="true"><Icon name="chevronLeft" size={11} />Back</span>}
+        <button type="button" class="ck2__go" data-ck-go>Confirm booking<Icon name="check" size={12} /></button>
+      </div>
+    </div>
+
+    <div class="ck2__done" data-ck-done hidden>
+      <i class="ck2__tick"><Icon name="check" size={28} /></i>
+      <b>You’re booked!</b>
+      <p data-ck-done-when></p>
+      <p class="ck2__chip num" data-ck-done-pay></p>
+      <p class="ck2__small" data-ck-done-policy></p>
+      <button type="button" class="ck2__go" data-ck-again>Start over</button>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .ck2 {
+    --k-bg: #1a2023; --k-raise: #1c2729; --k-line: #2a3e43; --k-sel: #1c323b; --k-blue: #1c84ba;
+    --k-cyan: #49bbe4; --k-ink: #eef6f8; --k-mute: #9eb9c1;
+    color: var(--k-ink); font-size: 11px; line-height: 1.4; text-align: left;
+  }
+  .ck2 [hidden] { display: none; }
+  .ck2__screen { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--k-bg); border-radius: 16px; box-shadow: 0 0 0 1px var(--k-line), 0 20px 40px -24px rgb(4 20 28 / 0.55); }
+  .ck2__body { padding: 16px 16px 4px; }
+  .ck2__card { display: grid; gap: 9px; }
+
+  .ck2__sec { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; }
+  .ck2__sec i { width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: var(--k-blue); font-style: normal; font-size: 9.5px; }
+  .ck2__q { font-size: 12.5px; font-weight: 700; }
+  .ck2__pay { display: grid; gap: 7px; }
+  .ck2__pay button { display: grid; grid-template-columns: 13px 14px minmax(0, 1fr); align-items: center; gap: 9px; padding: 8px 11px; border: 1px solid var(--k-line); border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; transition: background-color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out); }
+  .ck2__pay svg { color: var(--k-mute); }
+  .ck2__pay button > span { display: grid; }
+  .ck2__pay b { font-size: 11.5px; }
+  .ck2__pay small { font-size: 10.5px; color: var(--k-mute); }
+  .ck2__pay i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--k-line); }
+  .ck2__pay [aria-checked='true'] { background: var(--k-sel); border-color: var(--k-blue); }
+  .ck2__pay [aria-checked='true'] i { border-color: var(--k-blue); background: radial-gradient(circle, var(--k-blue) 0 3px, transparent 3.6px); }
+
+  .ck2__offer { display: grid; gap: 5px; }
+  .ck2__offer > span { color: var(--k-cyan); font-size: 10.5px; font-weight: 500; }
+  .ck2__offer p { display: flex; gap: 7px; }
+  .ck2__offer p span { flex: 1; display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border: 1px solid var(--k-line); border-radius: 9px; color: var(--k-mute); }
+  .ck2__offer p b { display: grid; place-items: center; height: 28px; padding: 0 10px; border: 1px solid var(--k-line); border-radius: 999px; background: var(--k-raise); font-size: 10.5px; }
+
+  .ck2__due { display: flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid #285366; border-radius: 11px; background: #1b2b31; }
+  .ck2__due svg { flex: none; color: var(--k-cyan); }
+  .ck2__due > span { margin-left: auto; color: var(--k-mute); white-space: nowrap; }
+  .ck2__note { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px; padding: 9px 11px; border: 1px solid var(--k-line); border-radius: 12px; background: #1c2426; }
+  .ck2__note svg { color: var(--k-mute); margin-top: 1px; }
+  .ck2__note p { margin-top: 2px; font-size: 10.5px; line-height: 1.5; color: var(--k-mute); }
+  .ck2__note mark { background: none; color: var(--k-ink); font-weight: 600; }
+  .ck2__agree { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; font-weight: 600; cursor: pointer; }
+  .ck2__agree input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .ck2__box { width: 15px; height: 15px; border: 1px solid #4a646c; border-radius: 50%; display: grid; place-items: center; color: transparent; transition: background-color 150ms ease, transform 160ms var(--ease-out); }
+  .ck2__agree:active .ck2__box { transform: scale(0.9); }
+  .ck2__agree input:checked + .ck2__box { background: var(--k-blue); border-color: var(--k-blue); color: #fff; }
+  .ck2__agree input:focus-visible + .ck2__box { outline: 2px solid var(--k-cyan); outline-offset: 2px; }
+  .ck2__err { color: #ff9a8f; font-size: 10.5px; }
+  .ck2__err:empty { display: none; }
+  .ck2__err.is-shake { animation: ck2-shake 320ms var(--ease-out); }
+
+  .ck2__foot { padding: 12px 16px 16px; }
+  .ck2__acts { display: flex; gap: 7px; }
+  .ck2__go { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--k-blue); color: #fff; font: inherit; font-size: 11.5px; font-weight: 700; transition: background-color 150ms ease, transform 160ms var(--ease-out); }
+  .ck2__go:active, .ck2__pay button:active { transform: scale(0.98); }
+  .ck2 button:focus-visible { outline: 2px solid var(--k-cyan); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .ck2__go:hover { background: #2391ca; }
+    .ck2__pay [aria-checked='false']:hover { border-color: #47636b; }
+  }
+
+  .ck2__done { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 24px; text-align: center; background: var(--k-bg); font-size: 12px; animation: ck2-in 300ms var(--ease-out) both; }
+  .ck2__done > b { font-size: 20px; margin-top: 6px; }
+  .ck2__done p { color: var(--k-mute); }
+  .ck2__tick { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--k-blue); color: #fff; animation: ck2-pop 420ms var(--ease-out) both; }
+  .ck2__done .ck2__chip { padding: 6px 12px; border: 1px solid #285366; border-radius: 999px; background: #1b2b31; color: var(--k-ink); font-weight: 600; }
+  .ck2__small { font-size: 11px; max-width: 28ch; }
+  .ck2__done .ck2__go { flex: none; margin-top: 8px; }
+
+  /* In a phone */
+  .ck2--phone { width: min(300px, 100%); padding: 9px; border-radius: 48px; background: linear-gradient(150deg, #3a3b3f, #121214); box-shadow: var(--shadow-ui), inset 0 0 0 1.5px #55575c; }
+  .ck2--phone .ck2__screen { height: var(--ck-h, 700px); border-radius: 40px; box-shadow: none; }
+  .ck2__island { position: absolute; z-index: 3; top: 9px; left: 50%; translate: -50% 0; width: 82px; height: 23px; border-radius: 14px; background: #0b0b0c; }
+  .ck2__shop { display: flex; align-items: center; gap: 6px; padding: 40px 12px 9px; background: var(--k-blue); }
+  .ck2__logo { flex: none; width: 22px; height: 22px; border-radius: 5px; display: grid; place-items: center; background: #fff; color: #0d2329; font-size: 10px; font-weight: 800; letter-spacing: -0.04em; }
+  .ck2__name { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
+  .ck2__name b { font-size: 9.5px; letter-spacing: -0.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ck2__name small { font-size: 8.5px; color: #d7ecf6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ck2__ic { flex: none; display: flex; align-items: center; justify-content: center; gap: 3px; height: 20px; padding: 0 5px; border: 1px solid rgb(255 255 255 / 0.35); border-radius: 999px; }
+  .ck2__ic--me { padding: 0 4px 0 2px; background: rgb(255 255 255 / 0.18); }
+  .ck2__ic i { width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; background: #3686ff; font-style: normal; font-size: 7px; font-weight: 700; }
+  .ck2__top { padding: 9px 12px 8px; }
+  .ck2__top h3 { margin-top: 5px; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; color: inherit; }
+  .ck2__steps { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; }
+  .ck2__steps li { width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; background: var(--k-cyan); color: #fff; }
+  .ck2__steps li:not(:last-child) { margin-right: 28px; position: relative; }
+  .ck2__steps li:not(:last-child)::after { content: ''; position: absolute; left: calc(100% + 5px); width: 18px; height: 1px; background: var(--k-cyan); }
+  .ck2__steps .is-now { width: 18px; height: 18px; background: var(--k-blue); box-shadow: inset 0 0 0 2px #fff; font-size: 8.5px; font-weight: 700; }
+  .ck2--phone .ck2__body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 9px 10px; scrollbar-width: none; }
+  .ck2--phone .ck2__body::-webkit-scrollbar { display: none; }
+  .ck2--phone .ck2__card { padding: 12px 11px; border: 1px solid var(--k-line); border-radius: 16px; }
+  .ck2--phone .ck2__pay button { gap: 7px; padding: 7px 9px; }
+  .ck2--phone .ck2__pay small, .ck2--phone .ck2__note p { font-size: 10px; letter-spacing: -0.015em; }
+  .ck2--phone .ck2__note { padding: 8px 10px; }
+  .ck2__terms { margin: 12px 3px 0; font-size: 10px; color: var(--k-mute); }
+  .ck2__terms b { color: var(--k-cyan); }
+  .ck2__powered { margin-top: 8px; text-align: center; font-size: 9.5px; color: var(--k-mute); }
+  .ck2--phone .ck2__foot { padding: 6px 9px 16px; }
+  .ck2__cart { display: flex; align-items: center; gap: 6px; height: 30px; margin-bottom: 7px; padding: 0 11px; border-radius: 10px; background: var(--k-blue); font-size: 11.5px; }
+  .ck2__cart b:nth-of-type(2) { margin-left: auto; }
+  .ck2--phone .ck2__acts { margin: 0 -9px; padding: 8px 18px 0; border-top: 1px solid var(--k-line); }
+  .ck2__back { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 9px; border: 1px solid var(--k-line); border-radius: 11px; background: var(--k-raise); font-weight: 600; }
+  .ck2--phone .ck2__acts .ck2__go { height: 30px; padding: 0 8px; font-size: 11px; white-space: nowrap; }
+
+  @keyframes ck2-in { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes ck2-pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.08); } }
+  @keyframes ck2-shake { 0%, 100% { translate: 0; } 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+  @media (prefers-reduced-motion: reduce) { .ck2__done, .ck2__tick, .ck2__err.is-shake { animation: none; } }
+</style>
