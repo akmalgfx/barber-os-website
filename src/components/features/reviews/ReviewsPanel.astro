@@ -1,0 +1,196 @@
+---
+// The Reviews window from the live booking page (dark theme): average and star breakdown, search,
+// Highest / Lowest rated / Most recent, and a card per verified review. Used in the hero phone and
+// in the Built-In Reviews section. Sample clients and reviews.
+import { samples, breakdown } from './samples';
+const data = JSON.stringify({ reviews: samples, breakdown });
+const sorts = [['high', 'Highest rated'], ['low', 'Lowest rated'], ['new', 'Most recent']];
+---
+
+<section class="rp" data-reviews-panel data-json={data} aria-label="Shop reviews">
+  <div class="rp__win" data-win>
+    <header class="rp__head">
+      <div>
+        <h3>Reviews</h3>
+        <p class="num"><span data-count></span> verified reviews from real appointments</p>
+      </div>
+      <button type="button" class="rp__x" data-close aria-label="Close reviews"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+    </header>
+
+    <div class="rp__body" data-lenis-prevent tabindex="0" role="group" aria-label="Reviews list">
+      <div class="rp__sum">
+        <div class="rp__avg"><b class="num" data-avg></b><span data-sum-stars></span><small class="num"><span data-count></span> verified reviews</small></div>
+        <ul class="rp__bars" aria-label="Reviews by star rating">
+          {[5, 4, 3, 2, 1].map((n) => (
+            <li data-bar={n}><span class="num" aria-hidden="true">{n}</span><i aria-hidden="true"><em></em></i><span class="num" data-n></span></li>
+          ))}
+        </ul>
+      </div>
+      <input class="rp__search" type="search" placeholder="Search reviews" aria-label="Search reviews" autocomplete="off" data-search />
+      <div class="rp__sorts" role="group" aria-label="Sort reviews">
+        {sorts.map(([k, label]) => <button type="button" data-sort={k} aria-pressed={String(k === 'new')}>{label}</button>)}
+      </div>
+      <ol class="rp__items" data-items></ol>
+      <p class="rp__none" data-none role="status" hidden>No reviews match your search.</p>
+    </div>
+
+    <footer class="rp__foot"><button type="button" data-close>Close</button></footer>
+  </div>
+
+  <div class="rp__shop" data-shop hidden>
+    <b>Steel Edge Barbershop</b>
+    <p class="num"><strong data-avg></strong><span data-sum-stars></span>(<span data-count></span>)</p>
+    <button type="button" data-open>See all reviews</button>
+  </div>
+</section>
+
+<style is:global>
+  .rp {
+    --rp-bg: #1a2023; --rp-raise: #1c2729; --rp-line: #2a3e43; --rp-track: #202e31;
+    --rp-ink: #eef6f8; --rp-mute: #9fb9c1; --rp-gold: #e3b129; --rp-blue: #1c84ba;
+    height: 100%; container-type: inline-size; background: var(--rp-bg); color: var(--rp-ink); font-size: 13px; line-height: 1.4; text-align: left;
+  }
+  .rp [hidden] { display: none; }
+  .rp__win { height: 100%; display: flex; flex-direction: column; }
+  .rp__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 12px; }
+  .rp__head h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; color: inherit; }
+  .rp__head p { margin-top: 3px; font-size: 12.5px; color: var(--rp-mute); }
+  .rp__x { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 1px solid var(--rp-line); border-radius: 50%; background: none; }
+
+  .rp__body { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 20px 16px; scrollbar-width: thin; scrollbar-color: var(--rp-line) transparent; }
+  .rp__sum { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; padding: 16px; border: 1px solid var(--rp-line); border-radius: 18px; }
+  .rp__avg { display: grid; justify-items: start; gap: 3px; }
+  .rp__avg b { font-size: 34px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+  .rp__avg small { font-size: 11.5px; color: var(--rp-mute); white-space: nowrap; }
+  .rp__bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+  .rp__bars li { display: grid; grid-template-columns: 8px minmax(0, 1fr) 16px; align-items: center; gap: 9px; font-size: 11.5px; line-height: 1.2; color: var(--rp-mute); }
+  .rp__bars i { height: 6px; border-radius: 3px; background: var(--rp-track); overflow: hidden; }
+  .rp__bars em { display: block; height: 100%; border-radius: 3px; background: var(--rp-gold); transform-origin: left; }
+
+  .rp__search { display: block; width: 100%; height: 40px; margin-top: 14px; padding: 0 16px; border: 1px solid var(--rp-line); border-radius: 14px; background: none; color: inherit; font-size: 13px; outline: none; appearance: none; transition: border-color 150ms ease; }
+  .rp__search::placeholder { color: var(--rp-mute); opacity: 1; }
+  .rp__search::-webkit-search-cancel-button { filter: invert(1) grayscale(1); }
+  .rp__search:focus { border-color: var(--rp-blue); }
+  .rp__sorts { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .rp__sorts button { height: 31px; padding: 0 12px; border: 1px solid var(--rp-line); border-radius: 999px; background: none; font-size: 12px; font-weight: 600; white-space: nowrap; transition: background-color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out); }
+  .rp__sorts button[aria-pressed='true'] { background: #1c323b; border-color: var(--rp-blue); }
+
+  .rp__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+  .rp__item { padding: 14px 15px; border: 1px solid var(--rp-line); border-radius: 18px; }
+  .rp__top { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+  .rp__av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; }
+  .rp__who { display: grid; line-height: 1.25; min-width: 0; }
+  .rp__who b { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+  .rp__who time { font-size: 11.5px; color: var(--rp-mute); }
+  .rp__item p { margin-top: 10px; overflow-wrap: anywhere; }
+  .rp__none { padding: 28px 0; text-align: center; color: var(--rp-mute); }
+
+  .rp__foot { padding: 14px 20px 16px; border-top: 1px solid var(--rp-track); }
+  .rp__foot button, .rp__shop button { width: 100%; height: 44px; border: 1px solid var(--rp-line); border-radius: 14px; background: var(--rp-raise); font-size: 13.5px; font-weight: 700; }
+  .rp__x, .rp__foot button, .rp__shop button { color: inherit; transition: background-color 150ms ease, transform 160ms var(--ease-out); }
+  .rp button:active { transform: scale(0.97); }
+  .rp button:focus-visible { outline: 2px solid var(--rp-blue); outline-offset: 2px; border-radius: 14px; }
+  .rp .rp__x:focus-visible, .rp .rp__sorts button:focus-visible { border-radius: 999px; }
+  .rp__body:focus-visible { outline: 2px solid var(--rp-blue); outline-offset: -2px; }
+  @media (hover: hover) and (pointer: fine) { .rp__x:hover, .rp__foot button:hover, .rp__shop button:hover { background: #223235; } }
+
+  .rp__shop { height: 100%; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 20px; background: #0d1417; text-align: center; }
+  .rp__shop > b { font-size: 18px; letter-spacing: -0.02em; }
+  .rp__shop p { display: flex; align-items: center; color: var(--rp-mute); }
+  .rp__shop p > [data-sum-stars] { margin: 0 6px; }
+  .rp__shop strong { color: var(--rp-ink); }
+  .rp__shop button { width: auto; padding: 0 20px; margin-top: 8px; }
+
+  .rv-stars { display: inline-flex; gap: 2px; }
+  .rp .rv-stars { color: var(--rp-gold); vertical-align: top; }
+  .rp [data-sum-stars] { display: inline-flex; }
+  .rv-s { flex: none; }
+
+  /* Phone width */
+  @container (max-width: 340px) {
+    .rp__head { padding: 14px 14px 10px; gap: 6px; }
+    .rp__head p { font-size: 10.75px; letter-spacing: -0.01em; }
+    .rp__x { width: 32px; height: 32px; }
+    .rp__body { padding: 2px 14px 14px; }
+    .rp__sum { gap: 14px; padding: 13px; }
+    .rp__avg b { font-size: 30px; }
+    .rp__avg small { font-size: 10.5px; }
+    .rp__bars li { gap: 6px; font-size: 10.5px; }
+    .rp__sorts { gap: 5px; }
+    .rp__sorts button { flex: 1 0 auto; height: 30px; padding: 0 6px; font-size: 11px; letter-spacing: -0.01em; }
+    .rp__item { padding: 12px 11px; }
+    .rp__top { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 7px; }
+    .rp__av { width: 30px; height: 30px; font-size: 11px; }
+    .rp__who time { font-size: 10.5px; letter-spacing: -0.01em; }
+    .rp__top .rv-stars { gap: 1px; }
+    .rp__top .rv-s { width: 11px; height: 11px; }
+    .rp__foot { padding: 12px 14px 18px; }
+  }
+  /* The section card on a small phone: stars drop under the date so it stays on one line */
+  @container (max-width: 275px) {
+    .rp__head { padding-inline: 11px; }
+    .rp__head p { font-size: 10.5px; letter-spacing: -0.02em; }
+    .rp__body { padding-inline: 11px; }
+    .rp__sorts { gap: 4px; }
+    .rp__sorts button { flex-grow: 0; padding: 0 5px; font-size: 10.5px; letter-spacing: -0.02em; }
+    .rp__top .rv-stars { grid-column: 2; margin-top: -3px; }
+    .rp__av { align-self: start; }
+    .rp__foot { padding-inline: 11px; }
+  }
+</style>
+
+<script>
+  import { stars, esc } from './stars';
+  import type { Review } from './samples';
+  type Row = Review & { id: number };
+  const COLORS = ['#3686ff', '#00b850', '#f08c00'];
+
+  document.querySelectorAll<HTMLElement>('[data-reviews-panel]').forEach((root) => {
+    const src = JSON.parse(root.dataset.json!) as { reviews: Review[]; breakdown: Record<string, number> };
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const $$ = (s: string) => root.querySelectorAll<HTMLElement>(s);
+    const items = $('[data-items]'), search = $<HTMLInputElement>('[data-search]');
+    const n = src.breakdown;
+    // Listed newest first; a higher id is a newer review.
+    const rows: Row[] = src.reviews.map((r, i) => ({ ...r, id: src.reviews.length - i }));
+    let sort = 'new';
+
+    const summary = () => {
+      const count = Object.values(n).reduce((a, b) => a + b, 0);
+      const avg = Object.entries(n).reduce((a, [k, v]) => a + Number(k) * v, 0) / count;
+      $$('[data-avg]').forEach((el) => (el.textContent = avg.toFixed(1)));
+      $$('[data-sum-stars]').forEach((el) => (el.innerHTML = stars(Math.round(avg), 14)));
+      $$('[data-count]').forEach((el) => (el.textContent = String(count)));
+      $$('[data-bar]').forEach((li) => {
+        const v = n[li.dataset.bar!];
+        li.querySelector<HTMLElement>('em')!.style.transform = `scaleX(${v / count})`;
+        li.querySelector('[data-n]')!.textContent = String(v);
+        li.setAttribute('aria-label', `${li.dataset.bar} stars: ${v}`);
+      });
+    };
+    const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+    const list = () => {
+      const q = search.value.trim().toLowerCase();
+      const out = rows
+        .filter((r) => !q || `${r.name} ${r.text}`.toLowerCase().includes(q))
+        .sort((a, b) => (sort === 'high' ? b.stars - a.stars : sort === 'low' ? a.stars - b.stars : 0) || b.id - a.id);
+      items.innerHTML = out.map((r) => `<li class="rp__item"><div class="rp__top"><span class="rp__av" style="background:${COLORS[r.id % 3]}" aria-hidden="true">${esc(initials(r.name))}</span><span class="rp__who"><b>${esc(r.name)}</b><time>${r.when}</time></span>${stars(r.stars, 14)}</div>${r.text ? `<p>${esc(r.text)}</p>` : ''}</li>`).join('');
+      $('[data-none]').hidden = out.length > 0;
+    };
+    const setSort = (k: string) => {
+      sort = k;
+      $$('[data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === k)));
+    };
+    const show = (open: boolean) => { $('[data-win]').hidden = !open; $('[data-shop]').hidden = open; };
+
+    search.addEventListener('input', list);
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button');
+      if (!b) return;
+      if (b.dataset.sort) { setSort(b.dataset.sort); list(); }
+      else if ('close' in b.dataset) { show(false); $('[data-open]').focus({ preventScroll: true }); }
+      else if ('open' in b.dataset) { show(true); $('.rp__x').focus({ preventScroll: true }); }
+    });
+    summary(); list();
+  });
+</script>

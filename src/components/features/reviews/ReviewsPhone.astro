@@ -1,0 +1,18 @@
+---
+// Hero demo: the Reviews window on the shop's booking page, as clients see it on a phone.
+import ReviewsPanel from './ReviewsPanel.astro';
+---
+
+<div class="rph">
+  <div class="rph__screen">
+    <span class="rph__island" aria-hidden="true"></span>
+    <ReviewsPanel />
+  </div>
+</div>
+<p class="demo-note">Search or sort the reviews. Sample clients and reviews.</p>
+
+<style>
+  .rph { width: 300px; margin: 0 auto; padding: 9px; border-radius: 46px; background: linear-gradient(150deg, #3a3b3f, #121214); box-shadow: var(--shadow-ui), inset 0 0 0 1.5px #55575c; }
+  .rph__screen { position: relative; height: 580px; padding-top: 34px; border-radius: 38px; overflow: hidden; background: #1a2023; }
+  .rph__island { position: absolute; z-index: 3; top: 9px; left: 50%; translate: -50% 0; width: 82px; height: 23px; border-radius: 14px; background: #0b0b0c; }
+</style>

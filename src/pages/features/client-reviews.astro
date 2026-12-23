@@ -1,16 +1,15 @@
 ---
 import FeaturePage from '../../layouts/FeaturePage.astro';
 import Icon from '../../components/ui/Icon.astro';
-import ReviewFlow from '../../components/features/reviews/ReviewFlow.astro';
+import ReviewsPhone from '../../components/features/reviews/ReviewsPhone.astro';
 import ThankYou from '../../components/features/reviews/ThankYou.astro';
 import Showcase from '../../components/features/reviews/Showcase.astro';
 
 const faq: [string, string][] = [
   ['Which plans include Client Reviews?', 'Client Reviews are on the Solo and Elite plans.'],
   ['Who can leave a review?', 'Reviews are collected through Barber-OS from verified clients only, so the feedback your shop shows is authentic.'],
-  ['What do clients see when they leave a review?', 'A simple form: a star rating, space to share their thoughts, and their name and email so you can follow up.'],
   ['Are thank-you messages sent automatically?', 'Yes. Personalised thank-you messages go out automatically after each appointment, along with a prompt to leave a review.'],
-  ['Where do reviews appear?', 'Reviews collected through Barber-OS are shown with your shop’s overall rating, the number of reviews and each client’s feedback.'],
+  ['Where do reviews appear?', 'On your booking page. Clients see your overall rating, a breakdown by star rating and every verified review, and they can search or sort the list.'],
   ['Does it work with the rest of Barber-OS?', 'Yes. Client Reviews are built into Barber-OS and collected directly through it.'],
 ];
 ---
@@ -25,7 +24,7 @@ const faq: [string, string][] = [
   faq={faq}
   ctaHeading="Build A Reputation That Books Itself"
 >
-  <ReviewFlow slot="demo" />
+  <ReviewsPhone slot="demo" />
 
   <article class="feature" data-reveal>
     <div class="feature__copy">
@@ -47,11 +46,11 @@ const faq: [string, string][] = [
     <div class="feature__copy">
       <p class="pill feature__tag"><Icon name="reviews" size={15} /> Built-In Reviews</p>
       <h2 class="h2">Built-In Reviews For Your Shop</h2>
-      <p class="lede">Reviews come straight through Barber-OS from verified clients only. Showcase authentic feedback, build trust with new customers and strengthen your shop’s reputation.</p>
+      <p class="lede">Reviews come straight through Barber-OS from verified clients only. New customers can read, search and sort them right on your booking page before they book.</p>
       <ul class="checks">
         <li><Icon name="check" />Verified clients only</li>
-        <li><Icon name="check" />Overall rating and review count</li>
-        <li><Icon name="check" />Authentic feedback that builds trust</li>
+        <li><Icon name="check" />Overall rating with a star breakdown</li>
+        <li><Icon name="check" />Search, or sort by rating and date</li>
       </ul>
     </div>
     <div class="feature__stage">
