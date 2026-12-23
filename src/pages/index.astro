@@ -1,21 +1,34 @@
 ---
+// The homepage. Order: the product on screen, then proof (shops, numbers, stories), and only then
+// the features.
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
-import Hero from '../components/Hero.astro';
-import Booking from '../components/Booking.astro';
-import Payments from '../components/Payments.astro';
-import NoShow from '../components/NoShow.astro';
-import ClipAI from '../components/ClipAI.astro';
-import Inventory from '../components/Inventory.astro';
-import Team from '../components/Team.astro';
-import Brand from '../components/Brand.astro';
-import Hardware from '../components/Hardware.astro';
-import Stats from '../components/Stats.astro';
-import Closing from '../components/Closing.astro';
 import Footer from '../components/Footer.astro';
+import HeroScene from '../components/home/HeroScene.astro';
+import Numbers from '../components/home/Numbers.astro';
+import Stories from '../components/home/Stories.astro';
+import Features from '../components/home/Features.astro';
+import PlanCards from '../components/PlanCards.astro';
+import Icon from '../components/ui/Icon.astro';
 import { homeFaq } from '../data/faq';
 import { faqSchema } from '../data/seo';
-import { SITE } from '../data/site';
+import { GET_STARTED, LINKS, SITE } from '../data/site';
+import { proof } from '../data/proof';
+
+const barbers = `${proof.stats[0].value.toLocaleString('en-US')}+`;
+// Real customers, cropped to the whole head from a clean frame of their story video: left, top and
+// size of the crop on a 640-wide image. The first two sit a little left, clear of the next circle.
+const faces = [
+  { src: 'pqFbRn1Buy0/maxres1', x: 88, y: 14, c: 308 },
+  { src: 'BoarpYocDMc/maxres3', x: 150, y: 0, c: 360 },
+  { src: 'Qj4Zr_AgNLI/maxres2', x: 330, y: 30, c: 144 },
+];
+
+const steps = [
+  ['Tell us about your shop', 'How many chairs you run and what you use now.'],
+  ['We bring everything across', 'Our team helps import your clients, staff and service menu.'],
+  ['Open the doors', 'Owners and barbers get training, and our support stays with you after.'],
+];
 ---
 
 <Base
@@ -23,36 +36,190 @@ import { SITE } from '../data/site';
   description="Booking, payments, staff, inventory and an AI front desk in one system built for barbershops. Start a 7-day free trial."
   schema={[faqSchema(homeFaq, `${SITE.url}/`)]}
 >
-  <Nav />
-  <main id="main">
-    <Hero />
-    <section class="section features" id="features">
-      <div class="features__field" aria-hidden="true"></div>
-      <div class="wrap">
-        <div class="section-head section-head--center" data-reveal>
-          <h2 class="h2">Powerful Features.<br />One Simple System</h2>
-          <p class="lede">Everything your shop runs on, from the first booking to the last sale. Try each one below.</p>
+  <div class="home">
+    <Nav />
+    <main id="main">
+      <section class="top">
+        <div class="wrap top__copy">
+          <div class="top__proof">
+            <div class="top__faces" aria-hidden="true">
+              {faces.map((f) => <span style={`--x:${f.x};--y:${f.y};--c:${f.c}`}><img src={`https://i.ytimg.com/vi/${f.src}.jpg`} alt="" width="1280" height="720" decoding="async" /></span>)}
+            </div>
+            <p><b>{barbers} barbers</b> run their chairs on Barber-OS</p>
+          </div>
+          <h1 class="h1">Run Your Whole Shop From One System</h1>
+          <p class="top__lede">Booking, checkout, payroll and an AI front desk, all built for barbers.</p>
+          <div class="top__acts">
+            <a class="btn top__go" href={GET_STARTED}>Start Free Trial</a>
+            <a class="btn top__demo" href={LINKS.bookDemo} rel="noopener">Book A Demo</a>
+          </div>
+          <p class="top__note">7 days free on paid plans. Online booking is free forever.</p>
         </div>
-        <div class="feature-list">
-          <Booking />
-          <Payments />
-          <NoShow />
-          <ClipAI />
-          <Inventory />
-          <Team />
-          <Brand />
+        <HeroScene />
+        <Numbers />
+      </section>
+
+      <Stories />
+      <Features />
+
+      <section class="sw" aria-label="Getting set up">
+        <div class="wrap sw__grid">
+          <div class="sw__move" data-reveal>
+            <h2 class="h2">Most Shops Are Running Within A Day</h2>
+            <ol>{steps.map(([t, d]) => <li><p><b>{t}</b><span>{d}</span></p></li>)}</ol>
+            <a class="btn sw__btn" href={LINKS.bookDemo} rel="noopener">Book A Demo</a>
+          </div>
+          <div class="sw__hw" data-reveal>
+            <h2 class="h2">Runs On Any Device, Or On Ours</h2>
+            <p>Use the desktop, tablet or phone you already have. Want the full counter? Get the stand, card terminal, scanner and cash drawer.</p>
+            <a class="link" href="/pos-hardware">See POS Hardware <Icon name="arrowRight" size={16} /></a>
+            <img src="/img/bos-hardware.webp" width="2000" height="1108" loading="lazy" decoding="async" alt="Barber-OS hardware: POS stand with tablet and built-in printer, card terminal, barcode scanner and cash drawer." />
+          </div>
         </div>
-      </div>
-    </section>
-    <Hardware />
-    <Stats />
-    <Closing />
-  </main>
-  <Footer />
+      </section>
+
+      <section class="pr" id="pricing">
+        <div class="wrap">
+          <div class="pr__head" data-reveal>
+            <h2 class="h2">Choose The Plan That Suits You</h2>
+            <p class="lede">Every plan includes training for owners and barbers, plus ongoing support.</p>
+          </div>
+          <PlanCards />
+          <p class="small pr__fee">Card payments start at 2.2% + $0.20 per payment. <a class="link" href="/pricing">Compare every feature</a></p>
+        </div>
+      </section>
+
+      <section class="qa" id="faq">
+        <div class="wrap qa__grid">
+          <div data-reveal>
+            <h2 class="h2">Common Questions, Clear Answers</h2>
+            <p class="lede">Still curious? <a class="link" href="/contact-us">Talk to our team</a></p>
+          </div>
+          <div class="qa__list" data-reveal>
+            {homeFaq.map(([q, a], i) => (
+              <details open={i === 0}><summary>{q}<Icon name="plus" size={18} /></summary><p>{a}</p></details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="end">
+        <video class="end__vid" muted loop playsinline preload="none" poster="/video/offer-loop-poster.webp" aria-hidden="true" tabindex="-1" data-end-video>
+          <source src="/video/offer-loop-854.mp4" type="video/mp4" media="(max-width: 860px)" />
+          <source src="/video/offer-loop-1280.mp4" type="video/mp4" />
+        </video>
+        <div class="wrap end__in" data-reveal>
+          <h2>Making Barbering Better For Everyone</h2>
+          <div class="top__acts">
+            <a class="btn top__go" href={GET_STARTED}>Start Free Trial</a>
+            <a class="btn top__demo" href={LINKS.bookDemo} rel="noopener">Book A Demo</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <Footer />
+  </div>
 </Base>
 
 <style>
-  .features { position: relative; padding-top: 0; isolation: isolate; }
-  /* The still blue wash the glass cards sit on */
-  .features__field { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--wash); }
+  /* The menu floats over the hero as a white bar. */
+  .home :global(header.nav.nav) { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 14px var(--gutter) 0; pointer-events: none; }
+  .home :global(header.nav .nav__in) { max-width: var(--maxw); height: 64px; padding: 0 12px 0 24px; border-radius: 20px; background: #fff; box-shadow: 0 14px 34px -16px rgb(0 10 40 / 0.4); pointer-events: auto; }
+  .home :global(header.nav .mega) { top: calc(100% + 2px); }
+  .home :global(header.nav .mega__panel) { max-width: var(--maxw); }
+  .home :global(header.nav .sheet) { position: absolute; left: var(--gutter); right: var(--gutter); top: 100%; margin-top: 8px; border: 0; border-radius: 20px; max-height: calc(100svh - 100px); pointer-events: auto; box-shadow: 0 30px 60px -20px rgb(0 10 40 / 0.5); }
+
+  .top { position: relative; isolation: isolate; margin-top: -78px; padding: clamp(124px, 10.4vw, 152px) 0 clamp(48px, 5vw, 72px); color: #fff; overflow: clip; }
+  .top::before {
+    content: ''; position: absolute; inset: 0; z-index: -2;
+    background:
+      radial-gradient(70% 640px at 86% 200px, #2f8bff, transparent 72%),
+      radial-gradient(60% 560px at 8% 480px, #0a57e0, transparent 75%),
+      linear-gradient(180deg, #0c4fd2 0, #0a3aa4 530px, #071f5c 1010px, #061436 1400px, #06101f 100%);
+  }
+  .top::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0.22; mix-blend-mode: overlay; pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .top__copy { display: grid; justify-items: center; gap: 22px; text-align: center; }
+  .top__copy .h1 { max-width: 11em; }
+  .top__copy > * { animation: page-rise 700ms var(--ease-out) both; }
+  .top__copy > :nth-child(2) { animation-delay: 70ms; }
+  .top__copy > :nth-child(3) { animation-delay: 140ms; }
+  .top__copy > :nth-child(4) { animation-delay: 200ms; }
+  .top__copy > :nth-child(5) { animation-delay: 250ms; }
+  .top__proof { display: flex; align-items: center; gap: 14px; text-align: left; }
+  .top__proof p { font-size: 1rem; line-height: 1.35; color: rgb(255 255 255 / 0.86); text-wrap: balance; }
+  .top__proof b { color: #fff; font-weight: 650; }
+  .top__faces { --d: 46px; display: flex; flex: none; }
+  .top__faces span { position: relative; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden; background: #0a3aa4; border: 2px solid #fff; }
+  .top__faces span + span { margin-left: -8px; }
+  .top__faces img { --k: calc((var(--d) - 4px) / var(--c)); position: absolute; max-width: none; height: auto; width: calc(640 * var(--k)); left: calc(var(--x) * -1 * var(--k)); top: calc(var(--y) * -1 * var(--k)); }
+  .top__lede { max-width: 33em; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.5; color: rgb(255 255 255 / 0.9); }
+  .top__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 4px; }
+  .top__go { background: #fff; color: var(--ink); height: 54px; padding: 0 28px; }
+  .top__demo { height: 54px; padding: 0 28px; background: rgb(255 255 255 / 0.16); }
+  .top__note { font-size: 0.9375rem; color: rgb(255 255 255 / 0.8); }
+  @keyframes hero-settle { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }
+  .top :focus-visible, .end :focus-visible, .sw__move :focus-visible { outline-color: #fff; }
+  @media (hover: hover) and (pointer: fine) {
+    .top__go:hover, .sw__btn:hover { background: #e3eeff; }
+    .top__demo:hover { background: rgb(255 255 255 / 0.28); }
+  }
+
+  .sw { padding: clamp(72px, 9vw, 120px) 0; background: var(--bg); }
+  .sw__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  .sw__move, .sw__hw { border-radius: 28px; padding: clamp(28px, 4vw, 56px); overflow: hidden; }
+  .sw .h2 { font-size: clamp(1.875rem, 3vw, 2.75rem); }
+  .sw__move { display: flex; flex-direction: column; background: var(--blue); color: #fff; }
+  .sw__move ol { list-style: none; counter-reset: s; margin: clamp(32px, 4vw, 56px) 0; padding: 0; display: grid; gap: 28px; }
+  .sw__move li { counter-increment: s; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; }
+  .sw__move li::before { content: counter(s); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--blue); font-weight: 700; }
+  .sw__move li p { display: grid; gap: 2px; }
+  .sw__move li b { font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.015em; }
+  .sw__btn { align-self: flex-start; margin-top: auto; background: #fff; color: var(--ink); }
+  .sw__hw { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; background: #f7f7f7; box-shadow: inset 0 0 0 1px var(--line); }
+  .sw__hw p { color: var(--ink-2); font-size: 1.0625rem; }
+  .sw__hw img { width: calc(100% + clamp(28px, 4vw, 56px)); max-width: none; height: auto; margin: auto calc(clamp(28px, 4vw, 56px) / -2) 0; }
+
+  .pr { padding: clamp(72px, 9vw, 120px) 0; background: linear-gradient(180deg, var(--bg), #e3eeff 40%, #e3eeff 70%, var(--bg)); }
+  .pr__head { display: grid; justify-items: center; gap: 16px; text-align: center; margin-bottom: clamp(40px, 5vw, 64px); }
+  .pr__fee { margin-top: 24px; text-align: center; color: var(--ink-2); }
+
+  .qa { padding: clamp(40px, 5vw, 64px) 0 clamp(80px, 10vw, 128px); }
+  .qa__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .qa .lede { margin-top: 16px; }
+  .qa__list { display: grid; gap: 10px; }
+  details { background: var(--surface); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 22px; font-weight: 550; letter-spacing: -0.01em; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg) { flex: none; color: var(--ink-3); transition: transform 260ms var(--ease-out); }
+  details[open] summary :global(svg) { transform: rotate(45deg); }
+  details p { padding: 0 22px 22px; color: var(--ink-2); }
+
+  .end { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; min-height: min(720px, 90svh); padding: 96px 0; color: #fff; background: #06142e; }
+  .end__vid { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .end::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(4 18 52 / 0.74); }
+  .end__in { display: grid; justify-items: center; gap: 32px; text-align: center; }
+  .end h2 { max-width: 11em; font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 650; letter-spacing: -0.045em; line-height: 1; }
+
+  @media (max-width: 900px) { .sw__grid, .qa__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .home :global(header.nav.nav) { padding: 10px 12px 0; }
+    .home :global(header.nav .sheet) { left: 12px; right: 12px; }
+    .home :global(header.nav .nav__in) { height: 58px; padding: 0 8px 0 18px; gap: 12px; }
+    .top { margin-top: -68px; padding-top: 104px; }
+    .top__proof p { max-width: 12.5em; font-size: 0.9375rem; }
+    .top__copy .h1 { font-size: clamp(2.5rem, 11.4vw, 3.25rem); }
+  }
+  @media (prefers-reduced-motion: reduce) { .top__copy > * { animation: none; } }
 </style>
+
+<script>
+  // The closing video plays only while it is on screen, and never for reduced motion.
+  const vid = document.querySelector<HTMLVideoElement>('[data-end-video]');
+  if (vid && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) vid.play().catch(() => {}); else vid.pause(); }, { threshold: 0.1 }).observe(vid);
+  }
+</script>

@@ -1,0 +1,302 @@
+---
+// The hero's picture: the three things a shop runs on, layered in front of its customers' logos.
+// Admin dashboard, online booking and the point of sale, drawn from the real screens so they stay
+// sharp. One is lit at a time and plays a short moment; the strip below names them and picks one.
+// On small screens only the lit one shows. Sample figures add up: staff sales = sales today,
+// hourly bars = appointments, sale lines + 5% tax = total.
+import Icon from '../ui/Icon.astro';
+import LogoMarquee from './LogoMarquee.astro';
+
+const parts = [
+  { id: 'dash', name: 'Admin Dashboard', text: 'See the whole shop at a glance' },
+  { id: 'book', name: 'Online Booking', text: 'Clients book day or night' },
+  { id: 'pos', name: 'Point Of Sale', text: 'Cuts and products in one sale' },
+];
+const staff = [
+  { name: 'Dominic Cruz', sales: 524, c: '#16a34a' }, { name: 'Amira Collins', sales: 431, c: '#2563eb' }, { name: 'John Doe', sales: 329, c: '#d97706' },
+];
+const hourly = [2, 3, 4, 3, 2, 1, 3, 4, 3, 1];
+const salesToday = staff.reduce((a, s) => a + s.sales, 0);
+const booked = hourly.reduce((a, n) => a + n, 0);
+const initials = (n: string) => n.split(' ').map((w) => w[0]).join('');
+const slots = ['3:00', '3:30', '3:45', '5:30', '6:00', '6:15'];
+const sale = [
+  { name: 'Skin Fade', sub: 'with Amira Collins', price: 45 },
+  { name: 'Beard Trim', sub: 'with Amira Collins', price: 20 },
+  { name: 'Hanz De Fuko Pomade', sub: 'Retail', price: 25 },
+];
+const sub = sale.reduce((a, l) => a + l.price, 0);
+const usd = (n: number) => `$${n.toFixed(2)}`;
+---
+
+<div class="hs" data-scene>
+  <LogoMarquee />
+
+  <!-- Bends the light inside the glass rims, so it reads as liquid and not as an outline. -->
+  <svg class="hs__defs" width="0" height="0" aria-hidden="true"><filter id="hs-liquid" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.017" numOctaves="2" seed="8" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G" /><feGaussianBlur stdDeviation="0.7" /></filter></svg>
+
+  <div class="wrap hs__in">
+    <div class="hs__stage" role="img" aria-label="Three Barber-OS screens: the admin dashboard with today’s sales and staff performance, a client booking a skin fade on their phone, and the point of sale with an open sale.">
+      <div class="hs__card dash on" data-part="0" aria-hidden="true">
+        <span class="rim"><i></i></span>
+        <div class="face">
+        <div class="bar"><img src="/img/bos-mark-light.png" alt="" /><span>Steel Edge Barbershop</span><i><Icon name="chat" size={16} /><Icon name="bell" size={16} /></i></div>
+        <div class="dash__in">
+          <div class="dash__h"><b>Dashboard</b><span>Today</span></div>
+          <div class="dash__kpis">
+            <div><p><Icon name="dollarSync" size={14} />Sales</p><b class="num">${salesToday.toLocaleString('en-US')}</b></div>
+            <div><p><Icon name="calendarCheck" size={14} />Appointments</p><b class="num">{booked}</b></div>
+          </div>
+          <div class="dash__box">
+            <p><Icon name="clock" size={14} />Appointments by hour</p>
+            <div class="dash__bars">{hourly.map((n, i) => <i style={`--v:${n / 4};--i:${i}`}></i>)}</div>
+            <div class="dash__axis"><span>9 AM</span><span>12 PM</span><span>3 PM</span><span>6 PM</span></div>
+          </div>
+          <div class="dash__box">
+            <p><Icon name="team" size={14} />Staff performance</p>
+            <ul>{staff.map((s, i) => <li><em style={`--av:${s.c}`}>{initials(s.name)}</em><span>{s.name}</span><b class="num">${s.sales}</b><i style={`--v:${s.sales / staff[0].sales};--i:${i}`}></i></li>)}</ul>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="hs__card pos" data-part="2" aria-hidden="true">
+        <span class="rim"><i></i></span>
+        <div class="face">
+        <div class="bar bar--pos"><span>Steel Edge Barbershop</span><i><Icon name="wifi" size={16} /><Icon name="printer" size={16} /></i></div>
+        <div class="pos__in">
+          <div class="pos__client"><em style="--av:#2563eb">MB</em><p><b>Marcus Bell</b><small>3:30 PM appointment</small></p></div>
+          <ul class="pos__lines">{sale.map((l) => <li><p>{l.name}<small>{l.sub}</small></p><span class="num">{usd(l.price)}</span></li>)}</ul>
+          <dl class="pos__sums"><div><dt>Subtotal</dt><dd class="num">{usd(sub)}</dd></div><div><dt>Tax</dt><dd class="num">{usd(sub * 0.05)}</dd></div></dl>
+          <div class="pos__total"><span>Total</span><b class="num">{usd(sub * 1.05)}</b></div>
+          <div class="pos__go"><span>Checkout</span><span class="pos__ok"><Icon name="check" size={18} />Approved</span></div>
+        </div>
+        </div>
+      </div>
+
+      <div class="hs__phone book" data-part="1" aria-hidden="true">
+        <span class="rim"><i></i></span>
+        <div class="face">
+        <span class="book__island"></span>
+        <div class="book__screen">
+          <div class="book__shop"><i>SE</i><p><b>Steel Edge Barbershop</b><small>123 King Street West, Suite 450</small></p></div>
+          <div class="book__pad">
+            <b class="book__h">Choose A Time</b>
+            <div class="book__svc"><p><b>Skin Fade</b><small>45 min with Amira</small></p><span>$45.00</span></div>
+            <div class="book__days"><span class="on"><small>Thu</small>19</span><span><small>Fri</small>20</span><span><small>Sat</small>21</span><span><small>Sun</small>22</span></div>
+            <div class="book__slots">{slots.map((t) => <span class:list={{ pick: t === '3:30' }}>{t} PM</span>)}</div>
+            <span class="book__go">Confirm booking</span>
+          </div>
+          <div class="book__done"><i><Icon name="check" size={28} /></i><b>You’re booked!</b><small>Thu, Nov 19 at 3:30 PM</small></div>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hs__strip">
+      <button type="button" class="hs__pause" data-toggle aria-label="Pause the product tour"><span></span><Icon name="play" size={14} fill /></button>
+      {parts.map((p, i) => <button type="button" class:list={['hs__tab', { on: i === 0 }]} data-tab={i} aria-pressed={i === 0 ? 'true' : 'false'}><b>{p.name}</b><span>{p.text}</span></button>)}
+    </div>
+  </div>
+</div>
+
+<style>
+  .hs { --rim: 5px; }
+  .hs__defs { position: absolute; }
+  .hs__in { animation: hero-settle 1000ms 260ms var(--ease-out) backwards; }
+  .hs__stage { position: relative; z-index: 1; height: 604px; margin-top: -58px; color: #14181b; font-size: 13px; line-height: 1.35; text-align: left; user-select: none; }
+  .hs__stage p, .hs__stage dl, .hs__stage dd, .hs__stage ul { margin: 0; padding: 0; list-style: none; }
+  .hs__stage em { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--av); color: #fff; font-style: normal; font-size: 10.5px; font-weight: 700; }
+
+  /* Unlit screens sit back in the blue of the page. */
+  .hs [data-part] { position: absolute; z-index: 1; transition: transform 700ms var(--ease-out); }
+  .face::after { content: ''; position: absolute; inset: 0; z-index: 9; border-radius: inherit; background: #0a2c86; opacity: 0.2; pointer-events: none; transition: opacity 500ms ease; }
+  .hs [data-part].on { transform: translateY(-14px); }
+  .on > .face::after { opacity: 0; }
+
+  /* ---- Liquid glass rim: what is behind it blurs and brightens, light bends through it ---- */
+  .hs [data-part] { padding: var(--rim); }
+  .hs [data-part]::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgb(190 214 250 / 0.24); -webkit-backdrop-filter: blur(6px) saturate(1.15) brightness(1.08); backdrop-filter: blur(6px) saturate(1.15) brightness(1.08); }
+  .rim { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; opacity: 0.62; transition: opacity 500ms ease; }
+  .on > .rim { opacity: 1; }
+  .rim i {
+    position: absolute; inset: -40px; filter: url(#hs-liquid);
+    background: repeating-linear-gradient(128deg, transparent 0 14px, rgb(255 255 255 / 0.85) 30px 34px, transparent 58px 82px, rgb(176 222 255 / 0.6) 98px 104px, rgb(6 30 104 / 0.22) 124px 134px, transparent 152px 170px, rgb(255 255 255 / 0.45) 186px 196px, transparent 220px 240px);
+  }
+  /* Bright where light lands (top left, bottom right), a thin edge everywhere else. */
+  .rim::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1px rgb(6 30 104 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.5), inset 1px 1px 1px rgb(255 255 255 / 0.8), inset -1px -1px 1px rgb(255 255 255 / 0.4); }
+  .face { position: relative; height: 100%; overflow: hidden; border-radius: 18px; background: #fff; box-shadow: 0 0 2px 0.5px rgb(4 24 84 / 0.45); }
+
+  .hs__card { top: 87px; border-radius: 23px; box-shadow: 0 50px 90px -40px rgb(0 5 25 / 0.8); }
+  .dash { left: 0; width: 43%; height: 486px; }
+  .pos { right: 0; width: 42%; height: 486px; }
+  .bar { display: flex; align-items: center; gap: 11px; height: 46px; padding: 0 16px; background: var(--app); color: #fff; font-weight: 600; }
+  .bar img { height: 17px; width: auto; }
+  .bar i { display: flex; gap: 14px; margin-left: auto; }
+  .bar--pos { background: var(--app-pos); }
+
+  /* The phone covers the inner edges, so each side keeps its content clear of it. */
+  .dash { --clear: calc(160px - 17.6%); } .pos { --clear: calc(162px - 21.9%); }
+  .dash__in { display: grid; gap: 10px; padding: 13px var(--clear) 0 16px; }
+  .dash .bar { padding-right: var(--clear); } .pos .bar { padding-left: var(--clear); }
+  .dash__h { display: flex; align-items: baseline; justify-content: space-between; }
+  .dash__h b { font-size: 20px; letter-spacing: -0.025em; }
+  .dash__h span { color: #5f6b72; }
+  .dash__kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .dash__kpis > div, .dash__box { padding: 10px 14px; border-radius: 12px; box-shadow: inset 0 0 0 1px #e6e9eb; }
+  .dash__in p { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: #34414a; }
+  .dash__in p :global(svg) { flex: none; color: #0b7fae; }
+  .dash__kpis b { display: block; margin-top: 4px; font-size: 28px; letter-spacing: -0.04em; line-height: 1.15; }
+  .dash__bars { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; align-items: end; height: 50px; margin-top: 8px; }
+  .dash__bars i { height: calc(var(--v) * 100%); border-radius: 4px 4px 0 0; background: #1c84ba; transform-origin: bottom; }
+  .dash__axis { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11px; color: #5f6b72; }
+  .dash ul { display: grid; gap: 7px; margin-top: 8px; }
+  .dash li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 10px; }
+  .dash li em { grid-row: 1 / 3; }
+  .dash li span { font-weight: 550; }
+  .dash li i { grid-column: 2 / 4; height: 4px; margin-top: 3px; border-radius: 4px; background: var(--app); width: calc(var(--v) * 100%); transform-origin: left; }
+
+  .pos__in { display: flex; flex-direction: column; height: calc(100% - 46px); padding: 15px 18px 62px var(--clear); }
+  .pos__client { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border-radius: 12px; background: #eef5f1; }
+  .pos__client p { display: grid; }
+  .pos small { display: block; font-size: 12px; font-weight: 400; color: #5a6166; }
+  .hs__stage .pos__lines { display: grid; gap: 11px; margin-top: 15px; font-size: 14.5px; font-weight: 550; }
+  .pos__lines li { display: flex; justify-content: space-between; }
+  .pos__sums { display: grid; gap: 4px; margin-top: auto; color: #4b5257; }
+  .hs__stage .pos__sums { margin-top: auto; }
+  .pos__sums div { display: flex; justify-content: space-between; }
+  .pos__total { display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px; font-size: 16px; font-weight: 650; }
+  .pos__total b { font-size: 32px; letter-spacing: -0.04em; line-height: 1.1; }
+  .pos__go { position: relative; flex: none; height: 50px; margin-top: 11px; border-radius: 12px; overflow: hidden; background: var(--app-pos); color: #fff; font-size: 15px; font-weight: 600; }
+  .pos__go span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .pos__ok { background: #0b8a57; transform: translateY(101%); }
+
+  .hs .hs__phone { z-index: 2; }
+  .hs__phone { left: 50%; top: 0; width: 292px; height: 604px; margin-left: -146px; border-radius: 52px; box-shadow: 0 50px 90px -30px rgb(0 5 20 / 0.85); }
+  .hs__phone .face { padding: 7px; border-radius: 47px; background: #0f1113; }
+  .book__island { position: absolute; z-index: 4; top: 19px; left: 50%; translate: -50% 0; width: 82px; height: 23px; border-radius: 14px; background: #0b0b0c; }
+  .book__screen { position: relative; height: 100%; border-radius: 40px; overflow: hidden; background: #1a2023; color: #eef6f8; font-size: 12.5px; }
+  .book__shop { display: flex; align-items: center; gap: 10px; padding: 48px 17px 14px; background: #1c84ba; }
+  .book__shop i { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #fff; color: #0d2329; font-style: normal; font-weight: 800; font-size: 12px; }
+  .book p { display: grid; min-width: 0; }
+  .book small { font-size: 10.5px; }
+  .book__shop small { color: #e2f2fa; }
+  .book__pad { display: grid; gap: 12px; padding: 16px 15px 0; }
+  .book__h { font-size: 19px; letter-spacing: -0.02em; }
+  .book__svc { display: flex; justify-content: space-between; align-items: center; padding: 11px 13px; border-radius: 14px; background: #233036; font-weight: 600; }
+  .book__svc small { color: #a9c3cb; font-weight: 400; font-size: 11px; }
+  .book__days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .book__days span { display: grid; justify-items: center; padding: 7px 0; border-radius: 12px; background: #233036; font-size: 16px; font-weight: 650; }
+  .book__days small { font-weight: 500; color: #a9c3cb; }
+  .book__days .on { background: #eef6f8; color: #14262d; }
+  .book__days .on small { color: #47606a; }
+  .book__slots { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .book__slots span { height: 38px; display: grid; place-items: center; border-radius: 12px; background: #233036; font-weight: 600; }
+  .book__slots .pick { background: #1c84ba; }
+  .book__go { height: 44px; margin-top: 2px; display: grid; place-items: center; border-radius: 14px; background: #1c84ba; font-size: 13.5px; font-weight: 700; }
+  .book__done { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 6px; padding-bottom: 60px; background: #1a2023; opacity: 0; }
+  .book__done i { width: 72px; height: 72px; margin-bottom: 8px; border-radius: 50%; display: grid; place-items: center; background: #1c84ba; }
+  .book__done b { font-size: 22px; letter-spacing: -0.02em; }
+  .book__done small { font-size: 13px; color: #a9c3cb; }
+
+  /* ---- The lit screen's moment ---- */
+  .is-live .dash.on .dash__bars i { animation: hs-up 620ms calc(180ms + var(--i) * 45ms) var(--ease-out) both; }
+  .is-live .dash.on li i { animation: hs-across 720ms calc(560ms + var(--i) * 90ms) var(--ease-out) both; }
+  .is-live .book.on .pick { animation: hs-pick 300ms 800ms ease both; }
+  .is-live .book.on .book__go { animation: hs-press 320ms 1900ms ease both; }
+  .is-live .book.on .book__done { animation: hs-fade 260ms 2250ms ease both; }
+  .is-live .book.on .book__done i { animation: hs-pop 520ms 2300ms var(--ease-out) both; }
+  .is-live .pos.on .pos__lines li { animation: hs-line 420ms calc(200ms + var(--n, 0) * 260ms) var(--ease-out) both; }
+  .pos__lines li:nth-child(2) { --n: 1; } .pos__lines li:nth-child(3) { --n: 2; }
+  .is-live .pos.on .pos__go { animation: hs-press 320ms 1900ms ease both; }
+  .is-live .pos.on .pos__ok { animation: hs-rise 460ms 2300ms var(--ease-out) both; }
+  @keyframes hs-up { from { transform: scaleY(0); } }
+  @keyframes hs-across { from { transform: scaleX(0); } }
+  @keyframes hs-pick { from { background: #233036; } }
+  @keyframes hs-press { 50% { transform: scale(0.955); } }
+  @keyframes hs-fade { to { opacity: 1; } }
+  @keyframes hs-pop { from { transform: scale(0.4); } }
+  @keyframes hs-line { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes hs-rise { to { transform: none; } }
+
+  /* ---- Strip ---- */
+  .hs__strip { position: relative; z-index: 12; display: flex; align-items: center; gap: 6px; width: min(100%, 940px); margin: -76px auto 0; padding: 12px; border-radius: 24px; background: rgb(9 30 88 / 0.8); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 30px 60px -24px rgb(0 5 25 / 0.8); color: #fff; }
+  .hs__pause { flex: none; width: 44px; height: 44px; margin: 0 8px 0 6px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / 0.16); color: #fff; transition: background-color 150ms ease, transform 160ms var(--ease-out); }
+  .hs__pause:active { transform: scale(0.95); }
+  .hs__pause span { width: 11px; height: 13px; border-inline: 3.5px solid #fff; }
+  .hs__pause :global(svg) { display: none; margin-left: 2px; }
+  .hs__pause.is-paused span { display: none; }
+  .hs__pause.is-paused :global(svg) { display: block; }
+  .hs__tab { position: relative; flex: 1; display: grid; gap: 1px; padding: 13px 16px 16px; border: 0; border-radius: 14px; background: none; color: #fff; text-align: left; line-height: 1.35; transition: background-color 200ms ease; }
+  .hs__tab b { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.02em; }
+  .hs__tab span { font-size: 0.875rem; color: rgb(255 255 255 / 0.76); }
+  .hs__tab.on { background: rgb(255 255 255 / 0.1); }
+  .hs__tab::before, .hs__tab::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 7px; height: 3px; border-radius: 3px; opacity: 0; }
+  .hs__tab::before { background: rgb(255 255 255 / 0.2); }
+  .hs__tab::after { background: #fff; transform-origin: left; }
+  .hs__tab.on::before, .hs__tab.on::after { opacity: 1; }
+  .is-playing .hs__tab.on::after { animation: hs-fill var(--dur) linear both; }
+  @keyframes hs-fill { from { transform: scaleX(0); } }
+  @media (hover: hover) and (pointer: fine) { .hs__pause:hover { background: rgb(255 255 255 / 0.28); } .hs__tab:not(.on):hover { background: rgb(255 255 255 / 0.06); } }
+
+  @media (max-width: 1080px) { .dash, .pos { width: 45%; --clear: calc(162px - 11.1%); } }
+  /* One screen at a time, in the middle. */
+  @media (max-width: 940px) {
+    .hs__stage { height: 590px; margin-top: -40px; }
+    .hs [data-part] { opacity: 0; transform: translateY(36px) scale(0.96); transition: opacity 320ms ease, transform 560ms var(--ease-out); }
+    .hs { --rim: 4px; }
+    .face::after { content: none; }
+    .hs [data-part].on { opacity: 1; transform: none; }
+    .hs__card { top: 46px; left: 0; right: 0; width: min(100%, 440px); height: 510px; margin: 0 auto; }
+    .dash, .pos { --clear: 16px; }
+    .pos__in { padding-bottom: 74px; }
+    .hs__phone { height: 590px; }
+    .hs__strip { margin-top: -62px; }
+  }
+  @media (max-width: 640px) {
+    .hs__strip { gap: 2px; padding: 8px; border-radius: 20px; }
+    .hs__pause { width: 40px; height: 44px; margin: 0 2px; }
+    .hs__tab { padding: 8px 8px 14px; min-height: 58px; align-content: center; }
+    .hs__tab b { font-size: 0.8125rem; line-height: 1.2; }
+    .hs__tab span { display: none; }
+    .hs__tab::before, .hs__tab::after { left: 8px; right: 8px; bottom: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hs *, .hs *::before, .hs *::after { animation: none !important; transition-duration: 1ms !important; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-scene]').forEach((root) => {
+    const parts = [...root.querySelectorAll<HTMLElement>('[data-part]')];
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const hold = 5200;
+    root.style.setProperty('--dur', `${hold}ms`); // the progress line runs for as long as the screen stays
+    let at = 0, timer = 0, onScreen = false;
+    let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const show = (n: number) => {
+      clearTimeout(timer);
+      at = n;
+      const play = wanted && onScreen && !document.hidden;
+      // Drop the classes first so the screen's moment and the progress line start over.
+      root.classList.remove('is-live', 'is-playing');
+      parts.forEach((p) => p.classList.toggle('on', Number(p.dataset.part) === n));
+      tabs.forEach((t, i) => { t.classList.toggle('on', i === n); t.setAttribute('aria-pressed', String(i === n)); });
+      void root.offsetWidth;
+      root.classList.add('is-live');
+      root.classList.toggle('is-playing', play);
+      if (play) timer = window.setTimeout(() => show((at + 1) % tabs.length), hold);
+    };
+    const sync = () => {
+      toggle.classList.toggle('is-paused', !wanted);
+      toggle.setAttribute('aria-label', wanted ? 'Pause the product tour' : 'Play the product tour');
+      if (wanted && onScreen && !document.hidden) show(at);
+      else { clearTimeout(timer); root.classList.remove('is-playing'); }
+    };
+    toggle.addEventListener('click', () => { wanted = !wanted; sync(); });
+    tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
+    document.addEventListener('visibilitychange', sync);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting !== onScreen) { onScreen = e.isIntersecting; sync(); } }, { threshold: 0.15 }).observe(root.querySelector('.hs__stage')!);
+    sync();
+  });
+</script>

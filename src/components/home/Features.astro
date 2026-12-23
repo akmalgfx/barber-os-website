@@ -1,0 +1,190 @@
+---
+// Feature highlights as still pictures, cropped large on fields of colour. The pictures are captured
+// from the working demos on each feature page (`npm run shots`), where visitors can try them.
+import Icon from '../ui/Icon.astro';
+import { featureGroups, featureHref } from '../../data/features';
+
+const all = featureGroups.flatMap((g) => g.items);
+const pick = (...slugs: string[]) => slugs.map((s) => all.find((f) => f.slug === s)!);
+const img = (n: string) => `/img/home/${n}.webp`;
+
+const rows = [
+  {
+    id: 'booking', anchor: 'booking', tone: 'blue', title: 'Clients Book Themselves, Day Or Night',
+    body: 'Share one link and clients pick the service, the barber and the time. Put a Book Online button on your Google profile and they can book straight from search.',
+    links: pick('online-booking', 'google-booking', 'appointment-reminders'),
+  },
+  {
+    id: 'pos', anchor: 'payments', tone: 'green', title: 'Checkout In Seconds, Tips Included',
+    body: 'Ring up the cut, the beard trim and the pomade in one sale. Take tap, chip, swipe or a card on file, online and in person, from 2.2% + $0.20 per payment.',
+    links: pick('point-of-sale', 'integrated-payments', 'tip-splitting'),
+  },
+  {
+    id: 'clip', anchor: 'clip-ai', tone: 'royal', title: 'A Front Desk That Never Clocks Out',
+    body: 'Clip AI answers clients by chat and text, then books and reschedules for them. Ask it how much you made last week and it tells you that too.',
+    links: pick('clip-ai-communication', 'clip-ai-reporting', 'two-way-messaging'),
+  },
+  {
+    id: 'team', anchor: 'team', tone: 'sky', title: 'Payday Without The Spreadsheet',
+    body: 'Hourly wages, commission, chair rental and tips add up in one payroll summary. Set shifts, prices and permissions for each barber, across every shop you own.',
+    links: pick('payroll-management', 'employee-management', 'multi-location-management'),
+  },
+];
+
+const more = [
+  { slug: 'walk-in-management', shot: 'walk-in', w: 2160, h: 1215, size: 'wide', tone: 'ink', text: 'Clients check themselves in on a tablet and see the wait. You see who’s next.' },
+  { slug: 'custom-branded-app', shot: 'branded-app', w: 552, h: 1120, size: 'slim', tone: 'blue', text: 'Your shop’s own app on the App Store and Google Play.' },
+  { slug: 'no-show-protection', shot: 'no-show', w: 880, h: 1022, size: 'slim', tone: 'sky', text: 'Prepayment, cards on file and a cancellation policy clients agree to.' },
+  { slug: 'retail-inventory', shot: 'stock', w: 1031, h: 525, size: 'wide', tone: 'mint', text: 'Know what’s running low and reorder it before the shelf is empty.' },
+  { slug: 'automations', shot: 'rebook', w: 880, h: 784, size: 'half', tone: 'royal', text: 'Rebook reminders and thank-you texts that send themselves.' },
+  { slug: 'dynamic-pricing', shot: 'pricing', w: 1030, h: 727, size: 'half', tone: 'green', text: 'Charge more when chairs are full and less when they’re quiet.' },
+].map((m) => ({ ...m, name: all.find((f) => f.slug === m.slug)!.name }));
+
+const shown = new Set([...rows.flatMap((r) => r.links.map((l) => l.slug)), ...more.map((m) => m.slug)]);
+const rest = all.filter((f) => !shown.has(f.slug));
+---
+
+<section class="ft" id="features">
+  <div class="wrap">
+    <div class="ft__head" data-reveal>
+      <h2 class="h2">Everything Your Shop Does, In One Place</h2>
+      <p class="lede">From the first booking to the last sale of the day.</p>
+    </div>
+
+    {rows.map((r) => (
+      <article class:list={['fr', `fr--${r.id}`]} id={r.anchor} data-reveal>
+        <div class="fr__copy">
+          <h3>{r.title}</h3>
+          <p>{r.body}</p>
+          <ul>{r.links.map((l) => <li><a href={featureHref(l.slug)}>{l.name}<Icon name="arrowRight" size={15} /></a></li>)}</ul>
+        </div>
+        <div class:list={['fr__stage', `tone-${r.tone}`]}>
+          {r.id === 'booking' && (
+            <Fragment>
+              <img class="s-main" src={img('booking-page')} width="2240" height="1320" loading="lazy" decoding="async" alt="A shop’s online booking page with services, prices, a map and opening hours." />
+              <img class="s-over" src={img('checkout-phone')} width="599" height="1436" loading="lazy" decoding="async" alt="The same booking on a client’s phone, at the confirm step." />
+            </Fragment>
+          )}
+          {r.id === 'pos' && (
+            <Fragment>
+              <img class="s-main" src={img('pos')} width="2288" height="1154" loading="lazy" decoding="async" alt="The point of sale with services, products and an open sale." />
+              <img class="s-over" src={img('terminal')} width="500" height="1040" loading="lazy" decoding="async" alt="The card terminal asking for a tip." />
+            </Fragment>
+          )}
+          {r.id === 'clip' && (
+            <Fragment>
+              <img class="s-main" src={img('clip-text')} width="960" height="879" loading="lazy" decoding="async" alt="Clip AI replying to a client’s text about moving an appointment." />
+              <img class="s-over" src={img('clip-chat')} width="840" height="1080" loading="lazy" decoding="async" alt="Clip AI rescheduling an appointment in chat and confirming it." />
+            </Fragment>
+          )}
+          {r.id === 'team' && (
+            <Fragment>
+              <img class="s-main" src={img('payroll')} width="2288" height="1231" loading="lazy" decoding="async" alt="A payroll summary with earnings, deductions and totals for each barber." />
+              <img class="s-over" src={img('reward')} width="942" height="965" loading="lazy" decoding="async" alt="Commission on services and products for one barber." />
+            </Fragment>
+          )}
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<section class="mo" aria-labelledby="more-h">
+  <div class="wrap">
+    <h2 class="h2 mo__h" id="more-h" data-reveal>And Everything Around It</h2>
+    <div class="mo__grid">
+      {more.map((m) => (
+        <a class:list={['mc', `mc--${m.size}`, `mc--${m.shot}`]} href={featureHref(m.slug)} data-reveal>
+          <span class:list={['mc__pic', `tone-${m.tone}`]}><img src={img(m.shot)} width={m.w} height={m.h} loading="lazy" decoding="async" alt="" /></span>
+          <span class="mc__text"><b>{m.name}</b><span>{m.text}</span></span>
+        </a>
+      ))}
+    </div>
+    <div class="mo__rest" data-reveal>
+      <p>Also included in Barber-OS</p>
+      <ul>{rest.map((f) => <li><a href={featureHref(f.slug)}>{f.name}</a></li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tone-blue { background: #126dfb; }
+  .tone-green { background: #00513c; }
+  .tone-royal { background: #14339c; }
+  .tone-sky { background: #bfe0ff; }
+  .tone-mint { background: #bfeadb; }
+  .tone-ink { background: #0b1a33; }
+
+  .ft { padding: clamp(80px, 10vw, 144px) 0 clamp(72px, 9vw, 120px); background: var(--bg); }
+  .ft__head { display: grid; justify-items: center; gap: 16px; text-align: center; }
+
+  .fr { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(36px, 6vw, 88px); align-items: center; margin-top: clamp(64px, 8vw, 112px); }
+  .fr:nth-of-type(even) .fr__copy { order: 2; }
+  .fr:nth-of-type(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+  .fr { scroll-margin-top: 130px; }
+  .fr__copy { display: grid; gap: 18px; }
+  .fr__copy h3 { font-size: clamp(1.75rem, 2.9vw, 2.5rem); font-weight: 650; letter-spacing: -0.035em; line-height: 1.08; }
+  .fr__copy p { font-size: 1.125rem; color: var(--ink-2); }
+  .fr__copy ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; }
+  .fr__copy a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: var(--blue); font-weight: 550; text-decoration: none; }
+  .fr__copy a :global(svg) { transition: transform 200ms var(--ease-out); }
+
+  .fr__stage { position: relative; aspect-ratio: 7 / 5; border-radius: 28px; overflow: hidden; }
+  .fr__stage img { position: absolute; height: auto; max-width: none; }
+  .s-main { border-radius: 12px; box-shadow: 0 24px 60px -24px rgb(0 10 40 / 0.5); }
+  .s-over { filter: drop-shadow(0 24px 30px rgb(0 10 40 / 0.38)); }
+  .fr--booking .s-main { width: 112%; left: 7%; top: 10%; }
+  .fr--booking .s-over { width: 29%; right: 7%; top: 17%; }
+  .fr--pos .s-main { width: 118%; right: 7%; top: 11%; }
+  .fr--pos .s-main { right: auto; left: 7%; }
+  .fr--pos .s-over { width: 30%; right: 7%; top: 21%; }
+  .fr--clip .s-main { width: 56%; left: 6%; top: 9%; border-radius: 16px; }
+  .fr--clip .s-over { width: 46%; right: 6%; top: 27%; }
+  .fr--team .s-main { width: 116%; left: 7%; top: 10%; }
+  .fr--team .s-over { width: 39%; right: 6%; top: 36%; }
+
+  .mo { padding: clamp(72px, 9vw, 120px) 0; background: #fff; }
+  .mo__h { text-align: center; }
+  .mo__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(32px, 3.4vw, 48px) 20px; margin-top: clamp(40px, 5vw, 64px); }
+  .mc { display: grid; gap: 18px; align-content: start; text-decoration: none; }
+  .mc--wide { grid-column: span 4; } .mc--slim { grid-column: span 2; } .mc--half { grid-column: span 3; }
+  .mc__pic { position: relative; display: block; height: clamp(260px, 30vw, 400px); border-radius: 24px; overflow: hidden; }
+  .mc__pic img { position: absolute; left: 50%; top: 40px; translate: -50% 0; height: auto; max-width: none; filter: drop-shadow(0 20px 30px rgb(0 10 40 / 0.3)); transition: transform 500ms var(--ease-out); }
+  .mc--walk-in img { width: 86%; }
+  .mc--branded-app img { width: min(64%, 250px); }
+  .mc--no-show img { width: 80%; top: 32px; }
+  .mc--stock img { width: 74%; top: 50%; translate: -50% -50%; }
+  .mc--rebook img { width: 72%; }
+  .mc--pricing img { width: 72%; }
+  .mc__text { display: grid; gap: 4px; }
+  .mc__text b { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
+  .mc__text span { color: var(--ink-2); max-width: 32em; }
+  .mc:active .mc__pic img { transform: scale(0.99); }
+
+  .mo__rest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 24px 48px; margin-top: clamp(56px, 7vw, 88px); }
+  .mo__rest p { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+  .mo__rest ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .mo__rest a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 99px; background: #eef2f8; font-size: 0.975rem; font-weight: 500; text-decoration: none; transition: background-color 150ms ease, color 150ms ease; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fr__copy a:hover :global(svg) { transform: translateX(3px); }
+    .fr__copy a:hover { text-decoration: underline; }
+    .mc:hover .mc__pic img { transform: translateY(-8px); }
+    .mc:hover b { color: var(--blue); }
+    .mo__rest a:hover { background: var(--blue); color: #fff; }
+  }
+  @media (max-width: 900px) {
+    .fr, .fr:nth-of-type(even) { grid-template-columns: 1fr; gap: 28px; }
+    .fr:nth-of-type(even) .fr__copy { order: 0; }
+    .fr__stage { aspect-ratio: 1; border-radius: 22px; }
+    .fr--booking .s-main, .fr--pos .s-main, .fr--team .s-main { width: 170%; }
+    .fr--booking .s-over { width: 38%; } .fr--pos .s-over { width: 40%; }
+    .fr--clip .s-main { width: 76%; } .fr--clip .s-over { width: 62%; top: 34%; }
+    .fr--team .s-over { width: 56%; top: 38%; }
+    .mc--wide, .mc--slim, .mc--half { grid-column: span 6; }
+    .mc__pic { height: 300px; }
+    .mc--walk-in img { width: 120%; left: 8%; translate: 0; } .mc--stock img { width: 88%; } .mc--no-show img { width: 74%; }
+    .mo__rest { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mc__pic img { transition: none; } }
+</style>

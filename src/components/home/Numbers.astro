@@ -1,0 +1,48 @@
+---
+import { proof } from '../../data/proof';
+const show = (s: (typeof proof.stats)[number]) => `${s.prefix}${s.value.toLocaleString('en-US')}${s.suffix}`;
+---
+
+<section class="nums" aria-label="Barber-OS in numbers">
+  <div class="wrap">
+    <dl class="nums__row" data-nums>
+      {proof.stats.map((s) => (
+        <div>
+          <dt>{s.label}</dt>
+          <dd class="num" data-count={s.value} data-prefix={s.prefix} data-suffix={s.suffix}>{show(s)}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="small nums__asof">As of {proof.asOf}</p>
+  </div>
+</section>
+
+<style>
+  .nums { margin-top: clamp(64px, 7vw, 104px); text-align: center; }
+  .nums__row { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .nums__row div { display: grid; gap: 10px; }
+  dt { order: 2; font-size: 1.0625rem; color: rgb(255 255 255 / 0.74); }
+  dd { margin: 0; font-size: clamp(2.125rem, 4.5vw, 3.75rem); font-weight: 650; letter-spacing: -0.045em; line-height: 1; color: #fff; }
+  .nums__asof { margin-top: 28px; color: rgb(255 255 255 / 0.6); }
+  @media (max-width: 760px) { .nums__row { grid-template-columns: 1fr 1fr; gap: 36px 12px; } dd { font-size: 2.25rem; } dt { font-size: 0.9375rem; } }
+</style>
+
+<script>
+  // Count up once in view. The final figures are already in the HTML.
+  const row = document.querySelector<HTMLElement>('[data-nums]');
+  if (row && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const nums = [...row.querySelectorAll<HTMLElement>('[data-count]')];
+    const put = (el: HTMLElement, v: number) => (el.textContent = `${el.dataset.prefix}${Math.round(v).toLocaleString('en-US')}${el.dataset.suffix}`);
+    new IntersectionObserver(([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / 1400);
+        nums.forEach((el) => put(el, Number(el.dataset.count) * (1 - Math.pow(1 - t, 4))));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { threshold: 0.4 }).observe(row);
+  }
+</script>

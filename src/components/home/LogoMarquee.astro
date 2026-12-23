@@ -1,0 +1,39 @@
+---
+// Barbershops that run on Barber-OS: two rows drifting past each other behind the hero's screens,
+// all in one light tone. Still for reduced motion.
+import { shopLogos, proof } from '../../data/proof';
+const twice = <T,>(a: T[]) => [...a, ...a];
+const rows = [shopLogos, [...shopLogos.slice(3), ...shopLogos.slice(0, 3)]].map(twice);
+---
+
+<section class="wall" aria-label={`Trusted by over ${proof.shops} barbershops`}>
+  {rows.map((row, r) => (
+    <div class:list={['wall__row', { back: r === 1 }]} aria-hidden={r ? 'true' : undefined}>
+      {[0, 1].map((copy) => (
+        <ul aria-hidden={copy ? 'true' : undefined}>
+          {row.map((l, i) => (
+            <li><img class:list={{ glow: 'glow' in l }} src={l.src} alt={r || copy || i >= shopLogos.length ? '' : l.name} width={l.w} height={l.height} style={`--h:${l.h}px`} decoding="async" /></li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  ))}
+</section>
+
+<style>
+  .wall {
+    display: grid; gap: 12px; margin-top: clamp(24px, 2.4vw, 36px); overflow: hidden; mix-blend-mode: screen;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+  .wall__row { display: flex; width: max-content; opacity: 0.8; animation: wall 80s linear infinite; }
+  .wall__row.back { opacity: 0.45; animation-direction: reverse; }
+  ul { display: flex; align-items: center; height: 76px; list-style: none; margin: 0; padding: 0; }
+  li { padding: 0 clamp(24px, 2.8vw, 42px); }
+  /* Dark-on-white logos of every colour, turned into one light tone. */
+  img { height: calc(var(--h) * 0.88); width: auto; max-width: none; filter: grayscale(1) invert(1) brightness(1.5); }
+  img.glow { filter: grayscale(1) invert(1) contrast(2.4) brightness(0.95); }
+  @keyframes wall { to { transform: translateX(-50%); } }
+  @media (max-width: 700px) { .wall { gap: 4px; } ul { height: 62px; } img { height: calc(var(--h) * 0.68); } .wall__row { animation-duration: 60s; } }
+  @media (prefers-reduced-motion: reduce) { .wall__row { animation: none; } }
+</style>
