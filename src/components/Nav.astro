@@ -14,11 +14,11 @@ const links = [
 const spriteIcons = [...new Set(featureGroups.flatMap((g) => g.items.map((f) => f.icon)))];
 ---
 
-<header class="nav" data-nav>
+<header class="nav bar" data-nav>
   <svg class="nav__sprite" width="0" height="0" aria-hidden="true" focusable="false">
     {spriteIcons.map((n) => <symbol id={`fi-${n}`} viewBox="0 0 24 24"><Icon name={n} size={24} /></symbol>)}
   </svg>
-  <div class="wrap nav__in">
+  <div class="nav__in bar__in">
     <a href="/" class="nav__logo" aria-label="Barber-OS home">
       <img src="/img/bos-logo-ink.png" alt="" width="480" height="54" />
     </a>
@@ -82,17 +82,8 @@ const spriteIcons = [...new Set(featureGroups.flatMap((g) => g.items.map((f) => 
 
 <style>
   .nav__sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-  .nav {
-    position: sticky; top: 0; z-index: 50;
-    background: rgb(248 248 248 / 0.78);
-    -webkit-backdrop-filter: saturate(1.6) blur(16px);
-    backdrop-filter: saturate(1.6) blur(16px);
-    transition: box-shadow 200ms ease, background-color 200ms ease;
-  }
-  .nav.is-scrolled, .nav.is-open { box-shadow: 0 1px 0 var(--line); background: rgb(255 255 255 / 0.86); }
-  /* A blurred parent breaks the dropdown that overflows it, so go solid while it's open. */
-  .nav.is-open { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .nav__in { display: flex; align-items: center; gap: 28px; height: 72px; }
+  /* The bar itself (floating, white to glass on scroll) is .bar in global.css. */
+  .nav__in { gap: 28px; }
   .nav__logo { width: 150px; flex: none; }
   .nav__logo img { width: 100%; height: auto; }
 
@@ -100,10 +91,10 @@ const spriteIcons = [...new Set(featureGroups.flatMap((g) => g.items.map((f) => 
   .nav__links > a, .nav__trigger {
     display: inline-flex; align-items: center; gap: 6px;
     height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: none;
-    text-decoration: none; font-weight: 500; font-size: 0.9375rem; color: var(--ink-2);
+    text-decoration: none; font-weight: 500; font-size: 0.9375rem; color: var(--ink);
     transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
   }
-  .nav__trigger { box-shadow: inset 0 0 0 1px var(--line); background: rgb(255 255 255 / 0.6); }
+  .nav__trigger { box-shadow: inset 0 0 0 1px rgb(6 40 120 / 0.14); background: rgb(255 255 255 / 0.4); }
   @media (hover: hover) and (pointer: fine) {
     .nav__links > a:hover, .nav__trigger:hover { color: var(--ink); background: rgb(0 0 0 / 0.04); }
   }
@@ -124,12 +115,12 @@ const spriteIcons = [...new Set(featureGroups.flatMap((g) => g.items.map((f) => 
 
   /* Mega menu: anchored under the nav, grows from the top edge. */
   .mega {
-    position: absolute; left: 0; right: 0; top: 100%;
+    position: absolute; left: 0; right: 0; top: calc(100% + 2px);
     padding: 0 var(--gutter);
     pointer-events: none;
   }
   .mega__panel {
-    max-width: 1220px; margin: 6px auto 0;
+    max-width: var(--maxw); margin: 6px auto 0;
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
     background: #fff;
     border-radius: 22px;
@@ -197,8 +188,10 @@ const spriteIcons = [...new Set(featureGroups.flatMap((g) => g.items.map((f) => 
   .nav__menu[aria-expanded='true'] .nav__burger i:last-child { top: 5px; transform: rotate(-45deg); }
 
   .sheet {
-    max-height: calc(100svh - 64px); overflow-y: auto; overscroll-behavior: contain;
-    padding: 4px var(--gutter) 24px; border-top: 1px solid var(--line); background: #fff;
+    position: absolute; left: var(--gutter); right: var(--gutter); top: 100%; margin-top: 8px;
+    max-height: calc(100svh - 100px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 4px var(--gutter) 24px; border-radius: 20px; background: #fff;
+    box-shadow: 0 30px 60px -20px rgb(0 10 40 / 0.5); pointer-events: auto;
     /* Transitions (not keyframes) so a tap mid-open reverses from where the sheet is.
        It leaves the way it came: back up and out. */
     transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-out), display 240ms allow-discrete;
@@ -232,20 +225,17 @@ const spriteIcons = [...new Set(featureGroups.flatMap((g) => g.items.map((f) => 
   @media (max-width: 940px) {
     .nav__links, .nav__account { display: none; }
     .nav__menu { display: inline-flex; }
-    .nav__in { height: 64px; }
     .nav__logo { width: 128px; margin-right: auto; }
     .mega { display: none; }
+  }
+  @media (max-width: 760px) {
+    .nav__in { gap: 12px; }
+    .sheet { left: 12px; right: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .mega__panel, .mega[data-state='open'] .mega__panel { transform: none; }
     .mega[data-state='open'][data-fresh] .mega__col { animation: none; }
     .sheet, .sheet[hidden] { transform: none; }
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .nav, .nav.is-scrolled { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  }
-  @media (prefers-contrast: more) {
-    .nav.is-scrolled, .nav.is-open { box-shadow: 0 1px 0 var(--ink-3); background: #fff; }
   }
 </style>
 

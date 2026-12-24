@@ -37,8 +37,8 @@ const steps = [
   description="Get pricing and a migration plan built around your barbershop. Booking, payments, POS, staff and an AI front desk in one system."
   noindex
 >
-  <header class="lp-nav">
-    <div class="wrap lp-nav__in">
+  <header class="bar" data-bar>
+    <div class="lp-nav__in bar__in">
       <a href="/" class="lp-nav__logo" aria-label="Barber-OS home"><img src="/img/bos-logo-ink.png" alt="" width="480" height="54" /></a>
       <div class="lp-nav__acts">
         <a class="lp-nav__link" href="#plans">Start Free Trial</a>
@@ -270,20 +270,16 @@ const steps = [
 </Base>
 
 <style>
-  /* Slim header: logo and the two actions, nothing else to wander off to. */
-  .lp-nav {
-    position: sticky; top: 0; z-index: 50;
-    background: rgb(248 248 248 / 0.78); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6);
-    box-shadow: 0 1px 0 rgb(10 10 10 / 0.06);
-  }
-  .lp-nav__in { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
-  .lp-nav__logo img { height: 20px; width: auto; display: block; }
+  /* Short header on the shared floating bar (.bar in global.css): logo and the two actions, nothing else to wander off to. */
+  .lp-nav__in { justify-content: space-between; gap: 16px; }
+  .lp-nav__logo img { width: 150px; height: auto; display: block; }
+  @media (max-width: 940px) { .lp-nav__logo img { width: 128px; } }
   .lp-nav__acts { display: flex; align-items: center; gap: 18px; }
-  .lp-nav__link { font-weight: 550; font-size: 0.9375rem; color: var(--ink-2); text-decoration: none; }
+  .lp-nav__link { font-weight: 550; font-size: 0.9375rem; color: var(--ink); text-decoration: none; }
   @media (hover: hover) and (pointer: fine) { .lp-nav__link:hover { color: var(--ink); } }
 
   /* Hero */
-  .lp-hero { position: relative; isolation: isolate; overflow: hidden; padding: clamp(48px, 6.5vw, 96px) 0 clamp(120px, 14vw, 200px); color: #fff; }
+  .lp-hero { position: relative; isolation: isolate; overflow: hidden; margin-top: calc(var(--nav-h) * -1); padding: calc(var(--nav-h) + clamp(48px, 6.5vw, 96px)) 0 clamp(120px, 14vw, 200px); color: #fff; }
   /* The dark loop dissolves into the page ground instead of ending on a hard edge. Eased stops,
      so the fade has no visible band where it starts or stops. */
   .lp-hero .lp-bg {
@@ -540,6 +536,11 @@ const steps = [
 <script>
   import { mountForms } from '../data/forms';
   mountForms();
+
+  const head = document.querySelector<HTMLElement>('[data-bar]')!;
+  const onHead = () => head.classList.toggle('is-scrolled', window.scrollY > 8);
+  onHead();
+  window.addEventListener('scroll', onHead, { passive: true });
 
   // Carry the ad's tracking parameters into the lead, so sales can see which ad it came from.
   const params = new URLSearchParams(location.search);

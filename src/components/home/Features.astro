@@ -25,9 +25,9 @@ const rows = [
     links: pick('clip-ai-communication', 'clip-ai-reporting', 'two-way-messaging'),
   },
   {
-    id: 'team', anchor: 'team', tone: 'sky', title: 'Payday Without The Spreadsheet',
-    body: 'Hourly wages, commission, chair rental and tips add up in one payroll summary. Set shifts, prices and permissions for each barber, across every shop you own.',
-    links: pick('payroll-management', 'employee-management', 'multi-location-management'),
+    id: 'store', anchor: 'store', tone: 'sky', title: 'Sell Products While You’re Cutting',
+    body: 'Open a store on your booking link for the products clients already ask about. They check out online, Barber-OS handles the fulfillment, and you can see what’s running low before the shelf is empty.',
+    links: pick('product-store', 'retail-inventory', 'gift-cards'),
   },
 ];
 
@@ -35,7 +35,7 @@ const more = [
   { slug: 'walk-in-management', shot: 'walk-in', w: 2160, h: 1215, size: 'wide', tone: 'ink', text: 'Clients check themselves in on a tablet and see the wait. You see who’s next.' },
   { slug: 'custom-branded-app', shot: 'branded-app', w: 552, h: 1120, size: 'slim', tone: 'blue', text: 'Your shop’s own app on the App Store and Google Play.' },
   { slug: 'no-show-protection', shot: 'no-show', w: 880, h: 1022, size: 'slim', tone: 'sky', text: 'Prepayment, cards on file and a cancellation policy clients agree to.' },
-  { slug: 'retail-inventory', shot: 'stock', w: 1031, h: 525, size: 'wide', tone: 'mint', text: 'Know what’s running low and reorder it before the shelf is empty.' },
+  { slug: 'payroll-management', shot: 'payroll', w: 2288, h: 1231, size: 'wide', tone: 'mint', text: 'Hourly wages, commission, chair rental and tips add up in one payroll summary.' },
   { slug: 'automations', shot: 'rebook', w: 880, h: 784, size: 'half', tone: 'royal', text: 'Rebook reminders and thank-you texts that send themselves.' },
   { slug: 'dynamic-pricing', shot: 'pricing', w: 1030, h: 727, size: 'half', tone: 'green', text: 'Charge more when chairs are full and less when they’re quiet.' },
 ].map((m) => ({ ...m, name: all.find((f) => f.slug === m.slug)!.name }));
@@ -77,10 +77,10 @@ const rest = all.filter((f) => !shown.has(f.slug));
               <img class="s-over" src={img('clip-chat')} width="840" height="1080" loading="lazy" decoding="async" alt="Clip AI rescheduling an appointment in chat and confirming it." />
             </Fragment>
           )}
-          {r.id === 'team' && (
+          {r.id === 'store' && (
             <Fragment>
-              <img class="s-main" src={img('payroll')} width="2288" height="1231" loading="lazy" decoding="async" alt="A payroll summary with earnings, deductions and totals for each barber." />
-              <img class="s-over" src={img('reward')} width="942" height="965" loading="lazy" decoding="async" alt="Commission on services and products for one barber." />
+              <img class="s-main" src={img('store')} width="1840" height="1440" loading="lazy" decoding="async" alt="A shop’s online store with a search bar, a cart and its bestselling products." />
+              <img class="s-over" src={img('store-phone')} width="600" height="1235" loading="lazy" decoding="async" alt="The same store on a client’s phone." />
             </Fragment>
           )}
         </div>
@@ -140,8 +140,8 @@ const rest = all.filter((f) => !shown.has(f.slug));
   .fr--pos .s-over { width: 30%; right: 7%; top: 21%; }
   .fr--clip .s-main { width: 56%; left: 6%; top: 9%; border-radius: 16px; }
   .fr--clip .s-over { width: 46%; right: 6%; top: 27%; }
-  .fr--team .s-main { width: 116%; left: 7%; top: 10%; }
-  .fr--team .s-over { width: 39%; right: 6%; top: 36%; }
+  .fr--store .s-main { width: 96%; left: 6%; top: 10%; }
+  .fr--store .s-over { width: 27%; right: 5%; top: 18%; }
 
   .mo { padding: clamp(72px, 9vw, 120px) 0; background: #fff; }
   .mo__h { text-align: center; }
@@ -153,12 +153,12 @@ const rest = all.filter((f) => !shown.has(f.slug));
   .mc--walk-in img { width: 86%; }
   .mc--branded-app img { width: min(64%, 250px); }
   .mc--no-show img { width: 80%; top: 32px; }
-  .mc--stock img { width: 74%; top: 50%; translate: -50% -50%; }
+  .mc--payroll img { width: 88%; }
   .mc--rebook img { width: 72%; }
   .mc--pricing img { width: 72%; }
   .mc__text { display: grid; gap: 4px; }
   .mc__text b { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
-  .mc__text span { color: var(--ink-2); max-width: 32em; }
+  .mc__text span { color: var(--ink-2); max-width: 32em; text-wrap: balance; }
   .mc:active .mc__pic img { transform: scale(0.99); }
 
   .mo__rest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 24px 48px; margin-top: clamp(56px, 7vw, 88px); }
@@ -177,13 +177,13 @@ const rest = all.filter((f) => !shown.has(f.slug));
     .fr, .fr:nth-of-type(even) { grid-template-columns: 1fr; gap: 28px; }
     .fr:nth-of-type(even) .fr__copy { order: 0; }
     .fr__stage { aspect-ratio: 1; border-radius: 22px; }
-    .fr--booking .s-main, .fr--pos .s-main, .fr--team .s-main { width: 170%; }
+    .fr--booking .s-main, .fr--pos .s-main, .fr--store .s-main { width: 136%; }
     .fr--booking .s-over { width: 38%; } .fr--pos .s-over { width: 40%; }
     .fr--clip .s-main { width: 76%; } .fr--clip .s-over { width: 62%; top: 34%; }
-    .fr--team .s-over { width: 56%; top: 38%; }
+    .fr--store .s-over { width: 36%; right: 4%; top: 22%; }
     .mc--wide, .mc--slim, .mc--half { grid-column: span 6; }
     .mc__pic { height: 300px; }
-    .mc--walk-in img { width: 120%; left: 8%; translate: 0; } .mc--stock img { width: 88%; } .mc--no-show img { width: 74%; }
+    .mc--walk-in img { width: 120%; left: 8%; translate: 0; } .mc--payroll img { width: 150%; left: 8%; translate: 0; } .mc--no-show img { width: 74%; }
     .mo__rest { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) { .mc__pic img { transition: none; } }

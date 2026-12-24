@@ -128,29 +128,7 @@ const steps = [
 </Base>
 
 <style>
-  /* The menu floats over the page: solid white at the top, clear glass once the page scrolls. */
-  .home :global(header.nav.nav) { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 14px var(--gutter) 0; pointer-events: none; }
-  .home :global(header.nav .nav__in) { max-width: var(--maxw); height: 64px; padding: 0 12px 0 24px; position: relative; isolation: isolate; border-radius: 20px; box-shadow: 0 14px 34px -16px rgb(0 10 40 / 0.4); pointer-events: auto; }
-  /* Two layers behind the links: the glass (blur, a cool white tint that keeps dark text readable
-     over the navy hero, a lit edge), and a white sheet over it that fades away on scroll. */
-  .home :global(header.nav .nav__in::before), .home :global(header.nav .nav__in::after) { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
-  .home :global(header.nav .nav__in::before) {
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.7), rgb(222 235 255 / 0.56));
-    -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
-    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.6), 0 0 0 1px rgb(6 40 120 / 0.08);
-  }
-  .home :global(header.nav .nav__in::after) { background: #fff; transition: opacity 350ms ease; }
-  .home :global(header.nav.is-scrolled .nav__in::after) { opacity: 0; }
-  .home :global(header.nav .nav__links > a), .home :global(header.nav .nav__trigger) { color: var(--ink); }
-  .home :global(header.nav .nav__trigger) { box-shadow: inset 0 0 0 1px rgb(6 40 120 / 0.14); background: rgb(255 255 255 / 0.4); }
-  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    .home :global(header.nav.is-scrolled .nav__in::after) { opacity: 1; }
-  }
-  .home :global(header.nav .mega) { top: calc(100% + 2px); }
-  .home :global(header.nav .mega__panel) { max-width: var(--maxw); }
-  .home :global(header.nav .sheet) { position: absolute; left: var(--gutter); right: var(--gutter); top: 100%; margin-top: 8px; border: 0; border-radius: 20px; max-height: calc(100svh - 100px); pointer-events: auto; box-shadow: 0 30px 60px -20px rgb(0 10 40 / 0.5); }
-
-  .top { position: relative; isolation: isolate; margin-top: -78px; padding: clamp(124px, 10.4vw, 152px) 0 clamp(48px, 5vw, 72px); color: #fff; overflow: clip; }
+  .top { position: relative; isolation: isolate; margin-top: calc(var(--nav-h) * -1); padding: clamp(124px, 10.4vw, 152px) 0 clamp(48px, 5vw, 72px); color: #fff; overflow: clip; }
   .top::before {
     content: ''; position: absolute; inset: 0; z-index: -2;
     background:
@@ -242,10 +220,7 @@ const steps = [
 
   @media (max-width: 900px) { .sw__grid, .qa__grid { grid-template-columns: 1fr; } }
   @media (max-width: 760px) {
-    .home :global(header.nav.nav) { padding: 10px 12px 0; }
-    .home :global(header.nav .sheet) { left: 12px; right: 12px; }
-    .home :global(header.nav .nav__in) { height: 58px; padding: 0 8px 0 18px; gap: 12px; }
-    .top { margin-top: -68px; padding-top: 104px; }
+    .top { padding-top: 104px; }
     .top__proof p { max-width: 12.5em; font-size: 0.9375rem; }
     .top__name { bottom: auto; top: calc(100% + 10px); }
     .top__copy .h1 { font-size: clamp(2.5rem, 11.4vw, 3.25rem); }

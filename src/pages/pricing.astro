@@ -130,7 +130,7 @@ const faq = [
 
 <style>
   .pr-hero { position: relative; isolation: isolate; padding: clamp(56px, 8vw, 104px) 0 clamp(64px, 8vw, 104px); }
-  .pr-hero__field { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--wash-top); }
+  .pr-hero__field { position: absolute; inset: calc(var(--nav-h) * -1) 0 0; z-index: -1; pointer-events: none; background: var(--wash-top); }
   .pr-hero__head > * { animation: rise 700ms var(--ease-out) both; }
   .pr-hero__head > :nth-child(2) { animation-delay: 70ms; }
   .pr-hero__head > :nth-child(3) { animation-delay: 140ms; }
@@ -147,7 +147,9 @@ const faq = [
   .mark--n { color: #a3a6ab; }
 
   /* Plan names stay pinned under the nav while the table scrolls. */
-  .cmp__head { position: sticky; top: 72px; z-index: 5; margin-bottom: 16px; }
+  .cmp__head { position: sticky; top: calc(var(--nav-h) + 8px); z-index: 5; margin-bottom: 16px; }
+  /* Once pinned, hide the rows passing between the plan names and the floating nav. */
+  .cmp__head.is-stuck::before { content: ''; position: absolute; z-index: -1; inset: calc((var(--nav-h) + 8px) * -1) 0 calc(100% - 18px); background: var(--bg); }
   .cmp__head-in {
     display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); align-items: center;
     padding: 14px 24px; border-radius: 18px;
@@ -201,7 +203,6 @@ const faq = [
     .faq { grid-template-columns: 1fr; }
   }
   @media (max-width: 700px) {
-    .cmp__head { top: 64px; }
     .cmp__head-in { grid-template-columns: minmax(0, 1fr) repeat(3, 52px); padding: 10px 12px; }
     .cmp__head-label { font-size: 0.8125rem; }
     .cmp__plan small { display: none; }
@@ -231,5 +232,5 @@ const faq = [
   const head = document.querySelector<HTMLElement>('[data-cmp-head]')!;
   const sentinel = document.createElement('div');
   head.before(sentinel);
-  new IntersectionObserver(([e]) => head.classList.toggle('is-stuck', !e.isIntersecting), { rootMargin: '-80px 0px 0px 0px' }).observe(sentinel);
+  new IntersectionObserver(([e]) => head.classList.toggle('is-stuck', !e.isIntersecting), { rootMargin: '-88px 0px 0px 0px' }).observe(sentinel);
 </script>

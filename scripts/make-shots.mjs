@@ -23,11 +23,15 @@ const shots = [
   { name: 'clip-chat', page: 'clip-ai-communication', sel: '.cc__win', w: 1360, steps: [byText('.cc button', '/reschedule/i'), 'new Promise((r) => setTimeout(r, 3500))', byText('.cc button', '/04:00 PM/')], wait: 3500 },
   { name: 'clip-text', page: 'clip-ai-communication', sel: '.tt__win', w: 1360, wait: 4000 },
   { name: 'payroll', page: 'payroll-management', sel: '.fp-hero__demo .pm-wrap', w: 1240 },
-  { name: 'reward', page: 'employee-management', sel: '.feature__stage .cx', w: 1360 },
   { name: 'no-show', page: 'no-show-protection', sel: '.feature__stage .cw', w: 1360, hide: '.cw__from' },
   { name: 'walk-in', page: 'walk-in-management', sel: '.fp-hero__demo .kd', w: 1240 },
   { name: 'branded-app', page: 'custom-branded-app', sel: '.bp__phone', w: 1360, hide: '.bp__hint' },
-  { name: 'stock', page: 'retail-inventory', sel: '.feature__stage .so-wrap', w: 1360 },
+  { name: 'store', page: 'product-store', sel: '.fp-hero__demo .ps__frame', w: 1000,
+    // Scrolled past the banner, so the products sit right under the shop's header.
+    steps: [`(() => { const b = document.querySelector('.fp-hero__demo .ps__body'); const top = (q) => b.querySelector(q).getBoundingClientRect(); b.scrollTop = 120; b.scrollTop += top('.ps__hero').bottom - top('.ps__head').bottom; })()`] },
+  { name: 'store-phone', page: 'product-store', sel: '.ps--phone .ps__frame', w: 1360,
+    // Bestsellers start at the third product, so the phone shows others than the desktop store beside it.
+    steps: [`[...document.querySelectorAll('.ps--phone .ps__rail > li')].slice(0, 2).forEach((c) => (c.style.display = 'none'))`] },
   { name: 'rebook', page: 'automations', sel: '.feature__stage .rf', w: 1360, wait: 3500, hide: '.rf__from' },
   { name: 'pricing', page: 'dynamic-pricing', sel: '.feature__stage .dt', w: 1360 },
 ];
