@@ -1,106 +1,104 @@
 ---
-// Customer stories, one at a time: who they are on the left, their video on the right. The visitor
-// moves between them; nothing advances on its own.
+// Customer stories, one at a time: a large frame from their video with the words on glass over it.
+// The visitor moves between them; nothing advances on its own.
 import Icon from '../ui/Icon.astro';
-const yt = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+// Clean frames from each video (the covers carry big lettering). `side` keeps the glass off the face.
 const stories = [
-  { id: 'Qj4Zr_AgNLI', shop: 'Royal Fadez', title: 'Real Shop, Real Results', who: 'Royal Fadez', role: 'Barbershop',
-    body: 'Hear from Royal Fadez about running the shop on Barber-OS.' },
-  { id: 'pqFbRn1Buy0', shop: 'Barberista', title: 'How Barberista Streamlined Their Entire Business', who: 'Harvey & Hadeer', role: 'Owners of Barberista',
-    body: 'Harvey calls the system “modern.” Hadeer calls it “different,” because it’s built specifically for the barbering industry.' },
-  { id: 'BoarpYocDMc', shop: 'Zoblends', title: 'How Zoblends Stays Fully Booked', who: 'Enzo Fungo', role: 'Solo barber, Zoblends',
-    body: 'Self-scheduling, faster checkouts on busy days, and the one feature he “can’t live without.”' },
-];
+  { id: 'Qj4Zr_AgNLI', shop: 'Royal Fadez', frame: 'maxres2', side: 'left', title: 'Real Results', who: 'Royal Fadez',
+    body: 'Running the shop on Barber-OS.' },
+  { id: 'pqFbRn1Buy0', shop: 'Barberista', frame: 'maxres3', side: 'right', title: 'Built For Barbers', who: 'Harvey & Hadeer, Barberista',
+    body: 'Harvey: “modern.” Hadeer: “different.”' },
+  { id: 'BoarpYocDMc', shop: 'Zoblends', frame: 'maxres2', side: 'left', title: 'Fully Booked', who: 'Enzo Fungo, Zoblends',
+    body: 'Faster checkouts on busy days.' },
+].map((s) => ({ ...s, img: `https://i.ytimg.com/vi/${s.id}/${s.frame}.jpg` }));
 ---
 
 <section class="st" id="stories" data-stories aria-label="Customer stories">
-  <div class="st__back" aria-hidden="true">{stories.map((s, i) => <img src={yt(s.id)} alt="" loading="lazy" decoding="async" class:list={{ on: i === 0 }} data-back />)}</div>
+  <div class="st__back" aria-hidden="true">{stories.map((s, i) => <img src={s.img} alt="" loading="lazy" decoding="async" class:list={{ on: i === 0 }} data-back />)}</div>
   <div class="wrap">
     <div class="st__slides">
       {stories.map((s, i) => (
-        <article class:list={['st__slide', { on: i === 0 }]} data-slide inert={i !== 0}>
-          <div class="st__copy">
-            <h2 class="h2">{s.title}</h2>
-            <p class="st__body">{s.body}</p>
-            <p class="st__who"><b>{s.who}</b><span>{s.role}</span></p>
-            <button type="button" class="btn st__watch" data-play><Icon name="play" size={16} fill />Watch Their Story</button>
+        <article class:list={['st__slide', `st__slide--${s.side}`, { on: i === 0 }]} data-slide inert={i !== 0}>
+          <div class="st__video" data-video={s.id} data-title={`${s.shop}: ${s.title}`}>
+            <img src={s.img} alt={s.who} width="1280" height="720" loading="lazy" decoding="async" />
           </div>
-          <div class="st__video" data-video={s.id} data-title={s.title}>
-            <img src={yt(s.id)} alt={`${s.who}, ${s.role}`} width="1280" height="720" loading="lazy" decoding="async" />
-            <button type="button" class="st__play" data-play aria-label={`Play video: ${s.title}`}><Icon name="play" size={26} fill /></button>
+          <div class="pane st__copy">
+            <h2>{s.title}</h2>
+            <p class="st__body">{s.body}</p>
+            <p class="st__who">{s.who}</p>
+            <button type="button" class="btn st__watch" data-play><Icon name="play" size={14} fill />Watch Story</button>
           </div>
         </article>
       ))}
     </div>
     <div class="st__nav">
+      <button type="button" class="st__arrow" data-step="-1" aria-label="Previous story"><Icon name="chevronLeft" size={20} /></button>
       <div class="st__tabs">
         {stories.map((s, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-go={i}>{s.shop}</button>)}
       </div>
-      <button type="button" class="st__arrow" data-step="-1" aria-label="Previous story"><Icon name="chevronLeft" size={20} /></button>
       <button type="button" class="st__arrow" data-step="1" aria-label="Next story"><Icon name="chevronRight" size={20} /></button>
     </div>
   </div>
 </section>
 
 <style>
-  .st { position: relative; isolation: isolate; overflow: hidden; padding: clamp(72px, 9vw, 128px) 0 clamp(48px, 5vw, 72px); background: #06101f; color: #fff; }
+  .st { position: relative; isolation: isolate; overflow: hidden; padding: clamp(56px, 6vw, 88px) 0 clamp(48px, 5vw, 72px); background: #06101f; color: #fff; }
   /* The current video's own colours, thrown out of focus, light the whole section. */
   .st__back { position: absolute; inset: 0 -80px -80px; z-index: -1; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
-  .st__back img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: blur(60px) saturate(1.5) brightness(0.42); transition: opacity 700ms ease; }
+  .st__back img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: blur(60px) saturate(1.5) brightness(0.55); transition: opacity 700ms ease; }
   .st__back img.on { opacity: 1; }
-  .st__back::after { content: ''; position: absolute; inset: 0; background: rgb(4 10 22 / 0.45); }
+  .st__back::after { content: ''; position: absolute; inset: 0; background: rgb(4 10 22 / 0.4); }
 
   .st__slides { display: grid; }
   .st__slide {
-    grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(32px, 5vw, 72px); align-items: center;
-    opacity: 0; visibility: hidden; transform: translateX(24px);
-    transition: opacity 260ms ease, transform 420ms var(--ease-out), visibility 0s 260ms;
+    grid-area: 1 / 1; position: relative; min-width: 0;
+    opacity: 0; visibility: hidden; transition: opacity 300ms ease, visibility 0s 300ms;
   }
-  .st__slide.on { opacity: 1; visibility: visible; transform: none; transition: opacity 420ms ease 120ms, transform 520ms var(--ease-out) 120ms, visibility 0s 120ms; }
-  .st__copy { display: grid; gap: 20px; justify-items: start; }
-  .st__copy .h2 { font-size: clamp(2rem, 3.4vw, 3rem); }
-  .st__body { font-size: 1.125rem; color: rgb(255 255 255 / 0.82); }
-  .st__who { display: grid; }
-  .st__who b { font-weight: 600; }
-  .st__who span { font-size: 0.9375rem; color: rgb(255 255 255 / 0.7); }
-  .st__watch { background: #fff; color: var(--ink); margin-top: 4px; }
-  .st__watch svg { width: 14px; height: 14px; }
-
-  .st__video { position: relative; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #000; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.7); }
+  .st__slide.on { opacity: 1; visibility: visible; transition: opacity 420ms ease, visibility 0s; }
+  .st__video { position: relative; height: clamp(440px, calc(100svh - 230px), 660px); border-radius: 32px; overflow: hidden; background: #000; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.7); }
   .st__video img, .st__video :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
-  .st__play {
-    position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 84px; height: 84px; border: 0; border-radius: 50%;
-    display: grid; place-items: center; background: #fff; color: var(--blue); box-shadow: 0 14px 40px rgb(0 0 0 / 0.4); transition: transform 200ms var(--ease-out);
-  }
-  .st__play svg { margin-left: 4px; }
-  .st__play:active { transform: scale(0.96); }
+  .st__video img { transform: scale(1.05); transition: transform 1400ms var(--ease-out); }
+  .on .st__video img { transform: none; }
 
-  .st__nav { display: flex; align-items: center; gap: 10px; margin-top: clamp(32px, 4vw, 56px); }
-  .st__tabs { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-right: 14px; }
-  .st__tabs button {
-    position: relative; min-height: 44px; padding: 14px 0 0; border: 0; background: none; text-align: left; font-size: 0.9375rem; font-weight: 550;
-    color: rgb(255 255 255 / 0.68); transition: color 160ms ease;
-  }
-  .st__tabs button::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 3px; background: rgb(255 255 255 / 0.22); transition: background-color 200ms ease; }
-  .st__tabs button[aria-pressed='true'] { color: #fff; }
-  .st__tabs button[aria-pressed='true']::before { background: #fff; }
-  .st__arrow { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgb(255 255 255 / 0.14); color: #fff; transition: background-color 160ms ease, transform 160ms var(--ease-out); }
+  .st__copy { position: absolute; left: 28px; bottom: 28px; width: min(400px, calc(100% - 56px)); display: grid; gap: 12px; justify-items: start; padding: 32px; border-radius: 24px; transform: translateY(20px); transition: transform 600ms var(--ease-out), opacity 260ms ease, visibility 0s; }
+  .st__slide--right .st__copy { left: auto; right: 28px; }
+  .on .st__copy { transform: none; }
+  .st__copy h2 { font-size: clamp(2.25rem, 4.2vw, 3.25rem); font-weight: 650; letter-spacing: -0.045em; line-height: 1; }
+  .st__body { font-size: 1.125rem; line-height: 1.45; color: #23272f; }
+  .st__who { font-size: 0.9375rem; font-weight: 600; }
+  .st__watch { margin-top: 10px; }
+  .st__watch svg { width: 14px; height: 14px; }
+  /* Once the video plays, the glass gets out of its way. */
+  .st__slide:has(:global(iframe)) .st__copy { opacity: 0; visibility: hidden; transform: translateY(20px); transition: transform 400ms var(--ease-out), opacity 260ms ease, visibility 0s 260ms; }
+
+  .st__nav { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 20px; }
+  .st__tabs { display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgb(255 255 255 / 0.14); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.22); }
+  .st__tabs button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: none; color: #fff; font-size: 0.9375rem; font-weight: 550; white-space: nowrap; transition: background-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out); }
+  .st__tabs button:active { transform: scale(0.97); }
+  .st__tabs button[aria-pressed='true'] { background: #fff; color: var(--ink); }
+  .st__arrow { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgb(255 255 255 / 0.14); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.22); color: #fff; transition: background-color 160ms ease, transform 160ms var(--ease-out); }
   .st__arrow:active { transform: scale(0.95); }
-  .st :focus-visible { outline-color: #fff; }
+  .st__nav :focus-visible { outline-color: #fff; border-radius: 999px; }
   @media (hover: hover) and (pointer: fine) {
-    .st__play:hover { transform: scale(1.06); }
-    .st__watch:hover { background: #e8f0ff; }
-    .st__tabs button:hover { color: #fff; }
-    .st__arrow:hover { background: rgb(255 255 255 / 0.26); }
+    .st__tabs button[aria-pressed='false']:hover, .st__arrow:hover { background: rgb(255 255 255 / 0.2); }
   }
-  @media (max-width: 900px) {
-    .st__slide { grid-template-columns: 1fr; gap: 28px; align-items: start; align-content: start; }
-    .st__video { order: -1; }
-    .st__play { width: 64px; height: 64px; }
+  /* Tablet: the frame keeps its shape, so the face stays clear of the glass. */
+  @media (max-width: 1000px) {
+    .st__video { height: auto; aspect-ratio: 16 / 10; }
+    .st__copy { left: 20px; bottom: 20px; width: 300px; padding: 24px; }
+    .st__slide--right .st__copy { right: 20px; }
+  }
+  /* Narrow: the whole frame shows, and the glass overlaps its lower edge. */
+  @media (max-width: 760px) {
+    .st__video { height: auto; aspect-ratio: 16 / 9; border-radius: 22px; }
+    .st__copy, .st__slide--right .st__copy { background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(236 245 255 / 0.86)); position: relative; left: auto; right: auto; bottom: auto; width: auto; margin: -22px 12px 0; padding: 22px; border-radius: 20px; gap: 8px; }
+    .st__slide:has(:global(iframe)) .st__copy { opacity: 1; visibility: visible; transform: translateY(36px); }
+    .st__slide:has(:global(iframe)) .st__watch { display: none; }
+    .st__nav { margin-top: 44px; }
     .st__arrow { display: none; }
-    .st__tabs { margin-right: 0; }
+    .st__tabs button { padding: 0 16px; }
   }
-  @media (prefers-reduced-motion: reduce) { .st__slide, .st__slide.on { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .st__copy, .st__video img { transform: none !important; } }
 </style>
 
 <script>
