@@ -3,23 +3,23 @@ import { SIGNUP } from './site';
 export type PlanId = 'free' | 'solo' | 'elite';
 export type Plan = {
   id: PlanId; name: string; short: string; note: string; price: string;
-  who: string; cta: string; href: string; lead?: boolean; highlights: string[];
+  who: string; brief: string; cta: string; href: string; lead?: boolean; highlights: string[];
 };
 
 export const plans: Record<PlanId, Plan> = {
   free: {
     id: 'free', name: 'Online Booking Plan', short: 'Free Plan', note: 'Free Forever', price: '$0',
-    who: 'Core online booking and scheduling for barbers.', cta: 'Start For Free', href: SIGNUP.free,
+    who: 'Core online booking and scheduling for barbers.', brief: 'Booking for any barber.', cta: 'Start For Free', href: SIGNUP.free,
     highlights: ['Online booking and calendar', 'Client management', 'Appointment reminders', 'Branded landing page'],
   },
   solo: {
     id: 'solo', name: 'Solo Plan', short: 'Solo Plan', note: '7-Day Free Trial', price: '$29',
-    who: 'For single operators who rent chairs or have their own studio.', cta: 'Get Started', href: SIGNUP.solo,
+    who: 'For single operators who rent chairs or have their own studio.', brief: 'For one chair or a studio.', cta: 'Get Started', href: SIGNUP.solo,
     highlights: ['Everything in Free', 'POS and integrated payments', 'No-show protection', 'Marketing, reviews and gift cards'],
   },
   elite: {
     id: 'elite', name: 'Elite Plan (Shop)', short: 'Elite Plan', note: '7-Day Free Trial', price: '$89',
-    who: 'For barbershop and salon owners managing a team.', cta: 'Get Started', href: SIGNUP.elite, lead: true,
+    who: 'For barbershop and salon owners managing a team.', brief: 'For shops with a team.', cta: 'Get Started', href: SIGNUP.elite, lead: true,
     highlights: ['Everything in Solo', 'Payroll, pay runs and tip splitting', 'Commissions and login permissions', 'Multi-location management'],
   },
 };

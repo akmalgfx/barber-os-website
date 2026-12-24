@@ -1,6 +1,7 @@
 ---
-// Feature highlights as still pictures, cropped large on fields of colour. The pictures are captured
-// from the working demos on each feature page (`npm run shots`), where visitors can try them.
+// Feature highlights. The four main ones are a deck of lit panels: each slides up over the last as the
+// page scrolls. The words sit on the navbar's glass, which frosts the product picture behind it.
+// The pictures are captured from the working demos on each feature page (`npm run shots`).
 import Icon from '../ui/Icon.astro';
 import { featureGroups, featureHref } from '../../data/features';
 
@@ -10,34 +11,42 @@ const img = (n: string) => `/img/home/${n}.webp`;
 
 const rows = [
   {
-    id: 'booking', anchor: 'booking', tone: 'blue', title: 'Clients Book Themselves, Day Or Night',
-    body: 'Share one link and clients pick the service, the barber and the time. Put a Book Online button on your Google profile and they can book straight from search.',
+    id: 'booking', anchor: 'booking', lit: 'blue', title: 'Book 24/7',
+    body: 'Clients pick the barber and time.',
     links: pick('online-booking', 'google-booking', 'appointment-reminders'),
+    main: { shot: 'booking-page', w: 2240, h: 1320, alt: 'A shop’s online booking page with services, prices, a map and opening hours.' },
+    over: { shot: 'checkout-phone', w: 599, h: 1436, alt: 'The same booking on a client’s phone, at the confirm step.' },
   },
   {
-    id: 'pos', anchor: 'payments', tone: 'green', title: 'Checkout In Seconds, Tips Included',
-    body: 'Ring up the cut, the beard trim and the pomade in one sale. Take tap, chip, swipe or a card on file, online and in person, from 2.2% + $0.20 per payment.',
+    id: 'pos', anchor: 'payments', lit: 'green', title: 'Fast Checkout',
+    body: 'Cuts, products and tips in one sale.',
     links: pick('point-of-sale', 'integrated-payments', 'tip-splitting'),
+    main: { shot: 'pos', w: 2288, h: 1154, alt: 'The point of sale with services, products and an open sale.' },
+    over: { shot: 'terminal', w: 500, h: 1040, alt: 'The card terminal asking for a tip.' },
   },
   {
-    id: 'clip', anchor: 'clip-ai', tone: 'royal', title: 'A Front Desk That Never Clocks Out',
-    body: 'Clip AI answers clients by chat and text, then books and reschedules for them. Ask it how much you made last week and it tells you that too.',
+    id: 'clip', anchor: 'clip-ai', lit: 'royal', title: 'AI Front Desk',
+    body: 'Replies, books and reschedules.',
     links: pick('clip-ai-communication', 'clip-ai-reporting', 'two-way-messaging'),
+    main: { shot: 'clip-text', w: 960, h: 879, alt: 'Clip AI replying to a client’s text about moving an appointment.' },
+    over: { shot: 'clip-chat', w: 840, h: 1080, alt: 'Clip AI rescheduling an appointment in chat and confirming it.' },
   },
   {
-    id: 'store', anchor: 'store', tone: 'sky', title: 'Sell Products While You’re Cutting',
-    body: 'Open a store on your booking link for the products clients already ask about. They check out online, Barber-OS handles the fulfillment, and you can see what’s running low before the shelf is empty.',
+    id: 'store', anchor: 'store', lit: 'sky', title: 'Sell Online',
+    body: 'Your store. We handle fulfillment.',
     links: pick('product-store', 'retail-inventory', 'gift-cards'),
+    main: { shot: 'store', w: 1840, h: 1440, alt: 'A shop’s online store with a search bar, a cart and its bestselling products.' },
+    over: { shot: 'store-phone', w: 600, h: 1235, alt: 'The same store on a client’s phone.' },
   },
 ];
 
 const more = [
-  { slug: 'walk-in-management', shot: 'walk-in', w: 2160, h: 1215, size: 'wide', tone: 'ink', text: 'Clients check themselves in on a tablet and see the wait. You see who’s next.' },
-  { slug: 'custom-branded-app', shot: 'branded-app', w: 552, h: 1120, size: 'slim', tone: 'blue', text: 'Your shop’s own app on the App Store and Google Play.' },
-  { slug: 'no-show-protection', shot: 'no-show', w: 880, h: 1022, size: 'slim', tone: 'sky', text: 'Prepayment, cards on file and a cancellation policy clients agree to.' },
-  { slug: 'payroll-management', shot: 'payroll', w: 2288, h: 1231, size: 'wide', tone: 'mint', text: 'Hourly wages, commission, chair rental and tips add up in one payroll summary.' },
-  { slug: 'automations', shot: 'rebook', w: 880, h: 784, size: 'half', tone: 'royal', text: 'Rebook reminders and thank-you texts that send themselves.' },
-  { slug: 'dynamic-pricing', shot: 'pricing', w: 1030, h: 727, size: 'half', tone: 'green', text: 'Charge more when chairs are full and less when they’re quiet.' },
+  { slug: 'walk-in-management', shot: 'walk-in', w: 2160, h: 1215, size: 'wide', lit: 'ink', text: 'See who’s next.' },
+  { slug: 'custom-branded-app', shot: 'branded-app', w: 552, h: 1120, size: 'slim', lit: 'blue', text: 'Your shop in the app stores.' },
+  { slug: 'no-show-protection', shot: 'no-show', w: 880, h: 1022, size: 'slim', lit: 'sky', text: 'Cards on file, clear policy.' },
+  { slug: 'payroll-management', shot: 'payroll', w: 2288, h: 1231, size: 'wide', lit: 'mint', text: 'Wages, commission and tips.' },
+  { slug: 'automations', shot: 'rebook', w: 880, h: 784, size: 'half', lit: 'royal', text: 'Texts that send themselves.' },
+  { slug: 'dynamic-pricing', shot: 'pricing', w: 1030, h: 727, size: 'half', lit: 'green', text: 'Charge more when chairs are full.' },
 ].map((m) => ({ ...m, name: all.find((f) => f.slug === m.slug)!.name }));
 
 const shown = new Set([...rows.flatMap((r) => r.links.map((l) => l.slug)), ...more.map((m) => m.slug)]);
@@ -46,145 +55,181 @@ const rest = all.filter((f) => !shown.has(f.slug));
 
 <section class="ft" id="features">
   <div class="wrap">
-    <div class="ft__head" data-reveal>
-      <h2 class="h2">Everything Your Shop Does, In One Place</h2>
-      <p class="lede">From the first booking to the last sale of the day.</p>
-    </div>
+    <h2 class="h2 h2--xl ft__h" data-reveal>All In One Place</h2>
 
-    {rows.map((r) => (
-      <article class:list={['fr', `fr--${r.id}`]} id={r.anchor} data-reveal>
-        <div class="fr__copy">
-          <h3>{r.title}</h3>
-          <p>{r.body}</p>
-          <ul>{r.links.map((l) => <li><a href={featureHref(l.slug)}>{l.name}<Icon name="arrowRight" size={15} /></a></li>)}</ul>
-        </div>
-        <div class:list={['fr__stage', `tone-${r.tone}`]}>
-          {r.id === 'booking' && (
-            <Fragment>
-              <img class="s-main" src={img('booking-page')} width="2240" height="1320" loading="lazy" decoding="async" alt="A shop’s online booking page with services, prices, a map and opening hours." />
-              <img class="s-over" src={img('checkout-phone')} width="599" height="1436" loading="lazy" decoding="async" alt="The same booking on a client’s phone, at the confirm step." />
-            </Fragment>
-          )}
-          {r.id === 'pos' && (
-            <Fragment>
-              <img class="s-main" src={img('pos')} width="2288" height="1154" loading="lazy" decoding="async" alt="The point of sale with services, products and an open sale." />
-              <img class="s-over" src={img('terminal')} width="500" height="1040" loading="lazy" decoding="async" alt="The card terminal asking for a tip." />
-            </Fragment>
-          )}
-          {r.id === 'clip' && (
-            <Fragment>
-              <img class="s-main" src={img('clip-text')} width="960" height="879" loading="lazy" decoding="async" alt="Clip AI replying to a client’s text about moving an appointment." />
-              <img class="s-over" src={img('clip-chat')} width="840" height="1080" loading="lazy" decoding="async" alt="Clip AI rescheduling an appointment in chat and confirming it." />
-            </Fragment>
-          )}
-          {r.id === 'store' && (
-            <Fragment>
-              <img class="s-main" src={img('store')} width="1840" height="1440" loading="lazy" decoding="async" alt="A shop’s online store with a search bar, a cart and its bestselling products." />
-              <img class="s-over" src={img('store-phone')} width="600" height="1235" loading="lazy" decoding="async" alt="The same store on a client’s phone." />
-            </Fragment>
-          )}
-        </div>
-      </article>
-    ))}
+    <div class="deck" data-deck>
+      {rows.map((r, i) => (
+        <Fragment>
+          <span class="deck__at" id={r.anchor} data-at></span>
+          <article class:list={['fr', `fr--${r.id}`, { 'fr--flip': i % 2 }]} style={`--i:${i}`} data-reveal>
+            <div class:list={['fr__card', 'lit', `lit--${r.lit}`]}>
+              <span class="screen fr__main"><img src={img(r.main.shot)} width={r.main.w} height={r.main.h} loading="lazy" decoding="async" alt={r.main.alt} /></span>
+              <span class:list={['fr__over', { screen: r.id === 'clip' }]}><img src={img(r.over.shot)} width={r.over.w} height={r.over.h} loading="lazy" decoding="async" alt={r.over.alt} /></span>
+              <div class="pane fr__copy">
+                <h3>{r.title}</h3>
+                <p>{r.body}</p>
+                <ul>{r.links.map((l) => <li><a href={featureHref(l.slug)}>{l.name}</a></li>)}</ul>
+              </div>
+            </div>
+          </article>
+        </Fragment>
+      ))}
+    </div>
   </div>
 </section>
 
 <section class="mo" aria-labelledby="more-h">
   <div class="wrap">
-    <h2 class="h2 mo__h" id="more-h" data-reveal>And Everything Around It</h2>
+    <h2 class="h2 h2--xl ft__h" id="more-h" data-reveal>And More</h2>
     <div class="mo__grid">
       {more.map((m) => (
-        <a class:list={['mc', `mc--${m.size}`, `mc--${m.shot}`]} href={featureHref(m.slug)} data-reveal>
-          <span class:list={['mc__pic', `tone-${m.tone}`]}><img src={img(m.shot)} width={m.w} height={m.h} loading="lazy" decoding="async" alt="" /></span>
-          <span class="mc__text"><b>{m.name}</b><span>{m.text}</span></span>
+        <a class:list={['mc', 'lit', `lit--${m.lit}`, `mc--${m.size}`, `mc--${m.shot}`]} href={featureHref(m.slug)} data-reveal>
+          <img src={img(m.shot)} width={m.w} height={m.h} loading="lazy" decoding="async" alt="" />
+          <span class="pane mc__text"><span><b>{m.name}</b><span>{m.text}</span></span><Icon name="arrowRight" size={18} /></span>
         </a>
       ))}
     </div>
-    <div class="mo__rest" data-reveal>
-      <p>Also included in Barber-OS</p>
+    <div class="mo__rest lit lit--royal" data-reveal>
+      <h3>Also Included</h3>
       <ul>{rest.map((f) => <li><a href={featureHref(f.slug)}>{f.name}</a></li>)}</ul>
     </div>
   </div>
 </section>
 
 <style>
-  .tone-blue { background: #126dfb; }
-  .tone-green { background: #00513c; }
-  .tone-royal { background: #14339c; }
-  .tone-sky { background: #bfe0ff; }
-  .tone-mint { background: #bfeadb; }
-  .tone-ink { background: #0b1a33; }
+  /* A glass rim around a screen, as in the hero. */
+  .screen { padding: 6px; border-radius: 20px; background: linear-gradient(135deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.16) 32%, rgb(255 255 255 / 0.3) 62%, rgb(255 255 255 / 0.5)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45), 0 40px 80px -36px rgb(0 8 36 / 0.75); }
+  .screen img { border-radius: 14px; }
 
-  .ft { padding: clamp(80px, 10vw, 144px) 0 clamp(72px, 9vw, 120px); background: var(--bg); }
-  .ft__head { display: grid; justify-items: center; gap: 16px; text-align: center; }
+  .ft { padding: clamp(72px, 8vw, 112px) 0 clamp(56px, 6vw, 80px); background: var(--bg); }
+  .ft__h { text-align: center; margin-bottom: clamp(32px, 4vw, 56px); }
 
-  .fr { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(36px, 6vw, 88px); align-items: center; margin-top: clamp(64px, 8vw, 112px); }
-  .fr:nth-of-type(even) .fr__copy { order: 2; }
-  .fr:nth-of-type(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
-  .fr { scroll-margin-top: 130px; }
-  .fr__copy { display: grid; gap: 18px; }
-  .fr__copy h3 { font-size: clamp(1.75rem, 2.9vw, 2.5rem); font-weight: 650; letter-spacing: -0.035em; line-height: 1.08; }
-  .fr__copy p { font-size: 1.125rem; color: var(--ink-2); }
-  .fr__copy ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; }
-  .fr__copy a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: var(--blue); font-weight: 550; text-decoration: none; }
-  .fr__copy a :global(svg) { transition: transform 200ms var(--ease-out); }
+  /* ---- The deck ---- */
+  .deck { --top: calc(var(--nav-h) + 14px); --h: clamp(480px, calc(100svh - 160px), 640px); }
+  .deck__at { display: block; }
+  .fr { position: sticky; top: calc(var(--top) + var(--i) * 12px); margin-bottom: 28px; }
+  .fr:last-child { margin-bottom: 0; }
+  .fr__card { height: var(--h); border-radius: 32px; transform: scale(calc(1 - var(--under, 0) * 0.035)); transform-origin: 50% 0; }
+  /* Cards under the top one fall into shade. */
+  .fr__card::after { content: ''; position: absolute; inset: 0; z-index: 5; border-radius: inherit; background: #04123a; opacity: calc(var(--under, 0) * 0.22); pointer-events: none; }
+  .fr__main, .fr__over { position: absolute; display: block; }
+  .fr__card img { width: 100%; height: auto; }
+  .fr__over:not(.screen) { filter: drop-shadow(0 28px 36px rgb(0 8 36 / 0.5)); }
 
-  .fr__stage { position: relative; aspect-ratio: 7 / 5; border-radius: 28px; overflow: hidden; }
-  .fr__stage img { position: absolute; height: auto; max-width: none; }
-  .s-main { border-radius: 12px; box-shadow: 0 24px 60px -24px rgb(0 10 40 / 0.5); }
-  .s-over { filter: drop-shadow(0 24px 30px rgb(0 10 40 / 0.38)); }
-  .fr--booking .s-main { width: 112%; left: 7%; top: 10%; }
-  .fr--booking .s-over { width: 29%; right: 7%; top: 17%; }
-  .fr--pos .s-main { width: 118%; right: 7%; top: 11%; }
-  .fr--pos .s-main { right: auto; left: 7%; }
-  .fr--pos .s-over { width: 30%; right: 7%; top: 21%; }
-  .fr--clip .s-main { width: 56%; left: 6%; top: 9%; border-radius: 16px; }
-  .fr--clip .s-over { width: 46%; right: 6%; top: 27%; }
-  .fr--store .s-main { width: 96%; left: 6%; top: 10%; }
-  .fr--store .s-over { width: 27%; right: 5%; top: 18%; }
+  .fr__copy { position: absolute; z-index: 2; left: 28px; bottom: 28px; width: min(420px, calc(100% - 56px)); display: grid; gap: 12px; padding: 32px; border-radius: 24px; }
+  .fr--flip .fr__copy { left: auto; right: 28px; }
+  .fr__copy h3 { font-size: clamp(2.25rem, 4.2vw, 3.25rem); font-weight: 650; letter-spacing: -0.045em; line-height: 1; }
+  .fr__copy p { font-size: 1.125rem; line-height: 1.45; color: #23272f; }
+  .fr__copy ul, .mo__rest ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .fr__copy ul { margin-top: 12px; }
+  .fr__copy a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 99px; background: rgb(255 255 255 / 0.72); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8); font-size: 0.9375rem; font-weight: 550; text-decoration: none; transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out); }
+  .fr__copy a:active, .mo__rest a:active { transform: scale(0.97); }
 
-  .mo { padding: clamp(72px, 9vw, 120px) 0; background: #fff; }
-  .mo__h { text-align: center; }
-  .mo__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(32px, 3.4vw, 48px) 20px; margin-top: clamp(40px, 5vw, 64px); }
-  .mc { display: grid; gap: 18px; align-content: start; text-decoration: none; }
+  .fr--booking .fr__main { left: 22%; top: 9%; width: 84%; }
+  .fr--booking .fr__over { right: 6%; top: 15%; width: 23%; }
+  .fr--pos .fr__main { left: 4%; top: 9%; width: 88%; }
+  .fr--pos .fr__over { left: 36%; top: 20%; width: 24%; }
+  .fr--clip .fr__main { left: 23%; top: 8%; width: 45%; }
+  .fr--clip .fr__over { right: 5%; top: 16%; width: 37%; }
+  .fr--store .fr__main { left: 4%; top: 9%; width: 78%; }
+  .fr--store .fr__over { left: 38%; top: 17%; width: 23%; }
+
+  /* The product settles in after its panel, the second screen last. */
+  .fr__main, .fr__over, .fr__copy { transition: transform 900ms var(--ease-out), opacity 600ms var(--ease-out); }
+  :global(.js) .fr:not(.is-in) .fr__main { transform: translateY(48px); }
+  :global(.js) .fr:not(.is-in) .fr__over { transform: translateY(120px); }
+  :global(.js) .fr:not(.is-in) .fr__copy { transform: translateY(28px); }
+  .fr__main { transition-delay: 80ms; } .fr__over { transition-delay: 160ms; }
+
+  /* ---- And more ---- */
+  .mo { padding: clamp(56px, 6vw, 80px) 0 clamp(40px, 5vw, 64px); background: var(--bg); }
+  .mo__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+  .mc { display: block; height: clamp(380px, 34vw, 440px); border-radius: 28px; text-decoration: none; }
   .mc--wide { grid-column: span 4; } .mc--slim { grid-column: span 2; } .mc--half { grid-column: span 3; }
-  .mc__pic { position: relative; display: block; height: clamp(260px, 30vw, 400px); border-radius: 24px; overflow: hidden; }
-  .mc__pic img { position: absolute; left: 50%; top: 40px; translate: -50% 0; height: auto; max-width: none; filter: drop-shadow(0 20px 30px rgb(0 10 40 / 0.3)); transition: transform 500ms var(--ease-out); }
-  .mc--walk-in img { width: 86%; }
-  .mc--branded-app img { width: min(64%, 250px); }
-  .mc--no-show img { width: 80%; top: 32px; }
-  .mc--payroll img { width: 88%; }
-  .mc--rebook img { width: 72%; }
-  .mc--pricing img { width: 72%; }
-  .mc__text { display: grid; gap: 4px; }
-  .mc__text b { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
-  .mc__text span { color: var(--ink-2); max-width: 32em; text-wrap: balance; }
-  .mc:active .mc__pic img { transform: scale(0.99); }
+  .mc > img { position: absolute; left: 50%; top: 32px; translate: -50% 0; height: auto; max-width: none; filter: drop-shadow(0 20px 30px rgb(0 10 40 / 0.35)); transition: transform 500ms var(--ease-out); }
+  .mc--walk-in > img { width: 84%; }
+  .mc--branded-app > img { width: min(66%, 250px); }
+  .mc--no-show > img { width: 82%; }
+  .mc--payroll > img { width: 86%; }
+  .mc--rebook > img { width: 70%; }
+  .mc--pricing > img { width: 74%; }
+  .mc__text { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 18px; line-height: 1.35; }
+  .mc__text > span { display: grid; gap: 2px; }
+  .mc__text b { font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; }
+  .mc__text span span { font-size: 0.9688rem; color: #23272f; }
+  .mc__text :global(svg) { flex: none; transition: transform 220ms var(--ease-out); }
+  .mc:active > img { transform: scale(0.99); }
 
-  .mo__rest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 24px 48px; margin-top: clamp(56px, 7vw, 88px); }
-  .mo__rest p { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
-  .mo__rest ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-  .mo__rest a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 99px; background: #eef2f8; font-size: 0.975rem; font-weight: 500; text-decoration: none; transition: background-color 150ms ease, color 150ms ease; }
+  .mo__rest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 20px 48px; align-items: center; margin-top: 20px; padding: clamp(24px, 3vw, 40px); border-radius: 28px; color: #fff; }
+  .mo__rest h3 { font-size: 1.625rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; }
+  .mo__rest a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 99px; background: rgb(255 255 255 / 0.13); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.25); font-size: 0.975rem; font-weight: 500; text-decoration: none; transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out); }
+  .mo__rest :focus-visible { outline-color: #fff; }
 
   @media (hover: hover) and (pointer: fine) {
-    .fr__copy a:hover :global(svg) { transform: translateX(3px); }
-    .fr__copy a:hover { text-decoration: underline; }
-    .mc:hover .mc__pic img { transform: translateY(-8px); }
-    .mc:hover b { color: var(--blue); }
-    .mo__rest a:hover { background: var(--blue); color: #fff; }
+    .fr__copy a:hover { background: var(--blue); color: #fff; }
+    .mc:hover > img { transform: translateY(-10px); }
+    .mc:hover .mc__text :global(svg) { transform: translateX(4px); }
+    .mo__rest a:hover { background: #fff; color: var(--ink); }
   }
   @media (max-width: 900px) {
-    .fr, .fr:nth-of-type(even) { grid-template-columns: 1fr; gap: 28px; }
-    .fr:nth-of-type(even) .fr__copy { order: 0; }
-    .fr__stage { aspect-ratio: 1; border-radius: 22px; }
-    .fr--booking .s-main, .fr--pos .s-main, .fr--store .s-main { width: 136%; }
-    .fr--booking .s-over { width: 38%; } .fr--pos .s-over { width: 40%; }
-    .fr--clip .s-main { width: 76%; } .fr--clip .s-over { width: 62%; top: 34%; }
-    .fr--store .s-over { width: 36%; right: 4%; top: 22%; }
+    .deck { --h: clamp(500px, calc(100svh - 130px), 620px); }
+    .fr { top: calc(var(--top) + var(--i) * 8px); margin-bottom: 20px; }
+    .fr__card { border-radius: 26px; }
+    .fr__copy, .fr--flip .fr__copy { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 22px; border-radius: 20px; gap: 8px; }
+    .fr__copy p { font-size: 1.0625rem; }
+    .fr__copy ul { gap: 6px; margin-top: 8px; }
+    .fr__copy a { padding: 0 12px; font-size: 0.875rem; }
+    .fr--booking .fr__main { left: 6%; top: 6%; width: 150%; }
+    .fr--booking .fr__over { right: 6%; top: 12%; width: min(46%, 240px); }
+    .fr--pos .fr__main { left: 6%; top: 6%; width: 160%; }
+    .fr--pos .fr__over { left: auto; right: 7%; top: 12%; width: min(46%, 240px); }
+    .fr--clip .fr__main { left: 5%; top: 5%; width: 78%; }
+    .fr--clip .fr__over { right: 5%; top: 17%; width: min(72%, 380px); }
+    .fr--store .fr__main { left: 6%; top: 6%; width: 150%; }
+    .fr--store .fr__over { left: auto; right: 7%; top: 12%; width: min(46%, 240px); }
+    .mo__grid { gap: 14px; }
     .mc--wide, .mc--slim, .mc--half { grid-column: span 6; }
-    .mc__pic { height: 300px; }
-    .mc--walk-in img { width: 120%; left: 8%; translate: 0; } .mc--payroll img { width: 150%; left: 8%; translate: 0; } .mc--no-show img { width: 74%; }
-    .mo__rest { grid-template-columns: 1fr; }
+    .mc { height: 360px; border-radius: 24px; }
+    .mc--walk-in > img { width: 120%; left: 6%; translate: 0; } .mc--payroll > img { width: 150%; left: 6%; translate: 0; }
+    .mc--no-show > img { width: min(76%, 360px); } .mc--rebook > img, .mc--pricing > img { width: min(84%, 440px); }
+    .mo__rest { grid-template-columns: 1fr; margin-top: 14px; border-radius: 24px; }
+    .mo__rest ul { gap: 6px; }
+    .mo__rest a { padding: 0 13px; font-size: 0.875rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .mc__pic img { transition: none; } }
+  /* Too short to hold a panel: the deck becomes a plain list. */
+  @media (max-height: 620px) { .fr { position: relative; top: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fr { position: relative; top: 0; }
+    .fr .fr__main, .fr .fr__over, .fr .fr__copy { transform: none !important; }
+    .mc > img, .mc__text :global(svg) { transition: none; }
+  }
 </style>
+
+<script>
+  // The deck: as a panel slides up over the ones before it, they shrink back a little and darken.
+  const deck = document.querySelector<HTMLElement>('[data-deck]');
+  if (deck) {
+    const marks = [...deck.querySelectorAll<HTMLElement>('[data-at]')];
+    const cards = [...deck.querySelectorAll<HTMLElement>('.fr')];
+    const stacked = () => getComputedStyle(cards[0]).position === 'sticky';
+    let on = false, raf = 0;
+    const draw = () => {
+      raf = 0;
+      const live = stacked();
+      const h = cards[0].offsetHeight;
+      // How far each panel has come up over the one before it, 0 to 1.
+      const up = marks.map((m, i) => (live && i ? Math.min(1, Math.max(0, 1 - (m.getBoundingClientRect().top - parseFloat(getComputedStyle(cards[i]).top)) / h)) : 0));
+      cards.forEach((c, i) => c.style.setProperty('--under', up.slice(i + 1).reduce((a, n) => a + n, 0).toFixed(3)));
+    };
+    const ask = () => { if (on && !raf) raf = requestAnimationFrame(draw); };
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; ask(); }).observe(deck);
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+    // Tabbing back to a link on a covered panel brings that panel up again.
+    cards.forEach((c, i) => c.addEventListener('focusin', (e) => {
+      if (!(e.target as HTMLElement).matches(':focus-visible') || Number(c.style.getPropertyValue('--under')) < 0.2) return;
+      const { lenis } = window as unknown as { lenis?: { scrollTo: (el: HTMLElement, o: object) => void } };
+      if (lenis) lenis.scrollTo(marks[i], { offset: -88, duration: 0.6 }); else marks[i].scrollIntoView();
+    }));
+  }
+</script>

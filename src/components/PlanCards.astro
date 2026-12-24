@@ -2,8 +2,8 @@
 import { plans, type PlanId } from '../data/plans';
 import Icon from './ui/Icon.astro';
 
-interface Props { order?: PlanId[]; highlights?: boolean }
-const { order = ['free', 'solo', 'elite'], highlights = true } = Astro.props;
+interface Props { order?: PlanId[]; highlights?: boolean; brief?: boolean }
+const { order = ['free', 'solo', 'elite'], highlights = true, brief = false } = Astro.props;
 const list = order.map((id) => plans[id]);
 ---
 
@@ -13,11 +13,11 @@ const list = order.map((id) => plans[id]);
       {p.lead && <p class="plan__flag">Most Popular</p>}
       <div class="plan__body">
         <div class="plan__top">
-          <h3 class="plan__name">{p.name}</h3>
+          <h3 class="plan__name">{brief ? p.short : p.name}</h3>
           <span class="plan__note">{p.note}</span>
         </div>
         <p class="plan__price"><b>{p.price}</b><span>/month</span></p>
-        <p class="plan__who">{p.who}</p>
+        <p class="plan__who">{brief ? p.brief : p.who}</p>
         <a class:list={['btn', 'plan__cta', { 'btn--ghost': !p.lead }]} href={p.href}>{p.cta}</a>
         {highlights && (
           <ul class="plan__list">
