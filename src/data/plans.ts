@@ -24,17 +24,18 @@ export const plans: Record<PlanId, Plan> = {
   },
 };
 
-// y = included, n = not included, l = limited. Text = add-on price shown across Solo and Elite.
+// y = included, n = not included, l = limited.
 type Cell = 'y' | 'n' | 'l';
-export type Row = { label: string; cells: [Cell, Cell, Cell] } | { label: string; free: Cell; addon: string };
-export type Group = { title: string; rows: Row[] };
+export type Row = { label: string; cells: [Cell, Cell, Cell] };
+// `tab`: the one-word name on /pricing's group switcher.
+export type Group = { title: string; tab: string; rows: Row[] };
 
 const r = (label: string, f: Cell, s: Cell, e: Cell): Row => ({ label, cells: [f, s, e] });
 
 // Transcribed from barber-os.com/pricing-2.
 export const comparison: Group[] = [
   {
-    title: 'Bookings & Client Experience',
+    title: 'Bookings & Client Experience', tab: 'Bookings',
     rows: [
       r('Online Booking', 'y', 'y', 'y'),
       r('Calendar & Appointment Scheduling', 'y', 'y', 'y'),
@@ -49,7 +50,7 @@ export const comparison: Group[] = [
     ],
   },
   {
-    title: 'Commerce, Retail & Payments',
+    title: 'Commerce, Retail & Payments', tab: 'Sales',
     rows: [
       r('Integrated Payments', 'y', 'y', 'y'),
       r('General Finance Report', 'y', 'y', 'y'),
@@ -62,7 +63,7 @@ export const comparison: Group[] = [
     ],
   },
   {
-    title: 'Growth & Marketing',
+    title: 'Growth & Marketing', tab: 'Marketing',
     rows: [
       r('Branded Landing Page', 'y', 'y', 'y'),
       r('Appointment Related Automations', 'y', 'y', 'y'),
@@ -78,7 +79,7 @@ export const comparison: Group[] = [
     ],
   },
   {
-    title: 'Team, Operations & Advanced Controls',
+    title: 'Team, Operations & Advanced Controls', tab: 'Team',
     rows: [
       r('Shift Scheduling', 'y', 'y', 'y'),
       r('Basic Business Settings', 'y', 'y', 'y'),
@@ -97,7 +98,7 @@ export const comparison: Group[] = [
     ],
   },
   {
-    title: 'Platforms & Integrations',
+    title: 'Platforms & Integrations', tab: 'Apps',
     rows: [
       r('Admin Business App', 'y', 'y', 'y'),
       r('Google Book Online Button', 'y', 'y', 'y'),
@@ -107,15 +108,7 @@ export const comparison: Group[] = [
     ],
   },
   {
-    title: 'Add-Ons',
-    rows: [
-      { label: 'Custom Branded App', free: 'n', addon: '$79 Per Month' },
-      { label: 'Clip AI Communication', free: 'n', addon: '$89 Per Month' },
-      { label: 'Walk-In Management Kiosk', free: 'n', addon: '$49 Per Month + 30-Day Free Trial' },
-    ],
-  },
-  {
-    title: 'Onboarding & Support',
+    title: 'Onboarding & Support', tab: 'Support',
     rows: [
       r('Email Support', 'y', 'y', 'y'),
       r('BOS Knowledge Base', 'y', 'y', 'y'),
@@ -124,4 +117,11 @@ export const comparison: Group[] = [
       r('Call Support', 'n', 'y', 'y'),
     ],
   },
+];
+
+// Extras for Solo and Elite, priced per month. `slug` is the feature page.
+export const addons = [
+  { slug: 'walk-in-management', name: 'Walk-In Kiosk', price: '$49', text: '30-day free trial.' },
+  { slug: 'clip-ai-communication', name: 'Clip AI Communication', price: '$89', text: 'Replies, books and reschedules.' },
+  { slug: 'custom-branded-app', name: 'Custom Branded App', price: '$79', text: 'Your shop in the app stores.' },
 ];

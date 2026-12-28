@@ -70,7 +70,7 @@ Every heading and label (h1–h3, feature tags, menu group titles, menu items, p
 - **Checks list:** a blue check icon with short benefit lines; three per feature.
 - **Icons:** `src/components/ui/Icon.astro`, outline, 1.7 stroke, round joins. Never emoji or unicode glyphs.
 - **App chrome** (`.app`, `.app__bar`, `.app-btn`): white, 14px radius, soft shadow, 40px `#003242` bar with the B mark (`/img/bos-mark-light.png`) and chat, bell and help icons.
-- **Pricing:** `PlanCards.astro` (data in `src/data/plans.ts`) is shared by the homepage and `/pricing`. The cards are glass, with the lead plan wrapped in a solid blue frame carrying a "Most Popular" banner and a green trial pill. `/pricing` adds a feature comparison grouped into glass tables. Plan names stay pinned in a sticky glass header under the nav. Marks are a blue ringed tick (included), an orange ringed "!" (limited) and a grey × (not included), and add-on prices span the Solo and Elite columns.
+- **Pricing:** `PlanCards.astro` (data in `src/data/plans.ts`) is shared by the homepage, `/pricing`, `/get-started` and the offer page. With `brief` it uses the short names and lines on glass made for a lit blue field, the lead plan in a glass rim. `/pricing` runs: plans on the hero's blue light; a sky panel with one comparison group at a time (glass pill switcher, plan names stuck under the navbar, a blue tick, the word "Limited" or a grey dash; without script every group shows); add-ons as lit cards with a glass price bar; then `Questions.astro` (shared with the homepage) on the blue field that darkens into the closing call.
 - **FAQ:** white rounded `<details>` items; a plus icon rotates to ×.
 - **Closing CTA:** black rounded band with a blue primary button and an outlined secondary.
 - **Nav:** a floating rounded bar (`.bar` in `global.css`), the same on every page. Solid white at the top of the page, it fades to clear glass once scrolled. The offer page puts its own short header (logo, two actions) on the same bar. Pages leave `--nav-h` of room for it. Order: logo; Features ▾, Pricing, POS Hardware, App Download, Contact; blue "Get Started"; outlined account button.
@@ -99,7 +99,7 @@ Only real Barber-OS material: the logo, the B mark, the hardware render on its o
 
 ## Inner pages
 
-Every inner page (`/pricing`, `/app-download`, `/contact-us`, `/get-started`, `/login`) follows the same structure:
+Every inner page except `/pricing` (`/app-download`, `/contact-us`, `/get-started`, `/login`) follows the same structure:
 
 - **Hero** (`.page-hero`): the still blue top wash (`--wash-top`) behind it, a blue pill label, a centred Title Case h1 and a lede, rising in sequence on load.
 - **Content:** glass panels (`.glass`) for cards and forms.

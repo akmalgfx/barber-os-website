@@ -2,12 +2,13 @@
 import { plans, type PlanId } from '../data/plans';
 import Icon from './ui/Icon.astro';
 
+// `brief`: short names and lines, on glass made for a lit blue field (homepage and /pricing).
 interface Props { order?: PlanId[]; highlights?: boolean; brief?: boolean }
 const { order = ['free', 'solo', 'elite'], highlights = true, brief = false } = Astro.props;
 const list = order.map((id) => plans[id]);
 ---
 
-<div class="plans" data-reveal>
+<div class:list={['plans', { 'plans--lit': brief }]} data-reveal>
   {list.map((p, i) => (
     <div class:list={['plan', { 'plan--lead': p.lead }]} style={`--i:${i}`}>
       {p.lead && <p class="plan__flag">Most Popular</p>}
@@ -60,6 +61,16 @@ const list = order.map((id) => plans[id]);
   .plan__list { list-style: none; margin: 14px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); display: grid; gap: 10px; }
   .plan__list li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9375rem; color: var(--ink-2); }
   .plan__list :global(svg) { flex: none; margin-top: 3px; color: var(--blue); }
+
+  /* On a lit field: whiter glass, darker words, and the lead plan in a glass rim. */
+  .plans--lit .plan { color: var(--ink); background: linear-gradient(180deg, rgb(255 255 255 / 0.94), rgb(236 245 255 / 0.86)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.9), 0 30px 60px -30px rgb(0 10 50 / 0.6); }
+  .plans--lit .plan--lead { padding: 0 6px 6px; border-radius: 28px; background: rgb(255 255 255 / 0.26); }
+  .plans--lit .plan--lead .plan__body { border-radius: 22px; }
+  .plans--lit .plan__who { min-height: 0; color: #23272f; }
+  .plans--lit .plan__list { border-top-color: rgb(10 58 164 / 0.14); }
+  .plans--lit .plan__list li { color: #23272f; }
+  .plans--lit .plan__price span { color: #4a4f59; }
+  .plans--lit .plan :focus-visible { outline-color: var(--blue); }
 
   .js .plans[data-reveal] .plan { opacity: 0; transform: translateY(16px); transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: calc(var(--i) * 80ms); }
   .js .plans[data-reveal].is-in .plan { opacity: 1; transform: none; }

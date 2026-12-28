@@ -1,11 +1,10 @@
 ---
 // The Custom Branded App is a paid add-on on top of Solo or Elite (prices from src/data/plans.ts, the
-// pricing comparison): $79 per month. Switch the plan and the add-on to see the monthly total.
+// add-ons list): $79 per month. Switch the plan and the add-on to see the monthly total.
 import Icon from '../../ui/Icon.astro';
-import { plans, comparison } from '../../../data/plans';
+import { plans, addons } from '../../../data/plans';
 
-const addon = comparison.flatMap((g) => g.rows).find((r) => r.label === 'Custom Branded App') as { addon: string };
-const price = Number(addon.addon.match(/\$(\d+)/)![1]);
+const price = Number(addons.find((a) => a.slug === 'custom-branded-app')!.price.slice(1));
 const opts = [
   { id: 'solo', name: 'Solo Plan', price: Number(plans.solo.price.replace('$', '')) },
   { id: 'elite', name: 'Elite Plan (Shop)', price: Number(plans.elite.price.replace('$', '')) },

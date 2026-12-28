@@ -1,0 +1,42 @@
+---
+// Questions on glass panes, for a lit blue field (homepage and /pricing).
+import Icon from './ui/Icon.astro';
+
+interface Props { id: string; title: string; items: string[][] }
+const { id, title, items } = Astro.props;
+---
+
+<section class="qa" id={id}>
+  <div class="wrap qa__grid">
+    <div class="qa__head" data-reveal>
+      <h2 class="h2 h2--xl">{title}</h2>
+      <a class="btn qa__talk" href="/contact-us">Talk To Us</a>
+    </div>
+    <div class="qa__list" data-reveal>
+      {items.map(([q, a], i) => (
+        <details class="pane" open={i === 0}><summary>{q}<Icon name="plus" size={18} /></summary><p>{a}</p></details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .qa { padding: clamp(40px, 5vw, 64px) 0 clamp(88px, 10vw, 136px); color: #fff; }
+  .qa__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .qa__head { display: grid; justify-items: start; gap: 28px; }
+  .qa__talk { height: 54px; padding: 0 28px; background: rgb(255 255 255 / 0.16); }
+  .qa__list { display: grid; gap: 10px; }
+  .qa :focus-visible { outline-color: #fff; }
+  .qa details :focus-visible { outline-color: var(--blue); }
+  details { border-radius: 20px; background: linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(236 245 255 / 0.86)); }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 24px; border-radius: 20px; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.02em; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg) { flex: none; transition: transform 260ms var(--ease-out); }
+  details[open] summary :global(svg) { transform: rotate(45deg); }
+  details p { padding: 0 24px 22px; color: #23272f; }
+  @media (hover: hover) and (pointer: fine) { .qa__talk:hover { background: rgb(255 255 255 / 0.28); } }
+  @media (max-width: 900px) {
+    .qa__grid { grid-template-columns: 1fr; }
+    .qa__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
+  }
+</style>
