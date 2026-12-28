@@ -1,4 +1,5 @@
 ---
+// Get Started. Three ways in on the lit blue field, one shown at a time: the plans, the info package, a demo.
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -7,65 +8,54 @@ import Icon from '../components/ui/Icon.astro';
 import { FORM_ENDPOINTS, LINKS } from '../data/site';
 
 const options = [
-  { id: 'setup', n: 'Option 1', label: 'Quick-Setup', icon: 'automation' },
-  { id: 'info', n: 'Option 2', label: 'Receive Info Package', icon: 'blast' },
-  { id: 'demo', n: 'Option 3', label: 'Book A Demo', icon: 'calendar' },
+  { id: 'setup', label: 'Free Trial' },
+  { id: 'info', label: 'Info Package' },
+  { id: 'demo', label: 'Book A Demo' },
 ];
 ---
 
 <Base title="Get Started | Barber-OS" description="Start a 7-day free trial, get our info package, or book a demo with the Barber-OS team.">
   <Nav />
   <main id="main">
-    <section class="page-hero">
-      <div class="page-hero__field" aria-hidden="true"></div>
+    <section class="blue-hero gs" data-gs>
       <div class="wrap">
-        <div class="section-head section-head--center">
-          <span class="pill"><Icon name="arrowRight" size={15} /> Get Started</span>
-          <h1 class="h1">Choose How You Want To Begin</h1>
-          <p class="lede">Start a free trial on your own, have our team send you everything you need, or walk through it together in a demo.</p>
+        <div class="blue-hero__head">
+          <h1 class="h1">Start Your Way</h1>
+          <p>Try it free, get the details or see a demo.</p>
         </div>
-      </div>
-    </section>
 
-    <section class="gs" data-gs>
-      <div class="wrap">
-        <div class="gs__tabs glass" role="tablist" aria-label="Ways to get started">
-          <span class="gs__pill" aria-hidden="true" data-gs-pill></span>
+        <div class="gs__tabs" role="tablist" aria-label="Ways to get started">
           {options.map((o, i) => (
-            <button type="button" role="tab" id={`tab-${o.id}`} aria-controls={`panel-${o.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={o.id}>
-              <small>{o.n}</small>
-              <span><Icon name={o.icon} size={18} />{o.label}</span>
-            </button>
+            <button type="button" role="tab" id={`tab-${o.id}`} aria-controls={`panel-${o.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={o.id}>{o.label}</button>
           ))}
         </div>
 
-        <div class="gs__panel" role="tabpanel" id="panel-setup" aria-labelledby="tab-setup" data-panel="setup">
-          <div class="section-head section-head--center gs__head">
-            <span class="pill"><Icon name="shield" size={15} /> 100% Risk-Free</span>
-            <h2 class="h2">Experience Barber-OS For Free. Cancel Anytime</h2>
-            <p class="lede">Select any plan and get a full week to see how much time and money you can save. No commitment required.</p>
-          </div>
-          <PlanCards />
+        <div class="gs__panel is-on" role="tabpanel" id="panel-setup" aria-labelledby="tab-setup" data-panel="setup">
+          <h2 class="sr-only">Pick A Plan</h2>
+          <PlanCards brief />
+          <p class="gs__note">Solo and Elite are free for 7 days. Cancel anytime. <a href="/pricing#compare">Compare plans</a></p>
         </div>
 
-        <div class="gs__panel" role="tabpanel" id="panel-info" aria-labelledby="tab-info" data-panel="info" hidden>
+        <div class="gs__panel" role="tabpanel" id="panel-info" aria-labelledby="tab-info" data-panel="info">
           <div class="gs__split">
-            <div class="section-head gs__head gs__head--left">
-              <h2 class="h2">Receive Info Package</h2>
-              <p class="lede">Get our free info package sent to you by our sales team. See how Barber-OS helps barbershops like yours save time and boost revenue.</p>
-              <ul class="checks">
-                <li><Icon name="check" />Pricing, features and hardware in one place</li>
-                <li><Icon name="check" />How migration and training work</li>
-                <li><Icon name="check" />A follow-up from a real person, not a bot</li>
+            <div class="gs__side">
+              <div class="gs__copy">
+                <h2 class="h2 h2--xl">Get The Details</h2>
+                <p>Everything about Barber-OS, sent by our team.</p>
+              </div>
+              <ul class="gs__inside">
+                <li><span class="gs__pic gs__fig" aria-hidden="true">$0</span>Pricing</li>
+                <li><span class="gs__pic"><img src="/img/apps/admin-phone.webp" width="700" height="1436" loading="lazy" decoding="async" alt="" /></span>Features</li>
+                <li><span class="gs__pic"><img src="/img/bos-hardware-cutout.webp" width="1992" height="1028" loading="lazy" decoding="async" alt="" /></span>Hardware</li>
               </ul>
             </div>
-            <div class="glass gs__form">
+            <div class="pane pane--form gs__form">
               <form class="form" data-form data-endpoint={FORM_ENDPOINTS.infoPackage} novalidate>
                 <div class="form__row">
                   <label class="field"><span class="field__label">Name <i>*</i></span>
                     <input name="name" type="text" autocomplete="name" placeholder="John Doe" required /><span class="field__err"></span></label>
                   <label class="field"><span class="field__label">Shop Name <i>*</i></span>
-                    <input name="shop" type="text" autocomplete="organization" placeholder="Clipper & Fade" required /><span class="field__err"></span></label>
+                    <input name="shop" type="text" autocomplete="organization" placeholder="Steel Edge Barbershop" required /><span class="field__err"></span></label>
                 </div>
                 <label class="field"><span class="field__label">Email <i>*</i></span>
                   <input name="email" type="email" autocomplete="email" inputmode="email" placeholder="john@barber-os.com" required /><span class="field__err"></span></label>
@@ -73,26 +63,27 @@ const options = [
                   <input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="833-123-1234" pattern="[\d\s()+.\-]{10,}" required /><span class="field__err"></span></label>
                 <input class="sr-only" type="text" name="company_site" tabindex="-1" autocomplete="off" aria-hidden="true" />
                 <div class="form__foot">
-                  <button class="btn" type="submit">Send Me The Package</button>
+                  <button class="btn" type="submit">Send It To Me</button>
                   <p class="form__status" data-status role="status" aria-live="polite"></p>
                 </div>
               </form>
               <div class="form__done" data-done hidden tabindex="-1">
                 <span class="form__done-ico"><Icon name="check" size={24} /></span>
-                <h3 class="h3">It's on its way</h3>
-                <p class="small">Our sales team will send your info package shortly.</p>
+                <h3 class="h3">It's On Its Way</h3>
+                <p>Our sales team will send it shortly.</p>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="gs__panel" role="tabpanel" id="panel-demo" aria-labelledby="tab-demo" data-panel="demo" hidden>
-          <div class="gs__demo glass">
-            <span class="gs__demo-ico"><Icon name="calendar" size={28} /></span>
-            <h2 class="h2">Book A Demo</h2>
-            <p class="lede">Schedule a full demo with our team at your convenience. We'll walk through your shop's setup and answer every question.</p>
-            <a class="btn" href={LINKS.bookDemo} rel="noopener">Book Demo <Icon name="arrowRight" size={18} /></a>
-            <p class="small">Opens our booking calendar.</p>
+        <div class="gs__panel" role="tabpanel" id="panel-demo" aria-labelledby="tab-demo" data-panel="demo">
+          <div class="gs__demo">
+            <div class="gs__copy">
+              <h2 class="h2 h2--xl">See It Live</h2>
+              <p>A full walkthrough with our team, at a time that suits you.</p>
+              <a class="btn gs__book" href={LINKS.bookDemo} rel="noopener">Pick A Time <Icon name="arrowRight" size={18} /></a>
+            </div>
+            <div class="gs__tablet"><img src="/img/home/pos.webp" width="2288" height="1154" loading="lazy" decoding="async" alt="" /></div>
           </div>
         </div>
       </div>
@@ -102,49 +93,66 @@ const options = [
 </Base>
 
 <style>
-  .gs { padding: 16px 0 clamp(80px, 10vw, 128px); }
-  .gs__tabs {
-    position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
-    max-width: 760px; margin: 0 auto clamp(40px, 6vw, 64px); padding: 6px; border-radius: 22px;
-  }
-  .gs__pill {
-    position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 20px) / 3); border-radius: 16px;
-    background: #fff; box-shadow: 0 0 0 1px rgb(10 10 10 / 0.06), 0 6px 16px -8px rgb(10 20 40 / 0.25);
-    transition: transform 320ms var(--ease-in-out);
-  }
-  .gs__tabs button {
-    position: relative; z-index: 1; display: grid; gap: 2px; justify-items: center; padding: 12px 8px;
-    border: 0; border-radius: 16px; background: none; color: var(--ink-3); transition: color 200ms ease;
-  }
-  .gs__tabs button small { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; }
-  .gs__tabs button span { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.975rem; }
-  .gs__tabs button[aria-selected='true'] { color: var(--ink); }
-  .gs__tabs button[aria-selected='true'] small { color: var(--blue); }
-  .gs__tabs button:active { transform: scale(0.98); }
+  .gs { padding-bottom: clamp(72px, 8vw, 112px); }
+  .gs .blue-hero__head { margin-bottom: clamp(24px, 2.6vw, 36px); }
+  .gs__tabs { display: none; width: fit-content; gap: 4px; margin: 0 auto clamp(28px, 3.4vw, 48px); padding: 5px; border-radius: 999px; background: rgb(255 255 255 / 0.14); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.22); }
+  :global(.js) .gs__tabs { display: flex; }
+  .gs__tabs button { min-height: 48px; padding: 0 26px; border: 0; border-radius: 999px; background: none; color: #fff; font-size: 1rem; font-weight: 550; white-space: nowrap; transition: background-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out); }
+  .gs__tabs button:active { transform: scale(0.97); }
+  .gs__tabs button[aria-selected='true'] { background: #fff; color: var(--ink); }
+  .gs__tabs :focus-visible, .gs__note :focus-visible { outline-color: #fff; border-radius: 999px; }
 
-  .gs__panel { animation: panel-in 380ms var(--ease-out) both; }
-  .gs__panel[hidden] { display: none; }
-  @keyframes panel-in { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
-  .gs__head { margin-bottom: clamp(32px, 4vw, 48px); }
+  /* One way at a time. Without script all three show, one under the other. */
+  .gs__panel + .gs__panel { margin-top: 72px; }
+  :global(.js) .gs__panel + .gs__panel { margin-top: 0; }
+  :global(.js) .gs__panel:not(.is-on) { display: none; }
+  .gs__panel.is-on { animation: panel-in 420ms var(--ease-out); }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(12px); } }
 
-  .gs__split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
-  .gs__head--left { margin: 0; }
-  .gs__form { padding: clamp(24px, 4vw, 40px); }
+  .gs__note { margin-top: 28px; text-align: center; color: rgb(255 255 255 / 0.9); }
+  .gs__note a { color: #fff; font-weight: 550; white-space: nowrap; }
 
-  .gs__demo { max-width: 720px; margin: 0 auto; padding: clamp(36px, 6vw, 64px); text-align: center; display: grid; justify-items: center; gap: 16px; }
-  .gs__demo-ico { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: var(--blue); box-shadow: 0 12px 24px -10px rgb(18 109 251 / 0.6); }
+  .gs__split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 4.4vw, 64px); }
+  .gs__side { display: flex; flex-direction: column; justify-content: space-between; gap: 36px; padding-top: 12px; }
+  .gs__copy { display: grid; gap: 16px; }
+  .gs__copy p { max-width: 24em; font-size: 1.125rem; color: rgb(255 255 255 / 0.9); }
+  /* What the package covers. Each picture is whole, with nothing laid over it. */
+  .gs__inside { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .gs__inside li { display: grid; gap: 14px; padding: 18px 10px 16px; border-radius: 22px; background: rgb(255 255 255 / 0.13); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.24); font-weight: 600; letter-spacing: -0.01em; text-align: center; }
+  .gs__pic { display: grid; place-items: center; height: 168px; }
+  .gs__pic img { width: auto; max-width: 100%; height: auto; max-height: 168px; filter: drop-shadow(0 14px 18px rgb(3 20 70 / 0.45)); }
+  .gs__fig { font-size: clamp(3.5rem, 6vw, 5rem); font-weight: 700; letter-spacing: -0.06em; line-height: 1; }
+  .gs__form { position: relative; z-index: 1; }
 
-  @media (max-width: 860px) {
-    .gs__split { grid-template-columns: 1fr; }
+  .gs__demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: clamp(32px, 4.4vw, 64px); align-items: center; }
+  .gs__book { justify-self: start; height: 54px; margin-top: 12px; padding: 0 28px; background: #fff; color: var(--ink); }
+  .gs__book:focus-visible { outline-color: #fff; border-radius: 999px; }
+  .gs__tablet { padding: 14px; border-radius: 30px; background: #0b0f16; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 40px 70px -24px rgb(0 10 50 / 0.7); }
+  .gs__tablet img { width: 100%; height: auto; border-radius: 17px; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gs__tabs button[aria-selected='false']:hover { background: rgb(255 255 255 / 0.2); }
+    .gs__book:hover { background: #e3eeff; }
   }
-  @media (max-width: 560px) {
-    .gs__tabs button span { font-size: 0.8125rem; flex-direction: column; gap: 4px; text-align: center; }
-    .gs__tabs button small { display: none; }
+  @media (max-width: 900px) {
+    .gs__split, .gs__demo { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .gs__side { gap: 24px; padding: 0; }
+    .gs__copy { justify-items: center; text-align: center; }
+    .gs__book { justify-self: center; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .gs__panel { animation: none; }
-    .gs__pill { transition: none; }
+  @media (max-width: 700px) {
+    :global(.js) .gs__tabs { display: grid; grid-template-columns: 1fr 1.1fr 1.2fr; width: 100%; }
+    .gs__tabs button { padding: 0 4px; font-size: 0.9375rem; letter-spacing: -0.01em; }
+    .gs__note a { display: block; margin-top: 6px; }
+    .gs__inside { gap: 8px; }
+    .gs__inside li { gap: 10px; padding: 14px 8px 12px; border-radius: 18px; font-size: 0.9375rem; }
+    .gs__pic { height: 104px; }
+    .gs__pic img { max-height: 104px; }
+    .gs__fig { font-size: 3rem; }
+    .gs__tablet { padding: 8px; border-radius: 18px; }
+    .gs__tablet img { border-radius: 11px; }
   }
+  @media (prefers-reduced-motion: reduce) { .gs__panel.is-on { animation: none; } }
 </style>
 
 <script>
@@ -154,7 +162,6 @@ const options = [
   const root = document.querySelector<HTMLElement>('[data-gs]')!;
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
   const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
-  const pill = root.querySelector<HTMLElement>('[data-gs-pill]')!;
 
   const select = (id: string, focus = false) => {
     const i = Math.max(0, tabs.findIndex((t) => t.dataset.tab === id));
@@ -162,17 +169,19 @@ const options = [
       t.setAttribute('aria-selected', String(i === j));
       t.tabIndex = i === j ? 0 : -1;
     });
-    panels.forEach((p) => (p.hidden = p.dataset.panel !== tabs[i].dataset.tab));
-    pill.style.transform = `translateX(calc(${i * 100}% + ${i * 4}px))`;
+    panels.forEach((p) => p.classList.toggle('is-on', p.dataset.panel === tabs[i].dataset.tab));
     if (focus) tabs[i].focus();
-    history.replaceState(null, '', i === 0 ? location.pathname : `#${tabs[i].dataset.tab}`);
+    // Keep the query: ad and referral tags arrive in it.
+    history.replaceState(null, '', location.pathname + location.search + (i === 0 ? '' : `#${tabs[i].dataset.tab}`));
   };
 
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => select(t.dataset.tab!));
     t.addEventListener('keydown', (e) => {
-      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (d) select(tabs[(i + d + tabs.length) % tabs.length].dataset.tab!, true);
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      select(tabs[(to + tabs.length) % tabs.length].dataset.tab!, true);
     });
   });
   // Deep links: /get-started#info or #demo open that option.

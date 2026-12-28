@@ -99,7 +99,9 @@ Only real Barber-OS material: the logo, the B mark, the hardware render on its o
 
 ## Inner pages
 
-Every inner page except `/pricing` (`/app-download`, `/contact-us`, `/get-started`, `/login`) follows the same structure:
+`/pricing`, `/contact-us` and `/get-started` open on the blue hero (`.blue-hero` in `global.css`: the homepage hero's light and grain, running up behind the navbar) with a two- or three-word h1 and one line. Forms there sit on `.pane--form`, a whiter glass pane. Product pictures there are shown whole (in a tablet frame, a glass tile or as a cutout), never cropped by the form or covered with glass. `/get-started` shows one way in at a time behind a glass tab bar (`#info` and `#demo` link straight to a tab); without script all three show.
+
+The other inner pages (`/app-download`, `/login`) follow the same structure:
 
 - **Hero** (`.page-hero`): the still blue top wash (`--wash-top`) behind it, a blue pill label, a centred Title Case h1 and a lede, rising in sequence on load.
 - **Content:** glass panels (`.glass`) for cards and forms.

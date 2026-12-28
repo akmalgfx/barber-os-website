@@ -36,9 +36,9 @@ const extras = addons.map((a) => ({ ...a, ...looks[a.slug as keyof typeof looks]
 >
   <Nav />
   <main id="main">
-    <section class="hero">
+    <section class="blue-hero">
       <div class="wrap">
-        <div class="hero__head">
+        <div class="blue-hero__head">
           <h1 class="h1">Pricing From $0</h1>
           <p>Start free. Upgrade when your shop grows.</p>
         </div>
@@ -126,13 +126,7 @@ const extras = addons.map((a) => ({ ...a, ...looks[a.slug as keyof typeof looks]
 </Base>
 
 <style>
-  /* The homepage hero's light, running from the navbar to under the plans. */
-  .hero { position: relative; isolation: isolate; margin-top: calc(var(--nav-h) * -1); padding: clamp(124px, 10.4vw, 152px) 0 clamp(56px, 6vw, 88px); color: #fff; background: radial-gradient(70% 640px at 86% 160px, #2f8bff, transparent 72%), radial-gradient(60% 560px at 8% 480px, #0a57e0, transparent 75%), linear-gradient(180deg, #0c4fd2, #0a3aa4 62%, #08308a); }
-  .hero::before, .close::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--grain); opacity: 0.14; mix-blend-mode: overlay; }
-  .hero__head { display: grid; justify-items: center; gap: 18px; margin-bottom: clamp(28px, 3.4vw, 48px); text-align: center; }
-  .hero__head > * { animation: page-rise 700ms var(--ease-out) both; }
-  .hero__head > :nth-child(2) { animation-delay: 70ms; }
-  .hero__head p { font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.5; color: rgb(255 255 255 / 0.9); }
+  .close::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--grain); opacity: 0.14; mix-blend-mode: overlay; }
   .hero__fee { margin-top: 28px; text-align: center; color: rgb(255 255 255 / 0.9); }
 
   .cmp { padding: clamp(56px, 7vw, 96px) 0 clamp(36px, 4vw, 56px); }
@@ -214,7 +208,6 @@ const extras = addons.map((a) => ({ ...a, ...looks[a.slug as keyof typeof looks]
     .ad--branded-app > img { width: min(62%, 270px); }
   }
   @media (max-width: 700px) {
-    .hero { padding-top: 112px; }
     :global(.js) .cmp__tabs { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; border-radius: 27px; }
     .cmp__tabs button { padding: 0 6px; }
     .cmp__group { border-radius: 18px; }
@@ -229,7 +222,7 @@ const extras = addons.map((a) => ({ ...a, ...looks[a.slug as keyof typeof looks]
     .some { font-size: 0.8125rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hero__head > *, .cmp__group.is-on tbody { animation: none; }
+    .cmp__group.is-on tbody { animation: none; }
     .ad > img { transition: none; }
   }
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {

@@ -379,8 +379,28 @@ details[open]::details-content { block-size: auto; }
   .pane { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
+/* Blue hero (/pricing, /contact-us, /get-started): the homepage hero's light, running up behind the navbar. */
+.blue-hero { position: relative; isolation: isolate; margin-top: calc(var(--nav-h) * -1); padding: clamp(124px, 10.4vw, 152px) 0 clamp(56px, 6vw, 88px); color: #fff; background: radial-gradient(70% 640px at 86% 160px, #2f8bff, transparent 72%), radial-gradient(60% 560px at 8% 480px, #0a57e0, transparent 75%), linear-gradient(180deg, #0c4fd2, #0a3aa4 62%, #08308a); }
+.blue-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--grain); opacity: 0.14; mix-blend-mode: overlay; }
+.blue-hero__head { display: grid; justify-items: center; gap: 18px; margin-bottom: clamp(28px, 3.4vw, 48px); text-align: center; }
+.blue-hero__head > * { animation: page-rise 700ms var(--ease-out) both; }
+.blue-hero__head > :nth-child(2) { animation-delay: 70ms; }
+.blue-hero__head p { font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.5; color: rgb(255 255 255 / 0.9); }
+@media (max-width: 700px) { .blue-hero { padding-top: 112px; } }
+@media (prefers-reduced-motion: reduce) { .blue-hero__head > * { animation: none; } }
+
+/* Forms on a glass pane over the blue hero: whiter glass, so the fields and small labels stay crisp. */
+.pane--form { padding: clamp(22px, 2.8vw, 36px); border-radius: 28px; background: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(240 247 255 / 0.91)); }
+.pane--form .form__done { height: 100%; min-height: 280px; align-content: center; outline: none; }
+.pane--form .form__done[hidden] { display: none; }
+.pane--form .field__label { color: #23272f; }
+.pane--form .btn[type='submit'] { height: 54px; padding: 0 28px; }
+@media (max-width: 700px) { .pane--form { border-radius: 24px; } .pane--form .btn[type='submit'] { width: 100%; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .pane--form { background: #fff; } }
+
 /* Forms */
 .form { display: grid; gap: 16px; }
+.form[hidden] { display: none; }
 .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .field { display: grid; gap: 6px; align-content: start; }
 .field__label { font-size: 0.875rem; font-weight: 550; letter-spacing: 0.005em; color: var(--ink-2); }

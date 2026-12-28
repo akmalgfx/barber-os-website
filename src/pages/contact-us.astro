@@ -1,79 +1,80 @@
 ---
+// Contact. The form on the lit blue field, then the two quicker ways to reach us.
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/ui/Icon.astro';
 import { FORM_ENDPOINTS, LINKS } from '../data/site';
+
+const ways = [
+  { title: 'Get Support', text: 'Guides and help from our support team.', cta: 'Support Portal', href: LINKS.support, lit: 'royal', img: '/img/apps/admin-phone.webp', w: 700, h: 1436, shape: 'phone' },
+  { title: 'See It Live', text: 'A full demo, at a time that suits you.', cta: 'Book A Demo', href: LINKS.bookDemo, lit: 'sky', img: '/img/home/pos.webp', w: 2288, h: 1154, shape: 'screen' },
+];
 ---
 
 <Base title="Contact Us | Barber-OS" description="Get in touch with Barber-OS. We're available 7 days a week during working hours.">
   <Nav />
   <main id="main">
-    <section class="page-hero">
-      <div class="page-hero__field" aria-hidden="true"></div>
-      <div class="wrap">
-        <div class="section-head section-head--center">
-          <span class="pill"><Icon name="chat" size={15} /> Contact</span>
-          <h1 class="h1">Get In Touch</h1>
-          <p class="lede">We're available 7 days a week, during working hours. Just let us know what we can help you with and we'll do our best.</p>
+    <section class="blue-hero">
+      <div class="wrap ct">
+        <div class="ct__side">
+          <div class="blue-hero__head ct__head">
+            <h1 class="h1">Get In Touch</h1>
+            <p>Here 7 days a week, during working hours.</p>
+          </div>
+          <img class="ct__img" src="/img/bos-hardware-cutout.webp" width="1992" height="1028" alt="" />
         </div>
-      </div>
-    </section>
 
-    <section class="contact-sec">
-      <div class="wrap contact">
-        <div class="contact__form glass" data-reveal>
+        <div class="pane pane--form ct__form">
           <form class="form" data-form data-endpoint={FORM_ENDPOINTS.contact} novalidate>
             <div class="form__row">
               <label class="field"><span class="field__label">Name <i>*</i></span>
                 <input name="name" type="text" autocomplete="name" placeholder="John Doe" required /><span class="field__err"></span></label>
-              <label class="field"><span class="field__label">Business Name <i>*</i></span>
+              <label class="field"><span class="field__label">Shop Name <i>*</i></span>
                 <input name="business" type="text" autocomplete="organization" placeholder="Steel Edge Barbershop" required /><span class="field__err"></span></label>
             </div>
-            <label class="field"><span class="field__label">Country <i>*</i></span>
-              <select name="country" autocomplete="country-name" required>
-                <option value="" selected disabled>Select…</option>
-                <option>Canada</option><option>United States</option><option>Other</option>
-              </select><span class="field__err"></span></label>
             <div class="form__row">
               <label class="field"><span class="field__label">Email <i>*</i></span>
                 <input name="email" type="email" autocomplete="email" inputmode="email" placeholder="john@barber-os.com" required /><span class="field__err"></span></label>
               <label class="field"><span class="field__label">Phone <i>*</i></span>
                 <input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="833-123-1234" pattern="[\d\s()+.\-]{10,}" required /><span class="field__err"></span></label>
             </div>
-            <label class="field"><span class="field__label">Inquiry</span>
+            <label class="field"><span class="field__label">Country <i>*</i></span>
+              <select name="country" autocomplete="country-name" required>
+                <option value="" selected disabled>Select…</option>
+                <option>Canada</option><option>United States</option><option>Other</option>
+              </select><span class="field__err"></span></label>
+            <label class="field"><span class="field__label">Message</span>
               <textarea name="message" placeholder="How can we help?"></textarea></label>
             <input class="sr-only" type="text" name="company_site" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <div class="form__foot">
-              <button class="btn" type="submit">Submit</button>
+              <button class="btn" type="submit">Send Message</button>
               <p class="form__status" data-status role="status" aria-live="polite"></p>
             </div>
           </form>
           <div class="form__done" data-done hidden tabindex="-1">
             <span class="form__done-ico"><Icon name="check" size={24} /></span>
-            <h2 class="h3">Thanks, we've got your message</h2>
-            <p class="small">Our team will get back to you during working hours.</p>
+            <h2 class="h3">Message Sent</h2>
+            <p>We'll reply during working hours.</p>
           </div>
         </div>
+      </div>
+    </section>
 
-        <aside class="contact__side">
-          <a class="side-card glass" href={LINKS.support} rel="noopener" data-reveal>
-            <span class="side-card__ico"><Icon name="help" size={22} /></span>
-            <h2 class="h3">Support & Knowledge Base</h2>
-            <p>View the Barber-OS knowledge base or reach out to our support team for assistance.</p>
-            <span class="link">Support Portal <Icon name="arrowRight" size={16} /></span>
-          </a>
-          <a class="side-card glass" href={LINKS.bookDemo} rel="noopener" data-reveal>
-            <span class="side-card__ico"><Icon name="calendar" size={22} /></span>
-            <h2 class="h3">Book A Demo</h2>
-            <p>Schedule a full demo with our team at your convenience.</p>
-            <span class="link">Pick a time <Icon name="arrowRight" size={16} /></span>
-          </a>
-          <div class="side-note" data-reveal>
-            <Icon name="clock" size={18} />
-            <span>Available 7 days a week, during working hours.</span>
-          </div>
-        </aside>
+    <section class="ways">
+      <div class="wrap">
+        <h2 class="h2 h2--xl" data-reveal>More Help</h2>
+        <div class="ways__grid">
+          {ways.map((w) => (
+            <a class:list={['way', 'lit', `lit--${w.lit}`, `way--${w.shape}`]} href={w.href} rel="noopener" data-reveal>
+              <img src={w.img} width={w.w} height={w.h} loading="lazy" decoding="async" alt="" />
+              <span class="pane way__bar">
+                <span class="way__text"><b>{w.title}</b><span>{w.text}</span></span>
+                <span class="way__go">{w.cta} <Icon name="arrowRight" size={17} /></span>
+              </span>
+            </a>
+          ))}
+        </div>
       </div>
     </section>
   </main>
@@ -81,31 +82,56 @@ import { FORM_ENDPOINTS, LINKS } from '../data/site';
 </Base>
 
 <style>
-  .contact-sec { padding: 24px 0 clamp(80px, 10vw, 128px); }
-  .contact { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-  .contact__form { padding: clamp(24px, 4vw, 40px); }
-  .contact__side { display: grid; gap: 16px; }
-  .side-card {
-    display: grid; gap: 10px; padding: 26px; text-decoration: none; color: inherit;
-    transition: transform 300ms var(--ease-out);
-  }
-  .side-card p { color: var(--ink-2); font-size: 0.975rem; }
-  .side-card .link :global(svg) { transition: transform 200ms var(--ease-out); }
+  .ct { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); gap: clamp(32px, 4.4vw, 64px); align-items: stretch; }
+  .ct__side { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding-top: clamp(12px, 3vw, 44px); }
+  .ct__head { justify-items: start; margin: 0; text-align: left; }
+  .ct__img { width: 100%; height: auto; margin: auto 0; filter: drop-shadow(0 30px 34px rgb(3 20 70 / 0.5)); animation: page-rise 900ms 160ms var(--ease-out) both; }
+  .ct__form { position: relative; z-index: 1; animation: page-rise 800ms 120ms var(--ease-out) both; }
+  .ct__form textarea { min-height: 128px; }
+
+  .ways { padding: clamp(64px, 7.4vw, 104px) 0 clamp(72px, 8vw, 112px); }
+  .ways .h2 { margin-bottom: clamp(28px, 3.4vw, 48px); text-align: center; }
+  .ways__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .way { display: block; height: 440px; border-radius: 28px; text-decoration: none; }
+  .way > img { position: absolute; top: 36px; height: auto; max-width: none; filter: drop-shadow(0 20px 30px rgb(0 10 40 / 0.35)); transition: transform 500ms var(--ease-out); }
+  .way--phone > img { left: 50%; width: 290px; margin-left: -145px; }
+  .way--screen > img { left: 36px; width: 760px; border-radius: 14px; }
+  .way__bar { position: absolute; z-index: 1; inset: auto 12px 12px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 20px 22px; border-radius: 20px; line-height: 1.35; }
+  .way__text { display: grid; gap: 3px; }
+  .way__text b { font-size: 1.375rem; font-weight: 650; letter-spacing: -0.03em; }
+  .way__text span { font-size: 0.9688rem; color: #23272f; }
+  .way__go { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 46px; padding: 0 18px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 0.9688rem; font-weight: 550; transition: background-color 150ms ease; }
+  .way__go :global(svg) { transition: transform 200ms var(--ease-out); }
+  .way:active > img { transform: scale(0.99); }
   @media (hover: hover) and (pointer: fine) {
-    .side-card:hover { transform: translateY(-3px); }
-    .side-card:hover .link :global(svg) { transform: translateX(3px); }
+    .way:hover > img { transform: translateY(-10px); }
+    .way:hover .way__go { background: var(--blue-hover); }
+    .way:hover .way__go :global(svg) { transform: translateX(3px); }
   }
-  .side-card:active { transform: scale(0.99); }
-  .side-card__ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--blue); background: var(--blue-soft); }
-  .side-note { display: flex; align-items: center; gap: 10px; padding: 4px 6px; color: var(--ink-3); font-size: 0.9375rem; }
-  @media (max-width: 900px) { .contact { grid-template-columns: 1fr; } }
+
+  @media (max-width: 1080px) {
+    .way__bar { flex-direction: column; align-items: flex-start; gap: 14px; }
+  }
+  @media (max-width: 900px) {
+    .ct { grid-template-columns: 1fr; gap: 0; }
+    .ct__side { gap: 22px; padding-top: 0; }
+    .ct__head { justify-items: center; text-align: center; }
+    .ct__img { width: min(100%, 460px); margin: 0 auto 26px; }
+    .ways__grid { grid-template-columns: 1fr; gap: 14px; }
+    .way { height: 400px; border-radius: 24px; }
+    .way--screen > img { left: 24px; width: 640px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ct__img, .ct__form { animation: none; }
+    .way > img { transition: none; }
+  }
 </style>
 
 <script>
   import { mountForms } from '../data/forms';
   mountForms();
 
-  // A hardware setup sent from /pos-hardware arrives as ?setup=… and starts the inquiry.
+  // A hardware setup sent from /pos-hardware arrives as ?setup=… and starts the message.
   const setup = new URLSearchParams(location.search).get('setup');
   const msg = document.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
   if (setup && msg && !msg.value) msg.value = `I'd like a quote for this hardware setup: ${setup.slice(0, 400)}.`;
