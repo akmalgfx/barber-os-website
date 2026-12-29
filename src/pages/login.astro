@@ -1,102 +1,55 @@
 ---
+// Login. The two ways in, on the same glass tiles as /app-download.
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/ui/Icon.astro';
-import AppCard from '../components/AppCard.astro';
-import { LINKS } from '../data/site';
+import AppTile from '../components/AppTile.astro';
+import { GET_STARTED, LINKS } from '../data/site';
 
 const logins = [
-  {
-    name: 'Admin', role: 'For Your Business', accent: '18 109 251', cta: 'Admin Login', href: LINKS.adminLogin,
-    text: 'Command your business. Bookings, staff, payments, stock and reports, from any browser.',
-    img: '/img/apps/admin-phone.webp', w: 700, h: 1436, kind: 'phone' as const, mark: '/img/apps/mark-admin.png',
-  },
-  {
-    name: 'POS', role: 'For Your Barbershop', accent: '19 163 74', cta: 'POS Login', href: LINKS.posLogin,
-    text: 'Operate the shop floor. Check clients in, ring up services and products, and take payment.',
-    img: '/img/apps/pos-tablet.webp', w: 1200, h: 770, kind: 'tablet' as const, mark: '/img/apps/mark-pos.png',
-  },
-];
+  { id: 'admin', name: 'Admin', text: 'Run your whole business.', cta: 'Admin Login', href: LINKS.adminLogin },
+  { id: 'pos', name: 'POS', text: 'Run your shop floor.', cta: 'POS Login', href: LINKS.posLogin },
+] as const;
 ---
 
 <Base noindex title="Login | Barber-OS" description="Log in to the Barber-OS Admin to run your business, or the POS to run your shop floor.">
   <Nav />
   <main id="main">
-    <section class="page-hero">
-      <div class="page-hero__field" aria-hidden="true"></div>
+    <section class="blue-hero">
       <div class="wrap">
-        <div class="section-head section-head--center">
-          <span class="pill"><Icon name="user" size={15} /> Welcome Back</span>
-          <h1 class="h1">Login</h1>
-          <p class="lede">Command your business with the <b>Admin</b>, and operate your barbershop with the <b>POS</b>.</p>
+        <div class="blue-hero__head">
+          <h1 class="h1">Welcome Back</h1>
+          <p>Where are you working today?</p>
         </div>
+        <div class="logins">
+          {logins.map((l, i) => (
+            <AppTile id={l.id} name={l.name} text={l.text} index={i}>
+              <div class="acts">
+                <a class="btn" href={l.href} rel="noopener">{l.cta} <Icon name="arrowRight" size={18} /></a>
+                <a class="btn acts__app" href="/app-download" aria-label={`Get the ${l.name} app`}>Get The App</a>
+              </div>
+            </AppTile>
+          ))}
+        </div>
+        <p class="logins__note"><span>New here? <a href={GET_STARTED}>Start free</a></span> <span>Can't get in? <a href={LINKS.support} rel="noopener">Get support</a></span></p>
       </div>
-    </section>
-
-    <section class="login-sec">
-      <div class="login-sec__field" aria-hidden="true"></div>
-      <div class="wrap logins">
-        {logins.map((l, i) => (
-          <AppCard name={l.name} role={l.role} accent={l.accent} text={l.text} img={l.img} w={l.w} h={l.h} kind={l.kind} index={i} mark={l.mark}>
-            <div class="acts" style={`--accent:${l.accent}`}>
-              <a class="go" href={l.href} rel="noopener">{l.cta} <Icon name="arrowRight" size={18} /></a>
-              <a class="go go--glass" href="/app-download">Get the App</a>
-            </div>
-          </AppCard>
-        ))}
-      </div>
-      <p class="wrap login__help small">New to Barber-OS? <a class="link" href="/get-started">Get started</a> · Trouble signing in? <a class="link" href={LINKS.support} rel="noopener">Visit the support portal</a></p>
     </section>
   </main>
   <Footer />
 </Base>
 
 <style>
-  .login-sec { position: relative; isolation: isolate; padding: 24px 0 clamp(80px, 10vw, 128px); }
-  /* Colour behind the glass, one glow per login. */
-  /* A still wash in each app's accent: Admin blue, POS green */
-  .login-sec__field {
-    position: absolute; inset: -80px 0 0; z-index: -1; pointer-events: none;
-    background: linear-gradient(90deg, rgb(18 109 251 / 0.09), rgb(19 163 74 / 0.08));
-    -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 75%, transparent);
-    mask-image: linear-gradient(transparent, #000 20%, #000 75%, transparent);
-  }
-
-  .logins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: calc(920px + var(--gutter) * 2); }
-
-  /* A solid accent login beside a glass secondary, matching the store buttons. */
-  .acts { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 2px; }
-  .go {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 14px;
-    border-radius: 14px; text-decoration: none; font-weight: 650; font-size: 0.9375rem;
-    color: #fff; background: rgb(var(--accent));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 18px -10px rgb(var(--accent) / 0.8);
-    transition: transform 160ms var(--ease-out), filter 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
-  }
-  .go :global(svg) { transition: transform 200ms var(--ease-out); }
-  .go--glass {
-    color: var(--ink); background: rgb(255 255 255 / 0.55);
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 0 0 1px rgb(10 10 10 / 0.07), 0 4px 10px -6px rgb(10 20 40 / 0.2);
-  }
-  .go:active { transform: scale(0.97); }
-  @media (hover: hover) and (pointer: fine) {
-    .go:hover { filter: brightness(0.93); }
-    .go:hover :global(svg) { transform: translateX(2px); }
-    .go--glass:hover { filter: none; background: rgb(255 255 255 / 0.85); box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px rgb(10 10 10 / 0.12), 0 6px 14px -6px rgb(10 20 40 / 0.25); }
-  }
-
-  .login__help { text-align: center; margin-top: 32px; }
-
-  @media (max-width: 860px) {
-    .logins { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
-    .login-sec__field { background: linear-gradient(180deg, rgb(18 109 251 / 0.09), rgb(19 163 74 / 0.08)); }
-  }
-  @media (max-width: 420px) {
-    .acts { grid-template-columns: 1fr; }
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .go--glass { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  }
+  .blue-hero { padding-bottom: clamp(72px, 8vw, 112px); }
+  .logins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 920px; margin: 0 auto; }
+  .acts { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
+  .acts .btn { height: 54px; padding: 0 14px; }
+  .acts__app { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px rgb(10 58 164 / 0.16); }
+  .logins__note { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin-top: 30px; color: rgb(255 255 255 / 0.9); }
+  .logins__note a { color: #fff; font-weight: 550; }
+  .logins__note :focus-visible { outline-color: #fff; }
+  @media (hover: hover) and (pointer: fine) { .acts__app:hover { background: #fff; box-shadow: inset 0 0 0 1px var(--blue); } }
+  @media (max-width: 960px) { .logins { gap: 14px; } }
+  @media (max-width: 800px) { .logins { grid-template-columns: minmax(0, 1fr); max-width: 560px; } }
+  @media (max-width: 389px) { .acts { grid-template-columns: 1fr; } }
 </style>
