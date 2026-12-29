@@ -2,15 +2,15 @@
 // Questions on glass panes, for a lit blue field (homepage and /pricing).
 import Icon from './ui/Icon.astro';
 
-interface Props { id: string; title: string; items: string[][] }
-const { id, title, items } = Astro.props;
+interface Props { id: string; title: string; items: string[][]; cta?: string; href?: string }
+const { id, title, items, cta = 'Talk To Us', href = '/contact-us' } = Astro.props;
 ---
 
 <section class="qa" id={id}>
   <div class="wrap qa__grid">
     <div class="qa__head" data-reveal>
       <h2 class="h2 h2--xl">{title}</h2>
-      <a class="btn qa__talk" href="/contact-us">Talk To Us</a>
+      <a class="btn qa__talk" href={href}>{cta}</a>
     </div>
     <div class="qa__list" data-reveal>
       {items.map(([q, a], i) => (

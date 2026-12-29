@@ -1,0 +1,59 @@
+---
+// Real customers' faces and the barber count, for a blue hero (homepage and /personalized-offer).
+import Icon from '../ui/Icon.astro';
+import { proof } from '../../data/proof';
+
+const barbers = `${proof.stats[0].value.toLocaleString('en-US')}+`;
+// Real customers, cropped to the whole head from a clean frame of their story video: left, top and
+// size of the crop on a 640-wide image. The first two sit a little left, clear of the next circle.
+// Each one plays that customer's video in the stories section (or opens it on YouTube without script).
+const faces = [
+  { id: 'pqFbRn1Buy0', shop: 'Barberista', frame: 'maxres1', x: 88, y: 14, c: 308 },
+  { id: 'BoarpYocDMc', shop: 'Zoblends', frame: 'maxres3', x: 150, y: 0, c: 360 },
+  { id: 'Qj4Zr_AgNLI', shop: 'Royal Fadez', frame: 'maxres2', x: 330, y: 30, c: 144 },
+];
+---
+
+<div class="faces">
+  <div class="faces__row">
+    {faces.map((f) => (
+      <a href={`https://www.youtube.com/watch?v=${f.id}`} data-story={f.id} aria-label={`Watch the ${f.shop} video`} style={`--x:${f.x};--y:${f.y};--c:${f.c}`}>
+        <span class="faces__one"><img src={`https://i.ytimg.com/vi/${f.id}/${f.frame}.jpg`} alt="" width="1280" height="720" decoding="async" /></span>
+        <span class="faces__name" aria-hidden="true"><Icon name="play" size={10} fill />{f.shop}</span>
+      </a>
+    ))}
+  </div>
+  <p><b>{barbers} barbers</b> run their chairs on Barber-OS</p>
+</div>
+
+<style>
+  .faces { display: flex; align-items: center; gap: 14px; text-align: left; }
+  .faces p { font-size: 1rem; line-height: 1.35; color: rgb(255 255 255 / 0.86); text-wrap: balance; }
+  .faces b { color: #fff; font-weight: 650; }
+  .faces__row { --d: 46px; display: flex; flex: none; }
+  .faces__row a { position: relative; border-radius: 50%; color: inherit; }
+  .faces__row a + a { margin-left: -8px; }
+  .faces__one { position: relative; display: block; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden; background: #0a3aa4; border: 2px solid #fff; transition: transform 220ms var(--ease-out), box-shadow 220ms ease; }
+  .faces__row a:active .faces__one { transform: scale(0.96); }
+  /* The shop's name, above the face it belongs to. */
+  .faces__name {
+    position: absolute; left: 50%; bottom: calc(100% + 12px); width: max-content; display: flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+    background: #fff; color: var(--ink); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none;
+    opacity: 0; transform: translate(-50%, 6px); transition: opacity 160ms ease, transform 220ms var(--ease-out);
+  }
+  .faces__name :global(svg) { flex: none; color: var(--blue); }
+  .faces__row a:focus-visible { z-index: 1; }
+  .faces__row a:focus-visible .faces__name { opacity: 1; transform: translate(-50%, 0); }
+  .faces__row img { --k: calc((var(--d) - 4px) / var(--c)); position: absolute; max-width: none; height: auto; width: calc(640 * var(--k)); left: calc(var(--x) * -1 * var(--k)); top: calc(var(--y) * -1 * var(--k)); }
+  .faces :focus-visible { outline-color: #fff; }
+  @media (hover: hover) and (pointer: fine) {
+    .faces__row a:hover { z-index: 1; }
+    .faces__row a:hover .faces__one { transform: scale(1.18); box-shadow: 0 10px 24px -6px rgb(0 10 40 / 0.6); }
+    .faces__row a:hover:active .faces__one { transform: scale(1.1); }
+    .faces__row a:hover .faces__name { opacity: 1; transform: translate(-50%, 0); }
+  }
+  @media (max-width: 760px) {
+    .faces p { max-width: 12.5em; font-size: 0.9375rem; }
+    .faces__name { bottom: auto; top: calc(100% + 10px); }
+  }
+</style>

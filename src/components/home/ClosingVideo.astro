@@ -1,0 +1,33 @@
+---
+// The brand loop behind a last line and its buttons (slot). Homepage and /personalized-offer.
+interface Props { title: string }
+const { title } = Astro.props;
+---
+
+<section class="end">
+  <video class="end__vid" muted loop playsinline preload="none" poster="/video/offer-loop-poster.webp" aria-hidden="true" tabindex="-1" data-end-video>
+    <source src="/video/offer-loop-854.mp4" type="video/mp4" media="(max-width: 860px)" />
+    <source src="/video/offer-loop-1280.mp4" type="video/mp4" />
+  </video>
+  <div class="wrap end__in" data-reveal>
+    <h2>{title}</h2>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .end { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; min-height: min(720px, 90svh); padding: 96px 0; color: #fff; background: #06142e; }
+  .end__vid { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .end::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(4 18 52 / 0.74); }
+  .end__in { display: grid; justify-items: center; gap: 32px; text-align: center; }
+  .end h2 { max-width: 11em; font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 650; letter-spacing: -0.045em; line-height: 1; }
+  .end :global(:focus-visible) { outline-color: #fff; }
+</style>
+
+<script>
+  // The closing video plays only while it is on screen, and never for reduced motion.
+  const vid = document.querySelector<HTMLVideoElement>('[data-end-video]');
+  if (vid && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) vid.play().catch(() => {}); else vid.pause(); }, { threshold: 0.1 }).observe(vid);
+  }
+</script>
