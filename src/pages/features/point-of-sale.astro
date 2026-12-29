@@ -71,7 +71,7 @@ const kit = ['s1f2', 'cash-drawer', 'receipt-printer', 'barcode-scanner'].map((i
           {kit.map((h) => (
             <li>
               <a class="glass pos-kit__card" href={`/pos-hardware#${h.id === 's1f2' ? 'terminals' : 'countertop'}`}>
-                <img src={h.imgs[0].src} alt={h.imgs[0].alt} width="320" height="240" loading="lazy" decoding="async" />
+                <img src={h.photo.src} alt={h.photo.alt} width="320" height="240" loading="lazy" decoding="async" />
                 <span class="pos-kit__name">{h.name}</span>
                 <span class="pos-kit__price">{money(h.price)}</span>
               </a>

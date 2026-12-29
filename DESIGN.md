@@ -99,7 +99,7 @@ Only real Barber-OS material: the logo, the B mark, the hardware render on its o
 
 ## Inner pages
 
-`/pricing`, `/contact-us` and `/get-started` open on the blue hero (`.blue-hero` in `global.css`: the homepage hero's light and grain, running up behind the navbar) with a two- or three-word h1 and one line. Forms there sit on `.pane--form`, a whiter glass pane. Product pictures there are shown whole (in a tablet frame, a glass tile or as a cutout), never cropped by the form or covered with glass. `/get-started` shows one way in at a time behind a glass tab bar (`#info` and `#demo` link straight to a tab); without script all three show.
+`/pricing`, `/pos-hardware`, `/contact-us` and `/get-started` open on the blue hero (`.blue-hero` in `global.css`: the homepage hero's light and grain, running up behind the navbar) with a two- or three-word h1 and one line. Forms there sit on `.pane--form`, a whiter glass pane. Product pictures there are shown whole (in a tablet frame, a glass tile or as a cutout), never cropped by the form or covered with glass. `/get-started` shows one way in at a time behind a glass tab bar (`#info` and `#demo` link straight to a tab); without script all three show. `/pos-hardware` shows every product whole, as a cutout (`public/img/hardware/cut/`) on a lit panel with its words on glass beside or below it; the terminals' full specs open under "Compare Specs", and the quote builder keeps its total on a glass tray (`.tray`).
 
 The other inner pages (`/app-download`, `/login`) follow the same structure:
 
