@@ -99,9 +99,11 @@ Only real Barber-OS material: the logo, the B mark, the hardware render on its o
 
 ## Inner pages
 
-`/pricing`, `/pos-hardware`, `/contact-us` and `/get-started` open on the blue hero (`.blue-hero` in `global.css`: the homepage hero's light and grain, running up behind the navbar) with a two- or three-word h1 and one line. Forms there sit on `.pane--form`, a whiter glass pane. Product pictures there are shown whole (in a tablet frame, a glass tile or as a cutout), never cropped by the form or covered with glass. `/get-started` shows one way in at a time behind a glass tab bar (`#info` and `#demo` link straight to a tab); without script all three show. `/pos-hardware` shows every product whole, as a cutout (`public/img/hardware/cut/`) on a lit panel with its words on glass beside or below it; the terminals' full specs open under "Compare Specs", and the quote builder keeps its total on a glass tray (`.tray`).
+`/pricing`, `/pos-hardware`, `/app-download`, `/contact-us` and `/get-started` open on the blue hero (`.blue-hero` in `global.css`: the homepage hero's light and grain, running up behind the navbar) with a two- or three-word h1 and one line. Forms there sit on `.pane--form`, a whiter glass pane. Product pictures there are shown whole (in a tablet frame, a glass tile or as a cutout), never cropped by the form or covered with glass. `/get-started` shows one way in at a time behind a glass tab bar (`#info` and `#demo` link straight to a tab); without script all three show. `/pos-hardware` shows every product whole, as a cutout (`public/img/hardware/cut/`) on a lit panel with its words on glass beside or below it; the terminals' full specs open under "Compare Specs", and the quote builder keeps its total on a glass tray (`.tray`).
 
-The other inner pages (`/app-download`, `/login`) follow the same structure:
+`/app-download` puts each app in a glass tile on that hero: the device whole on top, then the app mark on its dark tile, the name and the store buttons on a whiter pane.
+
+`/login` follows the older structure:
 
 - **Hero** (`.page-hero`): the still blue top wash (`--wash-top`) behind it, a blue pill label, a centred Title Case h1 and a lede, rising in sequence on load.
 - **Content:** glass panels (`.glass`) for cards and forms.
@@ -115,7 +117,7 @@ Shared pieces:
   - A hidden honeypot field filters out spam.
   - Forms post JSON to `FORM_ENDPOINTS`. If an endpoint is empty, the form says it isn't connected rather than pretending to send.
 - **Device images:** shown whole at fixed heights. Never crop a phone to its notch.
-- **App cards** (`src/components/AppCard.astro`): a glass card with the device floating in an inset stage, an accent glow (`--accent`, RGB channels) and a role chip, then the B-mark tile, name and one line of copy. Actions go in the slot. `/app-download` uses it with glass store buttons. `/login` uses it for Admin (blue) and POS (green), with a solid accent login button beside a glass "Get the App" button.
+- **App cards** (`src/components/AppCard.astro`): a glass card with the device floating in an inset stage, an accent glow (`--accent`, RGB channels) and a role chip, then the B-mark tile, name and one line of copy. Actions go in the slot. `/login` uses it for Admin (blue) and POS (green), with a solid accent login button beside a glass "Get the App" button.
 
 ## Feature pages
 
