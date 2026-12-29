@@ -383,7 +383,7 @@ details[open]::details-content { block-size: auto; }
 .blue-hero { position: relative; isolation: isolate; margin-top: calc(var(--nav-h) * -1); padding: clamp(124px, 10.4vw, 152px) 0 clamp(56px, 6vw, 88px); color: #fff; background: radial-gradient(70% 640px at 86% 160px, #2f8bff, transparent 72%), radial-gradient(60% 560px at 8% 480px, #0a57e0, transparent 75%), linear-gradient(180deg, #0c4fd2, #0a3aa4 62%, #08308a); }
 .blue-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--grain); opacity: 0.14; mix-blend-mode: overlay; }
 .blue-hero__head { display: grid; justify-items: center; gap: 18px; margin-bottom: clamp(28px, 3.4vw, 48px); text-align: center; }
-.blue-hero__head > * { animation: page-rise 700ms var(--ease-out) both; }
+.blue-hero__head > :is(h1, h2, p) { animation: page-rise 700ms var(--ease-out) both; }
 .blue-hero__head > :nth-child(2) { animation-delay: 70ms; }
 .blue-hero__head p { font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.5; color: rgb(255 255 255 / 0.9); }
 @media (max-width: 700px) { .blue-hero { padding-top: 112px; } }
